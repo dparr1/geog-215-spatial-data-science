@@ -1,0 +1,92 @@
+# Chapter exercise: R, RStudio, and R Markdown {.unnumbered}
+
+**Is Your Computer Ready for R?**
+
+This exercise goes with **Chapter 2, R, RStudio, and R Markdown**. It should take you about **one hour** or less. Read this whole section before you start.
+
+::: {.callout-tip appearance="simple"}
+## Get the exercise file
+
+:::: {.content-visible when-format="html"}
+[Download r-setup-exercise.Rmd](../exercises/r-setup-exercise.Rmd){download="r-setup-exercise.Rmd"}
+::::
+
+:::: {.content-visible when-format="pdf"}
+Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/r-setup-exercise.Rmd>.
+::::
+
+Save it in a new folder called `r-setup-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+:::
+
+## Purpose
+
+**Skills you'll practice.** By the end of this exercise you will be able to:
+
+1. Download an R Markdown file, save it in the right folder, and open it in RStudio.
+2. Knit an R Markdown file to HTML and find the report it makes.
+3. Explain why knitting runs your code in a fresh R session.
+4. Check which version of R you have, which operating system and chip it runs on, and which version of RStudio you have.
+5. Compare your version of R with the newest one on CRAN, and decide whether you need to update.
+6. Update R on a Mac, a Windows PC, or a Linux computer, and make RStudio use the new version.
+
+**Knowledge you'll gain.** You'll find out exactly which version of R your computer runs, whether it is new enough for this course, and how to keep it up to date for the rest of the semester.
+
+**Why this matters.** Every lab and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
+
+## Task
+
+Work through Parts 1 to 8 in order, top to bottom. In each part:
+
+- Read the short explanation, then do each step marked with a bullet (•).
+- Wherever you see `___`, replace it with the missing code **before** you run the chunk. A chunk with `___` in it won't run.
+- Answer each question (**Q1**, **Q2**, ...) in a sentence or two of Markdown, where it says *Your answer here.* Delete *Your answer here.* when you write your answer.
+- Run each chunk with the green arrow or Ctrl+Enter (Cmd+Return on a Mac), and look at the output before you move on.
+
+In Part 6 you only follow the instructions for **your** operating system (Mac, Windows, or Linux). If your R is already up to date, you skip the install, so you may finish early.
+
+| Part | What you'll do | About |
+|:-----|:---------------|:------|
+| 1 | Save and open the file | 5 min |
+| 2 | Knit, and see what a fresh session means | 8 min |
+| 3 | Check your version of R | 10 min |
+| 4 | Check your version of RStudio | 4 min |
+| 5 | Compare with the newest R on CRAN | 5 min |
+| 6 | Update R (only if you need to) | 15 min |
+| 7 | Check that the update worked | 5 min |
+| 8 | Reflect, knit, and turn in | 5 min |
+
+**Turn in** your `.Rmd` file and your knitted `.html` file on Canvas.
+
+## Criteria for success
+
+Use this checklist before you turn your work in. Each item matches a row of the rubric below.
+
+- [ ] The file knits to HTML with no errors, and the author and date at the top are yours.
+- [ ] The file is saved in its own folder inside your `geog215` folder, not in Downloads or on the Desktop. (The path in Part 1 shows this.)
+- [ ] Every `___` has been filled in, and every chunk runs.
+- [ ] The pipe `|>` is used where the instructions ask for it.
+- [ ] Every question (Q1 to Q10) has an answer in complete sentences.
+- [ ] Each answer explains *why*, not just *what*. (See the examples below.)
+- [ ] Your R is up to date (or newer than 4.1.0, with a reason you couldn't update), and the version printed at the bottom of your HTML matches your answer to Q10.
+- [ ] The three reflection questions are answered.
+
+| Criterion | Full credit | Partial credit | No credit |
+|:----------|:------------|:---------------|:----------|
+| Knits (2 pts) | Knits to HTML with no errors | Knits, but some chunks have errors shown | Doesn't knit, or no HTML turned in |
+| Folder (2 pts) | File saved in its own folder inside `geog215` | Inside `geog215`, but not in its own folder | In Downloads, on the Desktop, or somewhere else |
+| Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
+| Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
+| Up to date (4 pts) | R matches the newest version on CRAN, or the student explains why it couldn't be updated and R is 4.1.0 or newer | R is older than CRAN's but 4.1.0 or newer, with no reason given | R is older than 4.1.0 |
+| Reflection (1 pt) | All three answered | | Missing |
+
+**What a good answer looks like.** Here is a question, a weak answer, and a strong one.
+
+> *Question:* Why do your packages seem to disappear after you update R from 4.5 to 4.6?
+>
+> *Weak answer:* "Because I updated."
+>
+> *Strong answer:* "Each minor version of R (4.5, 4.6) keeps its packages in its own library folder. The new version starts with an empty folder, so the packages I installed for 4.5 are still on my computer but R 4.6 doesn't look there. I need to install them again for 4.6."
+
+The strong answer says what happened, why it happened, and what to do about it. It doesn't need to be long.
+
+**IMPORTANT!** Save often. Before you knit, choose **Run > Restart R and Run All Chunks** to make sure every chunk works from a fresh start.

@@ -82,7 +82,7 @@ If something in a chapter doesn't make sense, highlight the text and choose **As
 
 The chapters are grouped into six units. Each unit opens with a page that summarizes its chapters.
 
-Most chapters from Chapter 3 to Chapter 22 are followed by a chapter exercise: an R Markdown file you download and work through in RStudio, in about an hour. [All exercises](all-exercises.qmd), at the end of the book, lists every exercise in one place, with a short description and the file to download.
+Most chapters from Chapter 2 to Chapter 22 are followed by a chapter exercise: an R Markdown file you download and work through in RStudio, in about an hour. [All exercises](all-exercises.qmd), at the end of the book, lists every exercise in one place, with a short description and the file to download.
 
 ::: {.content-hidden when-profile="textbook"}
 Each chapter through Chapter 22 is followed by a chapter quiz you can take as many times as you like. Units 1 to 5 end with a unit quiz that mixes questions from all of the unit's chapter quizzes, for reviewing a whole unit at once.

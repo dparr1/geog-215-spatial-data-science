@@ -35,6 +35,7 @@ book:
         - chapters/intro-spatial-data-science.qmd
         - chapters/intro-spatial-data-science-quiz.qmd
         - chapters/r-rstudio-rmarkdown.qmd
+        - chapters/r-rstudio-rmarkdown-exercise.qmd
         - chapters/r-rstudio-rmarkdown-quiz.qmd
         - chapters/r-basics.qmd
         - chapters/r-basics-exercise.qmd
