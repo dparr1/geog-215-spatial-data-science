@@ -1,0 +1,28 @@
+# Estimated reading time of each numbered chapter, in minutes.
+# Made by scripts/make-reading-times.py; rerun it instead of editing
+# by hand. filters/reading-time.lua shows these at the top of each
+# chapter page.
+intro-spatial-data-science: 20  # Ch 1: 2485 words, 0 code lines (0 live boxes), 2 figures, 4 tables
+r-rstudio-rmarkdown: 35  # Ch 2: 3919 words, 50 code lines (5 live boxes), 4 figures, 3 tables
+r-basics: 30  # Ch 3: 3353 words, 32 code lines (7 live boxes), 3 figures, 3 tables
+indexing-vectors-data-frames: 50  # Ch 4: 3259 words, 78 code lines (24 live boxes), 0 figures, 10 tables
+blocks-loops-functions: 35  # Ch 5: 2037 words, 114 code lines (15 live boxes), 0 figures, 0 tables
+tidyverse-filter-pipe: 35  # Ch 6: 3000 words, 77 code lines (12 live boxes), 1 figures, 4 tables
+tidyverse-arrange-select-mutate: 40  # Ch 7: 2775 words, 74 code lines (18 live boxes), 0 figures, 2 tables
+tidyverse-summarize-group-by: 35  # Ch 8: 2900 words, 88 code lines (11 live boxes), 0 figures, 3 tables
+tidyverse-ggplot: 45  # Ch 9: 3274 words, 115 code lines (16 live boxes), 0 figures, 3 tables
+thematic-maps-tmap: 35  # Ch 10: 2762 words, 91 code lines (0 live boxes), 15 figures, 2 tables
+geographic-information: 35  # Ch 11: 3800 words, 40 code lines (2 live boxes), 5 figures, 5 tables
+location-coordinate-systems: 30  # Ch 12: 3070 words, 31 code lines (3 live boxes), 3 figures, 3 tables
+census-data-apis: 45  # Ch 13: 4715 words, 136 code lines (0 live boxes), 5 figures, 10 tables
+arcpullr: 15  # Ch 14: 1884 words, 12 code lines (0 live boxes), 5 figures, 1 tables
+joins: 25  # Ch 15: 2485 words, 43 code lines (6 live boxes), 2 figures, 2 tables
+esda: 35  # Ch 16: 2736 words, 64 code lines (4 live boxes), 7 figures, 2 tables
+spatial-statistics: 30  # Ch 17: 1890 words, 68 code lines (8 live boxes), 4 figures, 1 tables
+anova: 30  # Ch 18: 2787 words, 47 code lines (5 live boxes), 4 figures, 4 tables
+regression: 25  # Ch 19: 2331 words, 59 code lines (4 live boxes), 4 figures, 1 tables
+writing-spatial-data-science: 20  # Ch 20: 2390 words, 7 code lines (0 live boxes), 1 figures, 3 tables
+distance-neighborhoods: 35  # Ch 21: 3177 words, 49 code lines (6 live boxes), 3 figures, 2 tables
+spatial-autocorrelation: 30  # Ch 22: 2919 words, 61 code lines (3 live boxes), 4 figures, 2 tables
+dashboards: 25  # Ch 23: 2899 words, 97 code lines (0 live boxes), 4 figures, 4 tables
+whats-next: 20  # Ch 24: 3820 words, 0 code lines (0 live boxes), 2 figures, 3 tables
