@@ -1,0 +1,12 @@
+/* "About 35 minutes to read" line at the top of each chapter page
+   (filters/reading-time/reading-time.lua). */
+.reading-time {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.9em;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.reading-time .bi {
+  margin-right: 0.25em;
+}

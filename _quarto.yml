@@ -59,6 +59,8 @@ format:
       - assets/reader-settings.css
       # Book cover beside the Welcome text (index.qmd).
       - assets/welcome.css
+      # "About N minutes to read" line on chapter pages.
+      - assets/reading-time.css
     # Applies the saved font and text size before the page draws.
     include-in-header:
       - assets/reader-settings-head.html
@@ -101,6 +103,9 @@ filters:
   # Quarto's own processing so callout titles are still headings (and skipped).
   - at: pre-ast
     path: filters/glossary/glossary.lua
+  # "About N minutes to read" at the top of each numbered chapter, from
+  # reading-times.yml (made by scripts/make-reading-times.py).
+  - filters/reading-time/reading-time.lua
 
 webr:
   show-startup-message: false
