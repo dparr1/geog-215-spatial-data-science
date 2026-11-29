@@ -173,6 +173,7 @@ moranI(halves, W)
 How do we know whether an *I* is bigger than chance? The **Monte Carlo** (or **permutation**) test answers it directly: shuffle the values across the locations many times, calculate *I* each time, and see where the observed *I* falls among those random results.
 
 ```{webr-r}
+#| fig-alt: Histogram of Moran's I for 999 random shuffles of the grid, centered just below zero, with a red vertical line far to the right marking the Moran's I of the real two-halves pattern.
 cells <- expand.grid(row = 1:8, col = 1:8)
 W <- (as.matrix(dist(cells)) == 1) * 1
 moranI <- function(x, W) {

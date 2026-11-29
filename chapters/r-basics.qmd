@@ -107,7 +107,7 @@ Most packages come from **CRAN**, the Comprehensive R Archive Network. CRAN is t
 
 Using a package takes two steps, and the difference between them matters (@tbl-install-load).
 
-| | Install | Load |
+| Question | Install | Load |
 |:----------------|:-----------------------|:-----------------------|
 | What it does | Downloads the package into your library | Makes the package's functions available right now |
 | How often | **Once** per computer (and again to update) | **Every** R session |

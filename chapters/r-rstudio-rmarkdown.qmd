@@ -88,7 +88,7 @@ Notice the red error message in the Console of @fig-rstudio-session. Errors are 
 
 There are two kinds of files you will write R in, and it is worth being clear about the difference (@tbl-r-vs-rmd).
 
-| | R script | R Markdown |
+| Feature | R script | R Markdown |
 |:-----------------|:-----------------------|:-----------------------|
 | File extension | `.R` | `.Rmd` |
 | Contains | Code only | Formatted text with code chunks |

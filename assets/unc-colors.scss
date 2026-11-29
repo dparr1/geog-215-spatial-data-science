@@ -42,6 +42,10 @@ $link-color: $unc-hyperlink-blue;
 $link-hover-color: $unc-bolin-creek;
 // Inline code (Bootstrap's default is pink); 7.4:1 on white.
 $code-color: $unc-beautyberry;
+// Code block background: a very light, solid gray, so the a11y syntax
+// colors (highlight-style: a11y in _quarto.yml) all stay above 4.5:1. The
+// darker default gray took several of them down to about 4:1.
+$code-block-bg: #f7f8fa;
 
 // Top menu: Bolin Creek with white text; the current page and hover use
 // Fordham Fountain (5.6:1 on Bolin Creek).

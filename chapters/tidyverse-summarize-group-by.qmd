@@ -221,7 +221,7 @@ In the second, `drop_na(dep_delay)` removes the 8,255 flights with no departure 
 
 Here the results match, but the two approaches do different things (@tbl-narm-dropna).
 
-| | `na.rm = TRUE` | `drop_na()` |
+| Question | `na.rm = TRUE` | `drop_na()` |
 |:--------------|:--------------------------------|:--------------------------------|
 | Where it goes | Inside one summary function | As its own step in the pipe chain |
 | What it changes | Only that one calculation | The data: whole rows are removed for every later step |

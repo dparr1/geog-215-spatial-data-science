@@ -34,7 +34,7 @@ A **dashboard** shows key information on one screen so people can monitor and ex
 
 ### Reports and dashboards do different jobs
 
-| | R Markdown report | Dashboard |
+| Feature | R Markdown report | Dashboard |
 |:--|:------------------|:----------|
 | Order | Tells a story in a fixed order | Reader explores in any order |
 | Maps and charts | Static | Interactive and linked |
@@ -78,7 +78,7 @@ leaflet, DT, and plotly are all **htmlwidgets**: R functions that produce JavaSc
 
 The most important design decision is which of two kinds of dashboard to build:
 
-| | htmlwidgets + crosstalk | Shiny |
+| Question | htmlwidgets + crosstalk | Shiny |
 |:--|:------------------------|:------|
 | How it works | Knit once to a single HTML file; interactivity runs in the browser | R runs on a server while people use it |
 | What readers can do | Show and hide the data that was knitted in | Trigger any R code: recalculate statistics, rebuild maps, query APIs |

@@ -214,7 +214,7 @@ Each station now carries a `NAME` column: the borough it falls inside. One stati
 
 Two decisions define a spatial join: the relationship (inside, or distance), and whether you attach one match per feature or **summarize** all of them (@tbl-spatial-join-kinds).
 
-| | **Simple**: attach one matching record | **Summarized**: aggregate all matches |
+| Spatial relationship | **Simple**: attach one matching record | **Summarized**: aggregate all matches |
 |:--|:--|:--|
 | **Inside** | Which county is each school in? (schools ← counties) | How many schools are in each county? (counties ← schools) |
 | **Distance** | Which attraction is closest to each hotel, and how far is it? (hotels ← attractions) | How many attractions are closest to each hotel? (hotels ← attractions) |

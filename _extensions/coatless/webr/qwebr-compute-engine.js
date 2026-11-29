@@ -278,6 +278,12 @@ globalThis.qwebrComputeEngine = async function(
                     canvas.style.height = options["out-height"];
                 }
 
+                // GEOG 215: a text alternative for the plot, from the cell's
+                // `#| fig-alt:` line (WCAG 1.1.1).
+                const alt = String(options["fig-alt"] || "").replace(/^["']|["']$/g, "");
+                canvas.setAttribute("role", "img");
+                canvas.setAttribute("aria-label", alt || "Plot drawn by the R code above.");
+
                 // Apply styling
                 canvas.style.display = "block";
                 canvas.style.margin = "auto";

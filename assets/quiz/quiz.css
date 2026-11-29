@@ -2,13 +2,17 @@
 .sds-quiz {
   --q-accent: #2C5080;
   --q-accent-dark: #13294B;
-  --q-right: #58a700;
+  /* Colors meet WCAG AA: text 4.5:1, borders and bars 3:1 (see the
+     accessibility audit). Right = UNC Piedmont Pine, wrong = dark red. */
+  --q-right: #1f6f00;          /* 5.7:1 on --q-right-bg */
   --q-right-bg: #d7ffb8;
-  --q-right-border: #58cc02;
-  --q-wrong: #ea2b2b;
+  --q-right-border: #2f8a00;   /* 4.1:1 on white */
+  --q-right-btn: #006D6A;      /* white text 6.2:1 */
+  --q-wrong: #a01818;          /* 6.4:1 on --q-wrong-bg */
   --q-wrong-bg: #ffdfe0;
-  --q-wrong-border: #ff4b4b;
-  --q-border: #d9dee3;
+  --q-wrong-border: #c62828;   /* 5.6:1 on white */
+  --q-wrong-btn: #B42318;      /* white text 6.6:1 */
+  --q-border: #8a96a3;         /* 3:1 on white */
   --q-muted: #52606d;
   --q-surface: #ffffff;
   --q-surface-2: #f4f6f8;
@@ -49,7 +53,7 @@
 
 /* Progress */
 .sds-q-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.sds-q-progress { flex: 1; height: 14px; background: #e5e5e5; border-radius: 999px; overflow: hidden; }
+.sds-q-progress { flex: 1; height: 14px; background: #e5e5e5; border: 1px solid #6b7785; border-radius: 999px; overflow: hidden; }
 .sds-q-progress span {
   display: block; height: 100%; background: var(--q-right-border); border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.3, 1.4, 0.6, 1);
@@ -82,8 +86,8 @@
   min-width: 0; padding: 8px 14px; background: var(--q-surface); color: var(--q-accent);
   border: 2px solid var(--q-border); box-shadow: 0 3px 0 var(--q-border);
 }
-.sds-q-go { background: var(--q-right-border); color: #fff; }
-.sds-q-danger { background: var(--q-wrong-border); color: #fff; }
+.sds-q-go { background: var(--q-right-btn); color: #fff; }
+.sds-q-danger { background: var(--q-wrong-btn); color: #fff; }
 
 /* Question body */
 .sds-q-prompt code, .sds-q-sheet code, .sds-q-choice code {
@@ -107,7 +111,17 @@
   border: 2px solid var(--q-border); border-radius: 12px; box-shadow: 0 3px 0 var(--q-border);
 }
 .sds-q-choice:hover:not(:disabled) { background: var(--q-surface-2); }
-.sds-q-choice[aria-checked="true"] { border-color: #84d8ff; background: #ddf4ff; box-shadow: 0 3px 0 #84d8ff; }
+/* Picked answer: a thick Bolin Creek border and a check in the number box,
+   not only a color change. */
+.sds-q-choice[aria-pressed="true"] {
+  border-color: var(--q-accent); border-width: 3px; background: #ddf4ff; box-shadow: 0 3px 0 var(--q-accent);
+}
+.sds-q-choice[aria-pressed="true"] .sds-q-key { background: var(--q-accent); border-color: var(--q-accent); color: #fff; }
+.sds-q-choice:focus-visible, .sds-q-tile:focus-visible { outline: 3px solid #007FAE; outline-offset: 2px; }
+/* After Check: words as well as colors on the right answer and on yours. */
+.sds-q-mark { margin-left: auto; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.sds-q-choice.is-right .sds-q-mark { color: var(--q-right); }
+.sds-q-choice.is-wrong .sds-q-mark { color: var(--q-wrong); }
 .sds-q-choice.is-right { border-color: var(--q-right-border); background: var(--q-right-bg); box-shadow: 0 3px 0 var(--q-right-border); }
 .sds-q-choice.is-wrong { border-color: var(--q-wrong-border); background: var(--q-wrong-bg); box-shadow: 0 3px 0 var(--q-wrong-border); }
 .sds-q-choice:disabled { cursor: default; }
@@ -144,6 +158,7 @@
   font: 0.92rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .sds-q-editor:focus { outline: 3px solid #007FAE; }
+.sds-q-keys { margin: 6px 0 0; color: var(--q-muted); font-size: 0.85rem; }
 .sds-q-tools { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
 .sds-q-status { color: var(--q-muted); font-size: 0.9rem; }
 .sds-q-output {
@@ -180,7 +195,7 @@
 }
 .sds-q-coach-eye {
   transform-box: fill-box; transform-origin: center;
-  animation: sds-q-blink 3.2s 1.4s infinite;
+  animation: sds-q-blink 3.2s 1.4s 3;
 }
 .sds-q-bubble {
   position: relative; margin-bottom: 44px; padding: 8px 16px;
@@ -263,4 +278,10 @@
   .sds-quiz *, .sds-quiz *::before, .sds-quiz *::after {
     animation: none !important; transition: none !important;
   }
+}
+
+/* Text for screen readers only (also in assets/a11y.css). */
+.sds-quiz-ready + .sds-sr-only, .sds-quiz .sds-sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
