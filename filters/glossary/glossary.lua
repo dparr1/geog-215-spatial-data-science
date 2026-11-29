@@ -307,10 +307,12 @@ return {
         pandoc.path.filename(quarto.doc.input_file or ""))
       read_glossary(stem)
       is_html = quarto.doc.is_format("html")
-      -- Quiz pages, the Glossary page itself, and the course pages (Welcome,
-      -- Syllabus, Course materials, About) get no popups.
+      -- Quiz pages, the Glossary page itself, the course pages (Welcome,
+      -- Syllabus, Course materials, About), and the All exercises list get
+      -- no popups.
       local NO_POPUPS = { glossary = true, index = true, syllabus = true,
-                          materials = true, about = true }
+                          materials = true, about = true,
+                          ["all-exercises"] = true }
       if stem:match("%-quiz$") or NO_POPUPS[stem] then
         is_html = false
       end
