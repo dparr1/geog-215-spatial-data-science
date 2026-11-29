@@ -5,9 +5,14 @@ exercise pages) and rerun it instead of editing this file by hand. -->
 
 Every chapter exercise in the book, in the order you meet them. Each one sits right after its chapter[, before the chapter quiz]{.content-hidden when-profile="textbook"}, and each takes about an hour. Open the exercise page for the instructions (Purpose, Task, and Criteria for success), then download the `.Rmd` file and work through it in RStudio.
 
-Chapters 1, 2, 20, 23, and 24 have no exercise.
+Chapters 1, 20, 23, and 24 have no exercise.
 
 ## Unit 1: R and Spatial Data Science {.unnumbered}
+
+**[Is Your Computer Ready for R?](chapters/r-rstudio-rmarkdown-exercise.qmd)**  
+*Chapter 2, R, RStudio, and R Markdown*  
+You'll find out exactly which version of R your computer runs, whether it is new enough for this course, and how to keep it up to date for the rest of the semester.  
+[[Download r-setup-exercise.Rmd](exercises/r-setup-exercise.Rmd){download="r-setup-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/r-setup-exercise.Rmd>]{.content-visible when-format="pdf"}
 
 **[North Carolina Cities in Numbers](chapters/r-basics-exercise.qmd)**  
 *Chapter 3, R Basics*  
