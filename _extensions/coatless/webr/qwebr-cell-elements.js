@@ -115,6 +115,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   resetButton.type = 'button';
   resetButton.id = 'qwebr-button-reset-' + qwebrCounter;
   resetButton.title = 'Start over';
+  resetButton.setAttribute('aria-label', 'Start over: reset this code');
   resetButton.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>';
 
   // Create Copy button
@@ -123,6 +124,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   copyButton.type = 'button';
   copyButton.id = 'qwebr-button-copy-' + qwebrCounter;
   copyButton.title = 'Copy code';
+  copyButton.setAttribute('aria-label', 'Copy code');
   copyButton.innerHTML = '<i class="fa-regular fa-copy"></i>';
 
   // Append buttons to the rightButtonsDiv
@@ -143,7 +145,8 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
+  // GEOG 215: polite, so long output doesn't cut off the screen reader.
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create pre element inside output code area
   var preElement = document.createElement('pre');
@@ -191,7 +194,8 @@ globalThis.qwebrCreateNonInteractiveOutputElement = function(qwebrCounter, qwebr
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
+  // GEOG 215: polite, so long output doesn't cut off the screen reader.
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create pre element inside output code area
   var preElement = document.createElement('pre');

@@ -16,16 +16,47 @@ update_total_correct = function() {
   }
 }
 
-/* webex-solution button toggling function */
+/* webex-solution button toggling function. The hint itself is in a
+   wrapper that is really hidden (not just cut off by the box's height), so
+   screen readers and the Tab key skip it until it's opened. */
 b_func = function() {
   console.log("webex: toggle hide");
 
   var cl = this.parentElement.classList;
-  if (cl.contains('open')) {
-    cl.remove("open");
-  } else {
-    cl.add("open");
-  }
+  var body = this.parentElement.querySelector(".webex-solution-body");
+  var open = !cl.contains('open');
+  cl.toggle("open", open);
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+  if (body) body.hidden = !open;
+}
+
+/* ---- Accessibility additions (GEOG 215) ----------------------------------
+   Each question's drop-down or text box is named by its question text, and
+   right/wrong is also said in words, in a live region next to the box, so
+   screen readers hear it. */
+webex_question_text = function(control) {
+  var holder = control.closest("li, p") || control.parentElement;
+  var copy = holder.cloneNode(true);
+  copy.querySelectorAll("select, input, .webex-icon, .webex-sr").forEach(function(n) { n.remove(); });
+  var text = copy.textContent.replace(/\s+/g, " ").trim();
+  var list = control.closest("ol");
+  var item = control.closest("li");
+  var num = "";
+  if (list && item) num = "Question " + (Array.prototype.indexOf.call(list.children, item) + 1) + ": ";
+  return (num + text).slice(0, 240);
+}
+
+webex_say = function(control, text) {
+  var icon = control.nextElementSibling;
+  if (!icon || !icon.classList.contains("webex-icon")) return;
+  var sr = icon.querySelector(".webex-sr");
+  if (sr) sr.textContent = text;
+}
+
+webex_feedback = function(control) {
+  if (control.classList.contains("webex-correct")) return "Correct";
+  if (control.classList.contains("webex-incorrect")) return "Not quite, try again";
+  return "";
 }
 
 /* check answers */
@@ -86,6 +117,10 @@ solveme_func = function(e) {
     }
   }
 
+  // Say right or wrong once the answer is entered (Enter, Tab away), not on
+  // every keystroke.
+  webex_say(this, e && e.type === "change" ? webex_feedback(this) : "");
+
   update_total_correct();
 }
 
@@ -103,6 +138,7 @@ select_func = function(e) {
   } else if (this.value != "blank") {
     cl.add("webex-incorrect");
   }
+  webex_say(this, webex_feedback(this));
 
   update_total_correct();
 }
@@ -138,6 +174,18 @@ window.onload = function() {
 
   for (var i = 0; i < buttons.length; i++) {
     if (buttons[i].parentElement.classList.contains('webex-solution')) {
+      var sol = buttons[i].parentElement;
+      var body = document.createElement("div");
+      body.className = "webex-solution-body";
+      body.id = "webex-solution-" + i;
+      body.hidden = true;
+      Array.prototype.slice.call(sol.childNodes).forEach(function(n) {
+        if (n !== buttons[i]) body.appendChild(n);
+      });
+      sol.appendChild(body);
+      buttons[i].type = "button";
+      buttons[i].setAttribute("aria-expanded", "false");
+      buttons[i].setAttribute("aria-controls", body.id);
       buttons[i].onclick = b_func;
     }
   }
@@ -155,6 +203,7 @@ window.onload = function() {
 
     let spn = document.createElement("span");
     spn.classList.add("webex-total_correct");
+    spn.setAttribute("role", "status");
     check_sections[i].appendChild(spn);
   }
 
@@ -184,7 +233,8 @@ window.onload = function() {
     solveme[i].onkeyup = solveme_func;
     solveme[i].onchange = solveme_func;
 
-    solveme[i].insertAdjacentHTML("afterend", " <span class='webex-icon'></span>")
+    solveme[i].setAttribute("aria-label", webex_question_text(solveme[i]) + " Type your answer.");
+    solveme[i].insertAdjacentHTML("afterend", " <span class='webex-icon'><span class='webex-sr sds-sr-only' role='status'></span></span>")
   }
 
   /* set up radiogroups */
@@ -197,7 +247,10 @@ window.onload = function() {
   var selects = document.getElementsByClassName("webex-select");
   for (var i = 0; i < selects.length; i++) {
     selects[i].onchange = select_func;
-    selects[i].insertAdjacentHTML("afterend", " <span class='webex-icon'></span>")
+    selects[i].setAttribute("aria-label", webex_question_text(selects[i]) + " Choose an answer.");
+    var blank = selects[i].querySelector('option[value="blank"]');
+    if (blank && !blank.textContent) blank.textContent = "Choose an answer";
+    selects[i].insertAdjacentHTML("afterend", " <span class='webex-icon'><span class='webex-sr sds-sr-only' role='status'></span></span>")
   }
 
   update_total_correct();

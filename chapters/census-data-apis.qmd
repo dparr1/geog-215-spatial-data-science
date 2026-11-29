@@ -217,7 +217,7 @@ Not every table is published for every geography. As areas get smaller, the Bure
 
 The ACS publishes estimates for different periods (@tbl-acs-periods). **1-year** estimates are the most current but are only published for areas of 65,000 people or more: large counties, cities, and metro areas. **5-year** estimates pool 60 months of responses. They are the most reliable and the only ACS product published for tracts and block groups. In tidycensus you choose between them with the `survey` argument: `"acs1"` or `"acs5"` (the default).
 
-|   | 1-year | 1-year supplemental | 3-year\* | 5-year |
+| Feature | 1-year | 1-year supplemental | 3-year\* | 5-year |
 |:--------------|:--------------|:--------------|:--------------|:--------------|
 | Collection period | 12 months (e.g., 2023) | 12 months (e.g., 2023) | 36 months (e.g., 2011–2013) | 60 months (e.g., 2019–2023) |
 | Areas covered | Populations of 65,000+ | Populations of 20,000+ | Populations of 20,000+ | All areas |

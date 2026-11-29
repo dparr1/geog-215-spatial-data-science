@@ -126,6 +126,7 @@ The argument names `data =` and `mapping =` are optional, so `ggplot(flights) + 
 Do flights that leave late arrive late? To keep the plot readable, start with the October flights, and drop the cancelled ones, which have no delay values:
 
 ```{webr-r}
+#| fig-alt: Scatter plot of October flights, departure delay on the x-axis against arrival delay on the y-axis. The points form a tight band rising from the lower left to the upper right: flights that leave late mostly arrive late.
 # Filter for October flights and remove missing values
 october_flights <- flights |>
   filter(month == 10) |>
@@ -145,6 +146,7 @@ What does a point far *above* the band mean? A flight that arrived much later th
 `geom_smooth()` draws a trend line. Layer it on top of the points with another `+`:
 
 ```{webr-r}
+#| fig-alt: The same scatter plot of departure against arrival delay, with a smooth trend line and gray confidence band running up through the points.
 ggplot(data = october_flights,
        mapping = aes(x = dep_delay, y = arr_delay)) +
   geom_point() +
@@ -160,6 +162,7 @@ By default, `geom_smooth()` fits a smooth curve, with a gray band showing its 95
 To make the points blue and the line red, give each geom a color *outside* `aes()`:
 
 ```{webr-r}
+#| fig-alt: The same scatter plot with blue points and a thick red trend line.
 ggplot(data = october_flights,
        mapping = aes(x = dep_delay, y = arr_delay)) +
   geom_point(color = "blue") +
@@ -175,6 +178,7 @@ Note the quotes around `"blue"` and `"red"`. R knows 657 color names (run `color
 Now give each origin airport its own color. Move `color` *inside* `aes()`, and give it a column instead of a color:
 
 ```{webr-r}
+#| fig-alt: Departure against arrival delay with points colored by origin airport, EWR, JFK, and LGA, and a thin trend line for each airport. The three lines nearly overlap.
 ggplot(data = october_flights,
        mapping = aes(x = dep_delay, y = arr_delay, color = origin)) +
   geom_point() +
@@ -185,7 +189,7 @@ This is **mapping** an aesthetic: the color now comes from the data. ggplot2 pic
 
 @tbl-set-vs-map sums up the difference. It is the most important idea in this chapter.
 
-| | Setting | Mapping |
+| Question | Setting | Mapping |
 |:------------|:--------------------------------|:--------------------------------|
 | Where | In the geom, outside `aes()` | Inside `aes()` |
 | Value | A fixed value: `color = "blue"` | A column: `color = origin` |
@@ -210,6 +214,7 @@ Move `color = origin` out of `ggplot(aes())` and into `geom_point(aes())` instea
 Try mapping color to the airline, `carrier`. With all 16 airlines, the colors become hard to tell apart, so this code keeps six large ones first:
 
 ```{webr-r}
+#| fig-alt: Departure against arrival delay for six carriers, AA, B6, DL, UA, US, and WN, with each carrier's points in a different color.
 # Compare delays across major carriers
 october_flights |>
   filter(carrier %in% c("AA", "US", "UA", "DL", "B6", "WN")) |>
@@ -226,6 +231,7 @@ The data flow into `ggplot()` through the pipe, and from there on the layers are
 How many October flights did each airline fly? A **bar chart** compares counts across categories:
 
 ```{webr-r}
+#| fig-alt: Bar chart of the number of October flights for each carrier code, one gray bar per carrier. A few carriers, such as UA, B6, and EV, have far more flights than the rest.
 flights |>
   filter(month == 10) |>
   ggplot() +
@@ -241,6 +247,7 @@ United (UA), ExpressJet (EV), and JetBlue (B6) flew the most, with about 5,000 f
 For bars, boxes, and polygons, **`fill`** colors the inside, and `color` only the outline. (For points and lines, `color` is the one to use.) Map `fill` to the carrier:
 
 ```{webr-r}
+#| fig-alt: The same bar chart of October flights per carrier, with each bar filled in its own color and a legend of carriers.
 # Count of flights per carrier in October
 october_flights |>
   ggplot() +
@@ -254,6 +261,7 @@ Each bar now has its own color and a legend entry. But the legend only repeats t
 Map `fill` to a different variable from `x`. Here x is the day of the month, and the colors show which of five carriers flew that day:
 
 ```{webr-r}
+#| fig-alt: Stacked bar chart with one bar for each day of October. Each bar is split into colored pieces for five carriers, AA, B6, DL, UA, and WN, showing how many flights each flew that day.
 october_flights |>
   filter(carrier %in% c("AA", "B6", "DL", "UA", "WN")) |>
   ggplot() +
@@ -265,6 +273,7 @@ Each bar splits into colored segments, one per carrier, and the bar's height is 
 Stacking makes the totals easy to read, but the middle segments are hard to compare, because they don't sit on a shared baseline. The `position` argument gives two alternatives:
 
 ```{webr-r}
+#| fig-alt: Two bar charts by day of October for five carriers. The first stacks each day to 100 percent to show each carrier's share; the second puts the carriers' bars side by side to compare counts.
 five_carriers <- october_flights |>
   filter(carrier %in% c("AA", "B6", "DL", "UA", "WN"))
 
@@ -285,6 +294,7 @@ ggplot(five_carriers) +
 Which airlines fly the longest routes? A **boxplot** compares a continuous variable across categories. Map a categorical x and a continuous y:
 
 ```{webr-r}
+#| fig-alt: Box plots of flight distance for five carriers, AA, B6, DL, UA, and WN. The carriers differ in typical distance, and some have long upper whiskers and outlying points for very long flights.
 # Distribute flight distances across major carriers
 october_flights |>
   filter(carrier %in% c("AA", "B6", "DL", "UA", "WN")) |>
@@ -303,6 +313,7 @@ United (UA) flies the longest routes, with a median of about 1,400 miles, and it
 Sixteen colors on one chart are impossible to tell apart. A better idea is **small multiples**: one small chart per group, all with the same axes. In ggplot2 this is called **faceting**:
 
 ```{webr-r}
+#| fig-alt: A grid of small scatter plots, one per carrier, each showing departure delay against arrival delay with semi-transparent points. Every panel shows the same rising band, with more points for the busier carriers.
 flights |>
   ggplot(aes(x = dep_delay, y = arr_delay)) +
   geom_point(alpha = 0.3) +
@@ -335,6 +346,7 @@ Use `facet_wrap()` for one variable with many levels, and `facet_grid()` when yo
 Every mapped aesthetic has a **scale**, which controls how data values turn into visual values. To pick the colors yourself, replace the default fill scale with `scale_fill_manual()`:
 
 ```{webr-r}
+#| fig-alt: Bar chart of October flights from each origin airport, with EWR in blue, JFK in orange, and LGA in green, using the manually chosen colors.
 # Custom discrete colors manually
 ggplot(data = october_flights) +
   geom_bar(mapping = aes(x = origin, fill = origin)) +
@@ -352,6 +364,7 @@ The six-character codes are **hex codes**: two characters each for the red, gree
 A column name such as `dep_delay` means something to you, but not to your reader. `labs()` sets every label in one call:
 
 ```{webr-r}
+#| fig-alt: Scatter plot titled NYC Flight Delay Comparison, with the subtitle October flights departing from JFK, LGA, and EWR. Departure delay in minutes is on the x-axis and arrival delay on the y-axis, points are colored by origin airport, and a caption gives the source as the nycflights13 package.
 ggplot(data = october_flights) +
   geom_point(mapping = aes(x = dep_delay, y = arr_delay, color = origin),
              alpha = 0.5) +
@@ -372,6 +385,7 @@ The argument names match the aesthetics: `x`, `y`, `color`, `fill`. Here `color 
 A **theme** controls everything that isn't data: the background, the grid lines, the fonts. Add one as another layer. `theme_minimal()` removes the gray background, and `theme_bw()` and `theme_classic()` are worth trying too:
 
 ```{webr-r}
+#| fig-alt: Departure against arrival delay colored by origin airport, drawn with the minimal theme: a white background with light grid lines and no panel border.
 ggplot(data = october_flights) +
   geom_point(mapping = aes(x = dep_delay, y = arr_delay, color = origin)) +
   theme_minimal()

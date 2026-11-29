@@ -183,9 +183,37 @@
     clearTimeout(selTimer);
     selTimer = setTimeout(() => {
       if ($("sds-ask-dialog") && $("sds-ask-dialog").open) return;
+      const had = !!picked;
       picked = currentPick();
       if (picked) positionButton(picked.range); else hideButton();
+      // Keyboard users: say once that the shortcut is ready (the button
+      // itself is at the end of the page, far from the selected text).
+      if (picked && !had && lastInput === "key") say("Text selected. Press Alt+Q to ask a question about it.");
     }, 250);
+  }
+
+  // ---- Keyboard access -------------------------------------------------------
+  // Alt+Q (Option+Q on a Mac) asks about the selected text, so the button
+  // doesn't have to be reached with the mouse or by tabbing to the page end.
+  let lastInput = "pointer";
+  let liveEl = null;
+  function say(text) {
+    if (!liveEl) {
+      liveEl = document.createElement("div");
+      liveEl.className = "sds-sr-only";
+      liveEl.setAttribute("role", "status");
+      document.body.appendChild(liveEl);
+    }
+    liveEl.textContent = "";
+    setTimeout(() => { liveEl.textContent = text; }, 60);
+  }
+  function onShortcut(e) {
+    if (!(e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyQ")) return;
+    if ($("sds-ask-dialog") && $("sds-ask-dialog").open) return;
+    e.preventDefault();
+    picked = currentPick();
+    if (picked) openAsk();
+    else say("Select some text in the book first, then press Alt+Q to ask about it.");
   }
 
   // ---- Ask dialog ------------------------------------------------------------
@@ -445,7 +473,8 @@
     const tip = document.createElement("div");
     tip.id = "sds-ask-tip";
     tip.setAttribute("role", "status");
-    tip.innerHTML = "<span>New: highlight any text you don't understand, then click <strong>Ask a question</strong>.</span>" +
+    tip.innerHTML = "<span>New: highlight any text you don't understand, then click <strong>Ask a question</strong> " +
+                    "(or press <kbd>Alt</kbd>+<kbd>Q</kbd>).</span>" +
                     '<button type="button">Got it</button>';
     tip.querySelector("button").addEventListener("click", () => { store.set("sds-ask-tip", "1"); tip.remove(); });
     document.body.appendChild(tip);
@@ -460,6 +489,8 @@
     document.addEventListener("mouseup", onSelection);
     document.addEventListener("keyup", onSelection);
     document.addEventListener("touchend", onSelection);
+    document.addEventListener("keydown", (e) => { lastInput = "key"; onShortcut(e); });
+    document.addEventListener("pointerdown", () => { lastInput = "pointer"; });
     window.addEventListener("resize", () => { if (picked) positionButton(picked.range); });
     loadMine();
     maybeTip();

@@ -42,6 +42,7 @@ A quick refresher on the last row. The standard deviation measures how spread ou
 Throughout the chapter we'll use six points, with x and y in kilometers and a weight, such as population in thousands:
 
 ```{webr-r}
+#| fig-alt: Scatter plot of six numbered points between x = 2 and 12 and y = 2 and 9. Each dot's size shows its weight, so point 2 at (4, 7), weight 50, is by far the largest.
 x <- c(2, 4, 5, 7, 8, 12)
 y <- c(3, 7, 2, 5, 9, 4)
 w <- c(10, 50, 5, 20, 5, 10)
@@ -143,6 +144,7 @@ $$
 Take each point's distance from the mean center in x and in y, square them, average, add, and take the square root.
 
 ```{webr-r}
+#| fig-alt: The same six points as small dots, with a red cross at their mean center and a red circle around it whose radius is the standard distance.
 sd_dist <- sqrt(sum((x - mean(x))^2) / length(x) +
                 sum((y - mean(y))^2) / length(y))
 sd_dist

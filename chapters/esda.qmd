@@ -320,6 +320,7 @@ The `alpha` argument makes the curves see-through, so the overlap stays visible.
 Recreate a density plot of `air_time` for two airlines, American (AA) and United (UA). The code filters the flights, drops missing air times, and maps `carrier` to `fill`. Fill in the missing geom:
 
 ```{webr-r}
+#| fig-alt: Overlapping histograms of air time in minutes for American (AA) and United (UA) flights, one fill color per carrier, with most flights under about 400 minutes and a long tail of longer flights.
 library(ggplot2)
 library(dplyr)
 library(tidyr)

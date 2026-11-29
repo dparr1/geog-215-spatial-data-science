@@ -92,6 +92,8 @@
     return n;
   };
 
+  let promptCounter = 0;   // unique ids for question prompts and feedback
+
   const reduceMotion = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -329,7 +331,17 @@
       this.perSession = Math.min(bank.perSession || 10, bank.questions.length);
       this.minR = bank.minR ?? 3;
       this.root.classList.add("sds-quiz-ready");
+      // One live region outside the card (the card is redrawn for every
+      // question), so screen readers hear feedback that is added later.
+      this.live = el("div", { class: "sds-sr-only", role: "status", "aria-live": "polite" });
+      this.root.after(this.live);
       this.showStart();
+    }
+
+    // Say something to screen-reader users through the live region.
+    announce(text) {
+      this.live.textContent = "";
+      setTimeout(() => { this.live.textContent = text; }, 60);
     }
 
     // Pick the session's questions: at least minR R questions if the bank has
@@ -429,8 +441,8 @@
              aria-valuenow="${done}" aria-label="Questions answered correctly">
           <span style="width:${pct}%"></span></div>
         <div class="sds-q-count">${done} / ${this.items.length}</div>
-        <div class="sds-q-score" title="Your score for this quiz"
-             aria-label="Score ${fmtScore(this.stats.score)}${this.stats.streak > 1 ? ", " + this.stats.streak + " in a row" : ""}">
+        <div class="sds-q-score" title="Your score for this quiz">
+          <span class="sds-sr-only">Score ${fmtScore(this.stats.score)}${this.stats.streak > 1 ? ", " + this.stats.streak + " in a row" : ""}</span>
           ${this.stats.streak > 1 ? `<span class="sds-q-streak" aria-hidden="true">\u{1F525}${this.stats.streak}</span>` : ""}
           <span aria-hidden="true">${fmtScore(this.stats.score)}</span></div>`;
       const btn = el("button", { type: "button", class: "sds-q-sound" });
@@ -454,7 +466,8 @@
       const card = el("div", { class: "sds-q-card" });
       if (this.fixing) card.appendChild(el("div", { class: "sds-q-tag" }, "Fix a mistake"));
       if (q.from) card.appendChild(el("div", { class: "sds-q-from" }, "From " + esc(q.from)));
-      card.appendChild(el("h2", { class: "sds-q-prompt" }, md(q.prompt)));
+      const promptId = "sds-q-prompt-" + (++promptCounter);
+      card.appendChild(el("h2", { class: "sds-q-prompt", id: promptId }, md(q.prompt)));
       const body = el("div", { class: "sds-q-body" });
       card.appendChild(body);
 
@@ -465,7 +478,7 @@
       this.root.appendChild(card);
 
       const ready = (on) => { check.disabled = !on; };
-      const answer = this.renderAnswer(q, body, ready, () => { if (!check.disabled) check.click(); });
+      const answer = this.renderAnswer(q, body, ready, () => { if (!check.disabled) check.click(); }, promptId);
 
       check.addEventListener("click", async () => {
         check.disabled = true;
@@ -483,64 +496,82 @@
     }
 
     // Each answer type returns { check(): Promise<{correct, note?}>, lock(), focus() }.
-    renderAnswer(q, body, ready, submit) {
+    renderAnswer(q, body, ready, submit, promptId) {
       if (q.code && q.type !== "fill" && q.type !== "code") {
         body.appendChild(el("pre", { class: "sds-q-code" }, `<code>${esc(q.code)}</code>`));
       }
       switch (q.type) {
-        case "choice": return this.renderChoice(q, body, ready, submit, shuffle(q.choices.map((c, i) => i)));
-        case "truefalse": return this.renderChoice(q, body, ready, submit, null);
-        case "fill": return this.renderFill(q, body, ready, submit);
-        case "order": return this.renderOrder(q, body, ready);
-        case "code": return this.renderCode(q, body, ready);
+        case "choice": return this.renderChoice(q, body, ready, submit, shuffle(q.choices.map((c, i) => i)), promptId);
+        case "truefalse": return this.renderChoice(q, body, ready, submit, null, promptId);
+        case "fill": return this.renderFill(q, body, ready, submit, promptId);
+        case "order": return this.renderOrder(q, body, ready, promptId);
+        case "code": return this.renderCode(q, body, ready, promptId);
         default: throw new Error("Unknown question type: " + q.type);
       }
     }
 
-    renderChoice(q, body, ready, submit, order) {
+    renderChoice(q, body, ready, submit, order, promptId) {
       const options = order
         ? order.map((i) => ({ label: q.choices[i], right: i === q.answer }))
         : [{ label: "True", right: q.answer === true }, { label: "False", right: q.answer === false }];
-      const list = el("div", { class: "sds-q-choices", role: "radiogroup", "aria-label": "Answers" });
+      // Plain toggle buttons (aria-pressed) in a group named by the question:
+      // each is a Tab stop, and the arrow keys move between them too.
+      const list = el("div", { class: "sds-q-choices", role: "group", "aria-labelledby": promptId });
       let picked = null;
       const buttons = options.map((opt, n) => {
-        const b = el("button", { type: "button", class: "sds-q-choice", role: "radio", "aria-checked": "false" },
-          `<span class="sds-q-key">${n + 1}</span><span>${md(opt.label)}</span>`);
+        const b = el("button", { type: "button", class: "sds-q-choice", "aria-pressed": "false" },
+          `<span class="sds-q-key" aria-hidden="true">${n + 1}</span><span>${md(opt.label)}</span><span class="sds-q-mark"></span>`);
         b.addEventListener("click", () => {
           picked = opt;
-          buttons.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           ready(true);
+        });
+        b.addEventListener("keydown", (e) => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          buttons[(n + step + buttons.length) % buttons.length].focus();
         });
         list.appendChild(b);
         return b;
       });
       body.appendChild(list);
-      // Number keys pick an answer; Enter checks it.
+      // Number keys pick an answer; Enter checks it. Only while focus is in
+      // this quiz, so the keys don't do anything elsewhere on the page.
+      const root = this.root;
       const onKey = (e) => {
         if (e.target.closest && e.target.closest("input, textarea")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const n = Number(e.key);
-        if (n >= 1 && n <= buttons.length && !buttons[0].disabled) buttons[n - 1].click();
-        else if (e.key === "Enter" && picked && !buttons[0].disabled) { e.preventDefault(); submit(); }
+        if (n >= 1 && n <= buttons.length && !buttons[0].disabled) { buttons[n - 1].click(); buttons[n - 1].focus(); }
+        else if (e.key === "Enter" && picked && !buttons[0].disabled &&
+                 !(e.target.closest && e.target.closest('.sds-q-choice[aria-pressed="false"]'))) { e.preventDefault(); submit(); }
       };
-      document.addEventListener("keydown", onKey);
+      root.addEventListener("keydown", onKey);
       return {
         check: async () => ({ correct: picked.right }),
         lock: () => {
-          document.removeEventListener("keydown", onKey);
+          root.removeEventListener("keydown", onKey);
           buttons.forEach((b, i) => {
             b.disabled = true;
-            if (options[i].right) b.classList.add("is-right");
-            else if (options[i] === picked) b.classList.add("is-wrong");
+            const mark = b.querySelector(".sds-q-mark");
+            if (options[i].right) {
+              b.classList.add("is-right");
+              mark.textContent = options[i] === picked ? "✓ Your answer, correct" : "✓ Correct answer";
+            } else if (options[i] === picked) {
+              b.classList.add("is-wrong");
+              mark.textContent = "✗ Your answer";
+            }
           });
         },
         focus: () => buttons[0].focus(),
       };
     }
 
-    renderFill(q, body, ready, submit) {
+    renderFill(q, body, ready, submit, promptId) {
       const input = el("input", {
         type: "text", class: "sds-q-input", autocomplete: "off", autocapitalize: "off",
-        autocorrect: "off", spellcheck: "false", "aria-label": "Your answer",
+        autocorrect: "off", spellcheck: "false", "aria-label": "Your answer", "aria-describedby": promptId,
       });
       if (q.code && q.code.includes("___")) {
         const [before, after] = q.code.split("___");
@@ -568,19 +599,29 @@
     }
 
     // Tiles: tap one in the bank to add it to your answer, tap it again to take it back.
-    renderOrder(q, body, ready) {
-      const answerLine = el("div", { class: "sds-q-line", "aria-label": "Your answer" });
-      const bank = el("div", { class: "sds-q-bank", "aria-label": "Tiles" });
-      const placeholder = el("span", { class: "sds-q-line-hint" }, "Tap the tiles in order");
+    renderOrder(q, body, ready, promptId) {
+      const answerLine = el("div", { class: "sds-q-line", role: "group", "aria-label": "Your answer" });
+      const bank = el("div", { class: "sds-q-bank", role: "group", "aria-label": "Tiles to choose from" });
+      const placeholder = el("span", { class: "sds-q-line-hint" }, "Select the tiles in order");
       answerLine.appendChild(placeholder);
+      const quiz = this;
       const tiles = shuffle(q.answer.concat(q.extra || [])).map((text) => {
         const t = el("button", { type: "button", class: "sds-q-tile" }, esc(text));
         t.dataset.text = text;
         t.addEventListener("click", () => {
-          (t.parentElement === bank ? answerLine : bank).appendChild(t);
+          const fromBank = t.parentElement === bank;
+          // Moving a focused button drops focus to the page, so put it back:
+          // on the next tile in the bank, or on the moved tile.
+          const siblings = Array.from(t.parentElement.querySelectorAll(".sds-q-tile"));
+          const next = siblings[siblings.indexOf(t) + 1] || siblings[siblings.indexOf(t) - 1];
+          (fromBank ? answerLine : bank).appendChild(t);
           const any = answerLine.querySelector(".sds-q-tile") !== null;
           placeholder.hidden = any;
           ready(any);
+          (next && next !== t ? next : t).focus();
+          const sofar = chosen();
+          quiz.announce((fromBank ? "Added " : "Removed ") + text + ". Your answer: " +
+            (sofar.length ? sofar.join(" ") : "empty") + ".");
         });
         bank.appendChild(t);
         return t;
@@ -591,25 +632,35 @@
       return {
         check: async () => ({ correct: chosen().join("\u0000") === q.answer.join("\u0000") }),
         lock: () => tiles.forEach((t) => { t.disabled = true; }),
-        focus: () => tiles[0] && tiles[0].focus(),
+        focus: () => { const first = bank.querySelector(".sds-q-tile"); if (first) first.focus(); },
       };
     }
 
-    renderCode(q, body, ready) {
+    renderCode(q, body, ready, promptId) {
+      const hintId = promptId + "-keys";
       const editor = el("textarea", {
         class: "sds-q-editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off",
-        "aria-label": "Your R code", rows: String(Math.max(4, (q.starter || "").split("\n").length + 2)),
+        "aria-label": "Your R code", "aria-describedby": promptId + " " + hintId,
+        rows: String(Math.max(4, (q.starter || "").split("\n").length + 2)),
       });
+      const hint = el("p", { class: "sds-q-keys", id: hintId },
+        "Tab adds two spaces. To leave the editor, press Esc and then Tab. Ctrl+Enter runs the code.");
       editor.value = q.starter || "";
       const tools = el("div", { class: "sds-q-tools" });
       const run = el("button", { type: "button", class: "sds-q-btn sds-q-secondary" }, "▶ Run code");
       const status = el("span", { class: "sds-q-status", role: "status" });
       tools.append(run, status);
       const out = el("pre", { class: "sds-q-output", hidden: "" });
-      body.append(editor, tools, out);
+      body.append(editor, hint, tools, out);
 
-      // Tab inserts two spaces; Ctrl/Cmd+Enter runs.
+      // Tab inserts two spaces, except straight after Esc, so keyboard users
+      // can always leave the editor. Ctrl/Cmd+Enter runs.
+      let escaped = false;
       editor.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { escaped = true; return; }
+        const wasEscaped = escaped;
+        escaped = false;
+        if (e.key === "Tab" && wasEscaped) return;
         if (e.key === "Tab" && !e.shiftKey) {
           e.preventDefault();
           editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
@@ -727,6 +778,13 @@
       cont.addEventListener("click", () => this.next());
       footer.replaceChildren(sheet, cont);
       footer.prepend(coach(right ? "happy" : "sad"));
+      // The sheet is new, so a live region inside it may not be read; read it
+      // through the quiz's own live region, and tie it to Continue as well.
+      sheet.removeAttribute("role");
+      sheet.id = "sds-q-sheet-" + (++promptCounter);
+      cont.setAttribute("aria-describedby", sheet.id);
+      this.announce(Array.from(sheet.children, (c) => c.textContent.replace(/\s+/g, " ").trim())
+        .filter(Boolean).join(". ").replace(/([.!?])\./g, "$1"));
       if (right && !reduceMotion()) footer.closest(".sds-q-card").classList.add("sds-q-pop");
       cont.focus();
     }
@@ -740,6 +798,7 @@
       const cont = el("button", { type: "button", class: "sds-q-btn sds-q-primary" }, "Continue");
       cont.addEventListener("click", () => this.next());
       footer.replaceChildren(sheet, cont);
+      this.announce("Skipped. This question needs R, which couldn't start here. It won't count.");
       cont.focus();
     }
 

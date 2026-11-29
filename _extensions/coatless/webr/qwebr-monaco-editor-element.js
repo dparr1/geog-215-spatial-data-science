@@ -37,7 +37,30 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       hideCursorInOverviewRuler: true,  // Remove cursor indictor in right hand side scroll bar
       readOnly: qwebrOptions['read-only'] ?? false,
       quickSuggestions: qwebrOptions['editor-quick-suggestions'] ?? false,
-      wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
+      wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off"),
+      // GEOG 215: name the editor and say how to leave it (WCAG 2.1.2).
+      ariaLabel: "R code editor. Tab adds spaces; press Escape and then Tab to leave the editor. Shift+Enter runs the code."
+    });
+
+    // GEOG 215: Tab normally indents, which traps keyboard users in the
+    // editor. Straight after Escape, Tab (or Shift+Tab) moves focus out to the
+    // next (or previous) control on the page instead.
+    let qwebrEscaped = false;
+    editor.onKeyDown((e) => {
+      if (e.keyCode === monaco.KeyCode.Escape) { qwebrEscaped = true; return; }
+      const wasEscaped = qwebrEscaped;
+      qwebrEscaped = false;
+      if (e.keyCode !== monaco.KeyCode.Tab || !wasEscaped) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const focusable = Array.from(document.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((n) => !editorDiv.contains(n) && n.offsetParent !== null);
+      const after = (n) => editorDiv.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING;
+      const target = e.shiftKey
+        ? focusable.filter((n) => !after(n)).pop()
+        : focusable.find((n) => after(n));
+      if (target) target.focus();
     });
 
     // Store the official counter ID to be used in keyboard shortcuts

@@ -36,6 +36,8 @@ Most chapters follow the same pattern, so you know where to look:
 Many code boxes in this book are live: they run real R in your web browser, with nothing to install. Press **Run Code** to run one, or edit the code first and run your own version. Breaking the code on purpose and reading the error message is a good way to learn. The first live box on a page can take a few seconds to start, because your browser has to load R.
 
 Every code box has a copy button in its top-right corner. Use it to paste code into RStudio, where you will do the course assignments.
+
+Using a keyboard? Inside a live code box, Tab adds spaces, as it does in RStudio. To move on to the rest of the page, press **Esc** and then **Tab** (or **Shift+Tab** to go back). **Shift+Enter** runs the code. The same keys work in the quiz code questions. Each live box that draws a plot also describes the plot for screen readers.
 :::
 
 ::: {.content-visible when-format="pdf"}

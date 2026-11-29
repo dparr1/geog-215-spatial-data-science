@@ -1,0 +1,44 @@
+<!--
+  Accessibility helpers for every page (see assets/a11y.css):
+  - wraps each wide table in a box that scrolls sideways on its own, so the
+    page itself doesn't (WCAG 1.4.10 Reflow). A box that actually scrolls can
+    be focused, so keyboard users can scroll it with the arrow keys.
+-->
+<script>
+(function () {
+  "use strict";
+  function wrapTables() {
+    document.querySelectorAll("#quarto-document-content table").forEach(function (t) {
+      if (t.closest(".sds-table-scroll, .grade-bundles, .sds-quiz, .qwebr-output-code-area")) return;
+      var box = document.createElement("div");
+      box.className = "sds-table-scroll";
+      t.parentNode.insertBefore(box, t);
+      box.appendChild(t);
+    });
+    refresh();
+  }
+  // Only boxes that really overflow get a Tab stop and a name.
+  function refresh() {
+    document.querySelectorAll(".sds-table-scroll").forEach(function (box) {
+      var scrolls = box.scrollWidth > box.clientWidth + 1;
+      if (scrolls) {
+        box.setAttribute("tabindex", "0");
+        box.setAttribute("role", "region");
+        var cap = box.querySelector("caption");
+        var fig = box.closest("figure");
+        var figcap = fig && fig.querySelector("figcaption");
+        var name = (cap && cap.textContent) || (figcap && figcap.textContent) || "Table";
+        box.setAttribute("aria-label", name.trim().slice(0, 120) + " (scrolls sideways)");
+      } else {
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wrapTables);
+  else wrapTables();
+  var timer = null;
+  window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(refresh, 200); });
+})();
+</script>

@@ -171,7 +171,7 @@ Because every layer uses the same **coordinate system**, the layers stack exactl
 
 How accurate the raster version is depends entirely on the size of the cells. @tbl-vector-raster sums up the two models.
 
-| | Vector | Raster |
+| Feature | Vector | Raster |
 |:------------------|:--------------------------------|:--------------------------------|
 | Geometry | Points, lines, polygons | A regular grid of cells |
 | Best for | Discrete objects | Continuous data |

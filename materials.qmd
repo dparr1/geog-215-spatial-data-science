@@ -63,7 +63,7 @@ Free peer tutoring is also available from the [UNC Learning Center](https://lear
 
 All assignments and projects are submitted on Canvas. Every deadline is **11:59 pm Eastern**. See the [syllabus](syllabus.qmd#tokens) for how tokens work.
 
-| | Available on Canvas | Turn in early to earn a token | Due date | Late, 2 tokens | Late, 4 tokens | Late, 8 tokens (last day for late work) | Last day to resubmit (2 tokens each) |
+| Assignment | Available on Canvas | Turn in early to earn a token | Due date | Late, 2 tokens | Late, 4 tokens | Late, 8 tokens (last day for late work) | Last day to resubmit (2 tokens each) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **A1** | 8/17 | 8/21 | 8/25 | 8/28 | 9/1 | 9/4 | 9/22 |
 | **A2** | 8/21 | 8/28 | 9/1 | 9/4 | 9/8 | 9/11 | 9/29 |

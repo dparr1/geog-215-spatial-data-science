@@ -43,6 +43,8 @@ format:
       # UNC brand colors (assets/unc-colors.scss).
       - assets/unc-colors.scss
     code-copy: true
+    # Syntax colors that meet WCAG AA contrast on the code background.
+    highlight-style: a11y
     code-overflow: wrap
     toc-depth: 3
     fig-cap-location: bottom
@@ -61,6 +63,8 @@ format:
       - assets/welcome.css
       # "About N minutes to read" line on chapter pages.
       - assets/reading-time.css
+      # Accessibility fixes: table scrolling, target size, focus (assets/a11y.html too).
+      - assets/a11y.css
     # Applies the saved font and text size before the page draws.
     include-in-header:
       - assets/reader-settings-head.html
@@ -70,6 +74,8 @@ format:
       - assets/navbar-active.html
       # The "Aa" reading settings menu (font and text size).
       - assets/reader-settings.html
+      # Wraps wide tables so they scroll on their own on phones.
+      - assets/a11y.html
     # The Supabase sign-in gate is added only for geog215.org, by the
     # `geog215` profile (_quarto-geog215.yml). daveparr.com stays public.
 
@@ -78,6 +84,11 @@ format:
   #   quarto render --to PrettyPDF-pdf --profile textbook
   PrettyPDF-pdf:
     toc: false
+    # Accessible (tagged) PDF: headings, lists, tables and reading order for
+    # screen readers, the document language, and each figure's fig-alt as
+    # its alt text. Needs LuaLaTeX and a recent LaTeX (2024 or later).
+    pdf-standard: ua-2
+    lang: en-US
     # Heading styles are in _extensions/nrennie/PrettyPDF/PrettyPDF.tex.
     # Don't add titlesec or sectsty: they print a "0" before unnumbered
     # chapters such as the Table of contents and the Preface.

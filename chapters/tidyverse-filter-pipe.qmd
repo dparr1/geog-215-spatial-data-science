@@ -263,7 +263,7 @@ What is `NA <= 0`? R can't say whether an unknown number is less than zero, so t
 - **Base R brackets** don't drop a row when the condition is `NA`. They return a row in which every value is `NA`, so the result has two extra rows of missing values, 174 in all.
 - **`filter()`** keeps only the rows where the condition is `TRUE`. It quietly drops rows where the condition is `NA`, so it finds 172.
 
-| | Condition is `TRUE` | Condition is `FALSE` | Condition is `NA` |
+| Approach | Condition is `TRUE` | Condition is `FALSE` | Condition is `NA` |
 |:--------------------|:-------------|:-------------|:------------------------|
 | Base R `df[condition, ]` | Row kept | Row dropped | A row of `NA`s is returned |
 | `filter(df, condition)` | Row kept | Row dropped | Row dropped |

@@ -28,7 +28,7 @@ You have now learned to get data, tidy it, map it, describe it, and test it. Thi
 
 The writer and programmer Daniel Keys Moran put the first idea briefly: you can have data without information, but you can't have information without data. Raw data become information only after they are processed, organized, and interpreted.
 
-| | Data | Information |
+| Question | Data | Information |
 |:--|:-----|:------------|
 | What it is | Raw and unprocessed | Processed, organized data with meaning |
 | What it's for | The basis for analysis | Supporting decisions and giving insight |
