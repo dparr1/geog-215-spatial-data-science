@@ -1,4 +1,4 @@
-# About the author {.unnumbered}
+# About {.unnumbered}
 
 ![](images/dave-parr.jpg){fig-alt="Dave Parr" width="200" style="float: right; margin: 0 0 1rem 1.5rem; border-radius: 50%;"}
 
@@ -15,6 +15,8 @@ My teaching and research interests include volunteered geographic information, s
 ## About this book
 
 This book was developed and written from several years of lectures for GEOG 215. It is a [Quarto](https://quarto.org) book: every chapter is a runnable document, so the tables, maps, and figures come from the R code printed beside them, and many code boxes can be edited and run right in your browser.
+
+The book’s content is derived from lectures and materials developed for the course over 15+ years of teaching. AI (mostly Claude) has been used to organize material, proofread, format, check for accessibility, manage data, and for building and testing interactive portions of the website. In some cases, AI has been used to generate conceptual images (not photos). Photos presented are either Public Domain or copyright-free and are attributed in the work. The accuracy and integrity of the data and insights presented are the sole responsibility of the author.
 
 ## About the cover
 
