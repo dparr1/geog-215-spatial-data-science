@@ -4,6 +4,10 @@
 \pagenumbering{arabic}
 ```
 
+::: {.content-visible when-format="html"}
+![](images/cover-web.jpg){.welcome-cover fig-alt="Cover of the course textbook, Introduction to Spatial Data Science, Built for GEOG 215, by David Parr: a cartoon green dragon typing on a laptop marked R, surrounded by code, maps, and charts on a blue background."}
+:::
+
 This book is an open-educational resource textbook for designed for my course, GEOG 215, Introduction to Spatial Data Science, built from the course lectures.
 
 Every chapter is a runnable Quarto document. The R code in each chapter runs when the book is built, so the tables and maps you see come from the code printed beside them.
