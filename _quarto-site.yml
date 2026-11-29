@@ -113,6 +113,9 @@ book:
         - chapters/dashboards.qmd
         - chapters/whats-next.qmd
   appendices:
+    # Lists and links every chapter exercise (made by
+    # scripts/make-exercises-index.py).
+    - all-exercises.qmd
     - glossary.qmd
     - references.qmd
 

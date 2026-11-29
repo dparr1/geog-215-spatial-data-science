@@ -1,0 +1,113 @@
+# All exercises {.unnumbered}
+
+<!-- Made by scripts/make-exercises-index.py. Edit that script (or the
+exercise pages) and rerun it instead of editing this file by hand. -->
+
+Every chapter exercise in the book, in the order you meet them. Each one sits right after its chapter[, before the chapter quiz]{.content-hidden when-profile="textbook"}, and each takes about an hour. Open the exercise page for the instructions (Purpose, Task, and Criteria for success), then download the `.Rmd` file and work through it in RStudio.
+
+Chapters 1, 2, 20, 23, and 24 have no exercise.
+
+## Unit 1: R and Spatial Data Science {.unnumbered}
+
+**[North Carolina Cities in Numbers](chapters/r-basics-exercise.qmd)**  
+*Chapter 3, R Basics*  
+You'll learn how much six North Carolina cities grew between the 2010 and 2020 Censuses.  
+[[Download r-basics-exercise.Rmd](exercises/r-basics-exercise.Rmd){download="r-basics-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/r-basics-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Picking Out Cities and States](chapters/indexing-vectors-data-frames-exercise.qmd)**  
+*Chapter 4, Indexing Vectors and Data Frames*  
+You'll find out how North Carolina's median income compares with the other states, and which states saw their median income fall between 2010 and 2015.  
+[[Download indexing-exercise.Rmd](exercises/indexing-exercise.Rmd){download="indexing-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/indexing-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[How Fast Are NC Cities Growing?](chapters/blocks-loops-functions-exercise.qmd)**  
+*Chapter 5, Blocks, Loops, and Functions*  
+You'll estimate how many years it would take six North Carolina cities to double in size if they kept growing at their 2010 to 2020 rate, and sort the states into low, middle, and high income groups.  
+[[Download blocks-loops-functions-exercise.Rmd](exercises/blocks-loops-functions-exercise.Rmd){download="blocks-loops-functions-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/blocks-loops-functions-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+## Unit 2: Into the Tidyverse {.unnumbered}
+
+**[Flights to North Carolina](chapters/tidyverse-filter-pipe-exercise.qmd)**  
+*Chapter 6, Into the Tidyverse: glimpse, filter, and the Pipe*  
+You'll find out how many flights left New York City for North Carolina's airports in 2013, which North Carolina airport got the most, and how many of the flights to Raleigh–Durham were cancelled.  
+[[Download filter-pipe-exercise.Rmd](exercises/filter-pipe-exercise.Rmd){download="filter-pipe-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/filter-pipe-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[The Fastest Flight to North Carolina](chapters/tidyverse-arrange-select-mutate-exercise.qmd)**  
+*Chapter 7, Into the Tidyverse: arrange, distinct, select, and mutate*  
+You'll find out which airlines and routes connected New York with North Carolina in 2013, which flight to North Carolina left latest, and which was the fastest.  
+[[Download arrange-select-mutate-exercise.Rmd](exercises/arrange-select-mutate-exercise.Rmd){download="arrange-select-mutate-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/arrange-select-mutate-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Which North Carolina Airport Has the Worst Delays?](chapters/tidyverse-summarize-group-by-exercise.qmd)**  
+*Chapter 8, Into the Tidyverse: summarize, group_by, and drop_na*  
+You'll compare delays and cancellations at North Carolina's five airports, find out which airlines were most often late, and see how much the "average speed" of a route depends on how you average it.  
+[[Download summarize-group-by-exercise.Rmd](exercises/summarize-group-by-exercise.Rmd){download="summarize-group-by-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/summarize-group-by-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Picturing Flights to North Carolina](chapters/tidyverse-ggplot-exercise.qmd)**  
+*Chapter 9, Into the Tidyverse: Graphs with ggplot2*  
+You'll see whether flights that leave late also arrive late, which New York airports serve North Carolina, and which months were worst for delays to each North Carolina airport.  
+[[Download ggplot-exercise.Rmd](exercises/ggplot-exercise.Rmd){download="ggplot-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/ggplot-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+## Unit 3: Maps and Geographic Data {.unnumbered}
+
+**[People, Cities, and Rivers](chapters/thematic-maps-tmap-exercise.qmd)**  
+*Chapter 10, Thematic Maps with tmap*  
+You'll map where people live in the United States, compare a map of population with a map of population *density*, and map the world's largest cities on top of life expectancy.  
+[[Download tmap-exercise.Rmd](exercises/tmap-exercise.Rmd){download="tmap-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/tmap-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Points, Lines, Polygons, and Grids](chapters/geographic-information-exercise.qmd)**  
+*Chapter 11, What Is Geographic Data?*  
+You'll work with New Zealand's regions, its highest peaks, and an elevation grid of one of Auckland's volcanoes, and see how the same place can be stored in very different ways.  
+[[Download geographic-data-exercise.Rmd](exercises/geographic-data-exercise.Rmd){download="geographic-data-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/geographic-data-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Measuring North Carolina](chapters/location-coordinate-systems-exercise.qmd)**  
+*Chapter 12, Location and Coordinate Systems*  
+You'll measure the area of North Carolina and the distances between five of its cities, and find out how much the map projection on your phone (Web Mercator) exaggerates them.  
+[[Download coordinate-systems-exercise.Rmd](exercises/coordinate-systems-exercise.Rmd){download="coordinate-systems-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/coordinate-systems-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Median Income at Three Scales](chapters/census-data-apis-exercise.qmd)**  
+*Chapter 13, Census Data and APIs*  
+You'll map median household income across the United States, across North Carolina's 100 counties, and across the census tracts of Orange County, and see how the story changes with scale, and why the smallest areas are the least certain.  
+[[Download census-exercise.Rmd](exercises/census-exercise.Rmd){download="census-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/census-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Medical Facilities from NC OneMap](chapters/arcpullr-exercise.qmd)**  
+*Chapter 14, ArcGIS Data with arcpullr*  
+You'll find out how many licensed medical facilities North Carolina has, what kinds they are, and how Orange and Durham counties compare.  
+[[Download arcpullr-exercise.Rmd](exercises/arcpullr-exercise.Rmd){download="arcpullr-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/arcpullr-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+## Unit 4: Spatial Analysis {.unnumbered}
+
+**[Matching Tables by Name and by Place](chapters/joins-exercise.qmd)**  
+*Chapter 15, Joins: Attribute and Spatial*  
+You'll attach Census populations to North Carolina cities, map how median income changed across the states, find the London boroughs with the most bike-share stations, and find the nearest airport to ten North Carolina cities.  
+[[Download joins-exercise.Rmd](exercises/joins-exercise.Rmd){download="joins-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/joins-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Getting to Know North Carolina's Births](chapters/esda-exercise.qmd)**  
+*Chapter 16, Exploratory Spatial Data Analysis*  
+You'll describe how births and sudden infant deaths (SIDS) were spread across North Carolina's 100 counties in the 1970s, find out which counties are outliers and why, and see where the *rate* of SIDS was highest.  
+[[Download esda-exercise.Rmd](exercises/esda-exercise.Rmd){download="esda-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/esda-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Where Is the Center of North Carolina's Births?](chapters/spatial-statistics-exercise.qmd)**  
+*Chapter 17, Spatial Descriptive Statistics*  
+You'll find the geographic center of North Carolina's 100 counties and the center of its births in the 1970s, see how far apart they are and why, and check whether the center of births moved between 1974–78 and 1979–84.  
+[[Download spatial-statistics-exercise.Rmd](exercises/spatial-statistics-exercise.Rmd){download="spatial-statistics-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/spatial-statistics-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+## Unit 5: Statistics and Science {.unnumbered}
+
+**[Does Income Differ by Region?](chapters/anova-exercise.qmd)**  
+*Chapter 18, Comparing Groups: p-values and ANOVA*  
+You'll test whether median income differs between the four Census regions of the United States, and find out how much the answer depends on one unusual place.  
+[[Download anova-exercise.Rmd](exercises/anova-exercise.Rmd){download="anova-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/anova-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[What Explains House Values?](chapters/regression-exercise.qmd)**  
+*Chapter 19, Linear Regression*  
+You'll find out how much the number of rooms, the share of low-income residents, crime, and being on the Charles River explain the value of homes in the census tracts of Boston, and where the model gets it most wrong.  
+[[Download regression-exercise.Rmd](exercises/regression-exercise.Rmd){download="regression-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/regression-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Who Are My Neighbors?](chapters/distance-neighborhoods-exercise.qmd)**  
+*Chapter 21, Distance and Neighborhoods*  
+You'll find out which states have the most and fewest neighbors, why four states in the Southwest are neighbors under one rule but not another, and whether a state's income looks like its neighbors' incomes.  
+[[Download distance-neighborhoods-exercise.Rmd](exercises/distance-neighborhoods-exercise.Rmd){download="distance-neighborhoods-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/distance-neighborhoods-exercise.Rmd>]{.content-visible when-format="pdf"}
+
+**[Is It Clustered?](chapters/spatial-autocorrelation-exercise.qmd)**  
+*Chapter 22, Spatial Clustering and Spatial Autocorrelation*  
+You'll find out whether London's bike-hire docks are clustered, how strongly income and poverty cluster among U.S. states, and where the hot and cold spots of income are.  
+[[Download spatial-autocorrelation-exercise.Rmd](exercises/spatial-autocorrelation-exercise.Rmd){download="spatial-autocorrelation-exercise.Rmd"}]{.content-visible when-format="html"}[Download: <https://daveparr.com/intro-spatial-data-science/exercises/spatial-autocorrelation-exercise.Rmd>]{.content-visible when-format="pdf"}
