@@ -74,7 +74,7 @@ For example, explaining technical or academic jargon, or giving concrete example
 
 **Why it is sometimes allowed:** When you are truly stuck on an error, GenAI can help you understand what an error message means, point you toward the line that is causing the problem, or explain why a function isn't behaving the way you expected.
 
-**Keep in mind:** Spend at least **30 minutes** trying to figure out the problem yourself first. Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
+**Keep in mind:** Spend at least **15 minutes** trying to figure out the problem yourself first. Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
 
 If you still need help after that, ask GenAI to *explain* the problem rather than to fix it for you, and make sure you understand the fix before you use it. Office hours and the course staff are always a good option too.
 :::
