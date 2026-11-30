@@ -1,7 +1,7 @@
 # Syllabus {.unnumbered}
 
 **GEOG 215: Introduction to Spatial Data Science**\
-University of North Carolina at Chapel Hill · Fall 2026
+University of North Carolina at Chapel Hill · Spring 2027
 
 ::: {.callout-note appearance="simple"}
 Dates are subject to change. Changes are announced in class, on Canvas, and on Teams. Assignment deadlines and course staff are on the [Course materials](materials.qmd) page.
@@ -18,46 +18,42 @@ Teaching assistants and undergraduate learning assistants also hold office hours
 
 ## Course essentials
 
-- **Meeting times:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm
-- **Location:** Genome Sciences Building G200
+- **Meeting times:** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm
+- **Location:** Greenlaw Hall Rm 101
 - **Credit hours:** 3
 - **Prerequisites:** None
 - **Target audience:** Geospatial Data Science majors, GISc minors, Data Science minors, Data Science BA, Geography majors, General Education
 - **Instructional format:** In person
 - **Gen Ed:** IDEAs in Action FC-QUANT; Making Connections SS, QI
 - **Grading status:** Letter grade
-- **Final exam:** Friday, December 11, noon–3 pm, in our classroom
+- **Final exam:** Wednesday, April 28, 8-11am, in our classroom
 
 ## Course description
 
 This course will introduce students to data science with a focus on spatial (geographic) data, data that are referenced to a location on Earth's surface. Students will learn concepts and techniques to apply various facets of data science practice, including data collection, management, and integration, descriptive modeling, exploratory spatial data analysis, and communication via visualization and mapping. Real world examples and datasets spanning physical, social, and health sciences will be used throughout the course.
 
-## Units and modules
+## Units
 
-| Unit | Modules and projects |
-|:-----------------------------------|:-----------------------------------|
-| **1. Getting Started with Data Science** | Module 1: Getting started with R<br>Module 2: Processing data with the tidyverse<br>Module 3: Exploring data for information<br>Project 1: Map contest with tmap |
-| **2. Working with Spatial Data** | Module 4: Overlaying two spatial layers<br>Module 5: Joining tables<br>Module 6: Spatial statistics<br>Project 2: Map contest with online data |
-| **3. Spatial Data Science** | Module 7: ANOVA<br>Module 8: Regression<br>Module 9: Clustering<br>Project 3: Spatial data science project |
+- **1. R and Spatial Data Science**
+- **2. Into the Tidyverse**
+- **3. Maps and Geographic Data**
+- **4. Spatial Analysis**
+- **5. Statistics and Science**
 
-## Learning objectives
+##  General Course Learning Objectives
 
-Learning objectives describe the skills, knowledge, and abilities students gain from this class. They are grouped by the final grade that shows mastery of them.
+The desired student learning outcomes of this course are:
+- Describe key concepts of the R Programming language.
+- Apply specific vocabulary and concepts to explain facets of putting Spatial Data Science in practice including geospatial data models, and coordinate systems and projections.
+- Communicate their ideas with fluency and clarity.
+- Design and write a clearly structured program in R using spatial data.
+- Design, develop and implement a R program for a scientific spatial research project.
+- Discuss ethical considerations of collecting, using, and sharing spatial data.
+- Design, develop and implement a R program for a scientific spatial research project in a collaborative format that includes data preparation, data analysis, and visualization.
+- Reflect on learning spatial data science showing critical thinking skills and problem-solving abilities.
 
-- **All students who pass the course (a D or better)** will be able to:
-  - Describe key concepts of the R programming language.
-  - Apply specific vocabulary and concepts to explain facets of putting spatial data science in practice, including geospatial data models, and coordinate systems and projections.
-- **For a C or better,** students will also be able to:
-  - Communicate their ideas with fluency and clarity.
-  - Design and write a clearly structured program in R using spatial data.
-- **For a B or better,** students will also be able to:
-  - Design, develop, and implement an R program for a scientific spatial research project.
-  - Discuss ethical considerations of collecting, using, and sharing spatial data.
-- **For an A,** students will also be able to:
-  - Design, develop, and implement an R program for a scientific spatial research project in a collaborative format that includes data preparation, data analysis, and visualization.
-  - Reflect on learning spatial data science, showing critical thinking skills and problem-solving abilities.
 
-### IDEAs in Action learning outcomes (FC-QUANT)
+## IDEAs in Action learning outcomes (FC-QUANT)
 
 - Summarize, interpret, and present quantitative data in mathematical forms, such as graphs, diagrams, tables, or mathematical text.
 - Develop or compute representations of data using mathematical forms or equations as models, and use statistical methods to assess their validity.
@@ -111,12 +107,10 @@ Since this approach is new to most students, Dr. Parr will take however much tim
 
 | Component        | Total |
 |:-----------------|:-----:|
-| Quizzes          |   9   |
-| Assignments      |   9   |
-| Projects         |   3   |
-| Exams            |   2   |
-| Presentation     |   1   |
-| Reflection essay |   1   |
+| Exercises        |   9   |
+| Projects         |   4   |
+| Exams            |   5   |
+| Presentations    |   4   |
 
 You do not need to complete every component to pass this class.
 
@@ -219,64 +213,8 @@ Then you've earned a C, and there's nothing wrong with that. In some cases the i
 **Can I really pick my grade and the work I want to do?**\
 Yes! As long as your work is *Satisfactory* or *Excellent* by each assignment's specifications, you're in good shape. If you're motivated for an A, you'll learn and do more. There's no reason anyone should fail this class.
 
-## Course policies
-
-### Behavior
-
-Respect your peers, your instructors (including substitutes and guests), and yourself. Interact respectfully with your classmates and instructors, and when working in groups, respect the time and thoughts of every person in the group.
-
-Respect your own thoughts and skills, too. In programming it is easy to get confused and frustrated, but confusion is often a sign of deep thought as you make sense of the material. Negative and insulting language about your own abilities will not be tolerated. Any time you feel disrespected, or think you might have to act in a way that could seem disrespectful, talk to me about it.
-
-### Communication
-
-With college instructors, teaching assistants, and peers, it's best to start with formal, direct communication, then adjust once you know how the other person likes to communicate. Personally, I like casual and direct communication. Put the most important point first. Be kind and be brief! Please address your instructor as **Dr. Parr** or **Professor Parr**.
-
-### Extenuating circumstances
-
-Life can be difficult at times, and most college students go through a hard semester. I'm on your side, and I want you to succeed. If something is keeping you from doing your best work, schedule an office hours visit and talk to me.
-
-### Artificial intelligence (AI)
-
-Carolina students are expected to follow these AI guidelines:
-
-1.  **AI should help you think, not think for you.** In this course, don't use AI unless an assignment's or project's guidelines say you may. Never use AI on an exam or quiz.
-2.  **Engage responsibly with AI.** Evaluate AI output for bias, limitations, inaccuracies, false output, and ethical implications. Don't put personal or confidential data into these tools.
-3.  **Use of AI must be open and documented.** When an assignment allows it, declare, explain, and cite any use of AI in your work using applicable standards (such as APA, MLA, or course guidelines). You are 100% responsible for your final product.
-4.  **Follow this syllabus's AI guidelines.** If you're unsure, ask me. This guidance would be referenced if an issue were referred to Student Conduct for alleged academic misconduct.
-
-See the course [AI policy](ai-policy.qmd) for examples of allowed and not allowed uses of AI, and for how I use AI in this course.
-
-### Code of conduct
-
-All students are expected to follow University policy and the UNC Student Code of Conduct, including its policies on academic integrity. Read more at [studentconduct.unc.edu](https://studentconduct.unc.edu/). What counts as cheating can change from one activity to another: collaboration may be encouraged on an assignment but be cheating on an exam. Follow the guidelines for each activity, and ask if you're unsure. Don't be a cheater!
-
-### University class attendance policy
-
-As stated in the University's [Class Attendance Policy](https://catalog.unc.edu/policies-procedures/attendance-grading-examination/#text), no right or privilege exists that permits a student to be absent from any class meetings, except for these University Approved Absences:
-
-1.  Authorized University activities. The [University Approved Absence Office (UAAO)](https://uaao.unc.edu/) has information and [FAQs for students](https://uaao.unc.edu/faqs-for-students/).
-2.  Disability, religious observance, pregnancy, or short-term military service, as required by law and approved by the [University Compliance Office](https://eoc.unc.edu/what-we-do/accommodations/), or for short-term military service, the Dean of Students.
-3.  A significant health condition and/or personal or family emergency, as approved by the [Office of the Dean of Students](https://odos.unc.edu/), [Gender Violence Service Coordinators](https://gvsc.unc.edu/), and/or the [University Compliance Office](https://eoc.unc.edu/what-we-do/accommodations/).
-
-### Acceptable use
-
-By attending UNC-Chapel Hill, you agree to follow University policies on the acceptable use of IT systems and services. The Acceptable Use Policy sets the expectation that you use the University's technology responsibly, consistent with its mission, including protecting the privacy of class participants and respecting others' intellectual property. See the full [Information Technology Acceptable Use Policy](https://policies.unc.edu/TDClient/2833/Portal/KB/ArticleDet?ID=131247) and [Safe Computing at UNC](https://safecomputing.unc.edu/).
-
-### Data security and privacy
-
-UNC-Chapel Hill is committed to transparency as a state institution, to protecting certain types of information, and to using the information it collects only for appropriate purposes. See the [UNC-Chapel Hill Privacy Statement](https://www.unc.edu/about/privacy-statement/). The tools in Canvas, such as the discussion forum, assignments, mailbox, gradebook, and quizzes, share FERPA-protected information privately between instructors and individual students.
-
-### Grade appeals
-
-If you have concerns about grading, or think you have received an incorrect grade, talk with me as soon as possible. If we can't resolve the issue, you may talk to the Geography department's director of undergraduate studies or department chair.
-
-### Syllabus changes
-
-The instructor reserves the right to make changes to the syllabus, including project due dates and test dates. Changes will be announced as early as possible.
-
-### Required statement
-
-This course engages diverse scholarly perspectives to develop critical thinking, analysis, and debate, and inclusion of a reading does not imply endorsement.
+## Additional policies
+For additional course and university policies, see the [Policies](policies.qmd) page.
 
 ## Services and student support
 

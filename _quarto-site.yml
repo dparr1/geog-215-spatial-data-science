@@ -24,11 +24,12 @@ book:
         - index.qmd
         - syllabus.qmd
         - schedule.qmd
-        - ai-policy.qmd
         - materials.qmd
-        - about.qmd
-        - privacy.qmd
+        - policies.qmd
+        - ai-policy.qmd
         - student-services.qmd
+        - privacy.qmd
+        - about.qmd
     # Each chapter is followed by its (unnumbered) chapter quiz page.
     - preface.qmd
     - part: units/unit-1.qmd
