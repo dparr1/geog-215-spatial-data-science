@@ -1,0 +1,24 @@
+/* Schedule page (schedule.qmd, made by scripts/make-schedule.py): one card
+   per class meeting. Day on the left on wide screens, stacked on phones. */
+.sds-class {
+  display: grid;
+  grid-template-columns: 12.5rem 1fr;
+  column-gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  margin: 0 0 0.5rem;
+  border: 1px solid #d9dee5;
+  border-left: 4px solid #4B9CD3;
+  border-radius: 4px;
+}
+.sds-class > p { grid-column: 2; margin: 0 0 0.3rem; }
+.sds-class > p:first-child { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+.sds-class-day { display: block; font-weight: 700; color: #13294B; }
+.sds-class-n { display: block; font-size: 0.85em; color: #4f5b66; }
+.sds-class.sds-exam { background: #fdecec; border-left-color: #b3261e; }
+.sds-class.sds-present { background: #e8f5e9; border-left-color: #2e7d32; }
+@media (max-width: 700px) {
+  .sds-class { display: block; }
+  .sds-class > p:first-child { margin-bottom: 0.35rem; }
+  .sds-class-day, .sds-class-n { display: inline; }
+  .sds-class-n::before { content: " · "; }
+}

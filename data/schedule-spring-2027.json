@@ -1,0 +1,712 @@
+{
+  "_note": "Source of truth for schedule.qmd and calendar/geog215-spring-2027.ics. Mirrors the Spring 2027 schedule Google Doc (Drive is the master copy). After editing, run: python3 scripts/make-schedule.py",
+  "term": "Spring 2027",
+  "year": 2027,
+  "meets": {
+    "days": "Mondays, Wednesdays, and Fridays",
+    "start": "14:30",
+    "end": "15:20",
+    "location": "Greenlaw Hall 101"
+  },
+  "final_slot": {
+    "day": "Wed Apr 28",
+    "start": "08:00",
+    "end": "11:00"
+  },
+  "due_time": "17:00",
+  "no_class": [
+    {
+      "start": "Mon Jan 18",
+      "end": "Mon Jan 18",
+      "what": "Martin Luther King Jr. Day, no class"
+    },
+    {
+      "start": "Mon Feb 8",
+      "end": "Mon Feb 8",
+      "what": "Well-Being Day, no class"
+    },
+    {
+      "start": "Mon Mar 8",
+      "end": "Fri Mar 12",
+      "what": "Spring break, no class"
+    },
+    {
+      "start": "Thu Mar 25",
+      "end": "Thu Mar 25",
+      "what": "Well-Being Day, no classes at UNC"
+    },
+    {
+      "start": "Fri Mar 26",
+      "end": "Fri Mar 26",
+      "what": "University holiday, no class"
+    }
+  ],
+  "intro": "How the course runs. Students read the textbook chapters on geog215.org before class and complete about two one-hour chapter exercises per week from Week 2 to Week 13 (20 in all, counting the Chapter 2 R Setup exercise, which is started in class on Fri Jan 8 and due Mon Jan 11). Class meetings are for activities, discussion, peer review and presentations, not lecture. There are 4 scaffolded projects, 5 thirty-minute exams (one per unit, Units 1 to 5) and 4 presentation sessions, the last in the final exam slot.",
+  "projects": [
+    {
+      "project": "P1 Tell a Story with Data",
+      "draws_on": "Units 1 to 2 (R, tidyverse, ggplot2)",
+      "milestones": "Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Fri Feb 12",
+      "presentation": "Session 1: Mon Feb 15"
+    },
+    {
+      "project": "P2 Map Contest with Online Data",
+      "draws_on": "Unit 3 (tmap, geographic data, CRS, Census, arcpullr)",
+      "milestones": "Kickoff Wed Feb 17 · M1 topic + data source Mon Feb 22 · M2 draft map Mon Mar 1 · Final Fri Mar 5",
+      "presentation": "Session 2: Mon Mar 15"
+    },
+    {
+      "project": "P3 Spatial Analysis of a Place",
+      "draws_on": "Unit 4 (joins, ESDA, spatial descriptive statistics)",
+      "milestones": "Kickoff Fri Mar 19 · M1 question + joined data Wed Mar 24 · M2 ESDA draft Wed Mar 31 · Final Mon Apr 5",
+      "presentation": "Session 3: Wed Apr 7"
+    },
+    {
+      "project": "P4 Spatial Data Science Project",
+      "draws_on": "Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards)",
+      "milestones": "Kickoff Fri Apr 9 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
+      "presentation": "Session 4: final exam slot"
+    }
+  ],
+  "exams": [
+    {
+      "exam": "Exam 1",
+      "day": "Mon Jan 25",
+      "covers": "Unit 1, Ch 1 to 5"
+    },
+    {
+      "exam": "Exam 2",
+      "day": "Wed Feb 10",
+      "covers": "Unit 2, Ch 6 to 9"
+    },
+    {
+      "exam": "Exam 3",
+      "day": "Wed Mar 3",
+      "covers": "Unit 3, Ch 10 to 14"
+    },
+    {
+      "exam": "Exam 4",
+      "day": "Mon Mar 22",
+      "covers": "Unit 4, Ch 15 to 17"
+    },
+    {
+      "exam": "Exam 5",
+      "day": "Fri Apr 16",
+      "covers": "Unit 5, Ch 18 to 22"
+    }
+  ],
+  "weeks": [
+    {
+      "title": "Week 1 · Jan 6 to 8 · Unit 1: R and Spatial Data Science",
+      "classes": [
+        {
+          "class": "1",
+          "day": "Wed Jan 6",
+          "in_class": "Welcome and course tour (geog215.org, sign-in, specs grading). Activity: \"Where is spatial data in your day?\" mapping warm-up.",
+          "read": "Ch 1 Spatial Data Science (skim before or after class)",
+          "due": []
+        },
+        {
+          "class": "2",
+          "day": "Fri Jan 8",
+          "in_class": "Setup clinic: install or update R and RStudio, then start the R Setup exercise together (download, open and knit an .Rmd; check your R version). Discussion: what makes something data science?",
+          "read": "Ch 2 R, RStudio and R Markdown",
+          "due": [
+            "Consent form and course survey (geog215.org)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 2 · Jan 11 to 15",
+      "classes": [
+        {
+          "class": "3",
+          "day": "Mon Jan 11",
+          "in_class": "Activity: R as a calculator relay; objects and data types card sort. Quick check: everyone can knit.",
+          "read": "Ch 3 R Basics",
+          "due": [
+            "Ex: R Setup (Ch 2)"
+          ]
+        },
+        {
+          "class": "4",
+          "day": "Wed Jan 13",
+          "in_class": "Activity: \"Find the city\" indexing puzzles in pairs (vectors and data frames).",
+          "read": "Ch 4 Indexing Vectors and Data Frames",
+          "due": []
+        },
+        {
+          "class": "5",
+          "day": "Fri Jan 15",
+          "in_class": "Discussion: common error messages and how to read them. Exercise help session.",
+          "read": "",
+          "due": [
+            "Ex: R Basics (Ch 3)",
+            "Ex: Indexing (Ch 4)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 3 · Jan 18 to 22 (Mon Jan 18 MLK Day, no class)",
+      "classes": [
+        {
+          "class": "6",
+          "day": "Wed Jan 20",
+          "in_class": "Activity: write a function together (live coding); loops vs. vectorized code.",
+          "read": "Ch 5 Blocks, Loops and Functions",
+          "due": []
+        },
+        {
+          "class": "7",
+          "day": "Fri Jan 22",
+          "in_class": "Project 1 kickoff: brainstorm questions, browse candidate datasets. Unit 1 review game.",
+          "read": "",
+          "due": [
+            "Ex: Blocks, Loops and Functions (Ch 5)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 4 · Jan 25 to 29 · Unit 2: Into the Tidyverse",
+      "classes": [
+        {
+          "class": "8",
+          "day": "Mon Jan 25",
+          "in_class": "EXAM 1 (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "9",
+          "day": "Wed Jan 27",
+          "in_class": "Activity: filter challenge on NC flights; translate English questions into filter() calls.",
+          "read": "Ch 6 glimpse, filter and the Pipe",
+          "due": []
+        },
+        {
+          "class": "10",
+          "day": "Fri Jan 29",
+          "in_class": "Activity: arrange/select/mutate speed round. P1 work time: check your dataset loads.",
+          "read": "Ch 7 arrange, distinct, select and mutate",
+          "due": [
+            "Ex: Filter and Pipe (Ch 6)",
+            "Ex: Arrange, Select, Mutate (Ch 7)",
+            "P1 Milestone 1: question + dataset"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 5 · Feb 1 to 5",
+      "classes": [
+        {
+          "class": "11",
+          "day": "Mon Feb 1",
+          "in_class": "Activity: group_by/summarize \"which airport is worst?\" debate with evidence.",
+          "read": "Ch 8 summarize, group_by and drop_na",
+          "due": []
+        },
+        {
+          "class": "12",
+          "day": "Wed Feb 3",
+          "in_class": "Activity: graph makeover, critique a bad chart and rebuild it in ggplot2.",
+          "read": "Ch 9 Graphs with ggplot2",
+          "due": []
+        },
+        {
+          "class": "13",
+          "day": "Fri Feb 5",
+          "in_class": "P1 peer review in small groups (draft wrangling + one graph), using the rubric.",
+          "read": "",
+          "due": [
+            "Ex: Summarize and Group (Ch 8)",
+            "Ex: Graphs (Ch 9)",
+            "P1 Milestone 2: draft for peer review"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 6 · Feb 8 to 12 (Mon Feb 8 Well-Being Day, no class) · Unit 3: Maps and Geographic Data",
+      "classes": [
+        {
+          "class": "14",
+          "day": "Wed Feb 10",
+          "in_class": "EXAM 2 (30 min, Unit 2, Ch 6 to 9). Then: map critique, what makes a good thematic map?",
+          "read": "Ch 10 Thematic Maps with tmap",
+          "due": []
+        },
+        {
+          "class": "15",
+          "day": "Fri Feb 12",
+          "in_class": "Activity: tmap studio, recreate a published map with tm_polygons and classification styles.",
+          "read": "",
+          "due": [
+            "Ex: Thematic Maps (Ch 10)",
+            "PROJECT 1 FINAL due"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 7 · Feb 15 to 19",
+      "classes": [
+        {
+          "class": "16",
+          "day": "Mon Feb 15",
+          "in_class": "PRESENTATION SESSION 1 (about a third of the quads): Project 1 lightning talks (3 min each, one graph + one finding).",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "17",
+          "day": "Wed Feb 17",
+          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects. Project 2 kickoff.",
+          "read": "Ch 11 What Is Geographic Data?",
+          "due": []
+        },
+        {
+          "class": "18",
+          "day": "Fri Feb 19",
+          "in_class": "Activity: \"Measure NC\" with different CRSs; why do the areas disagree?",
+          "read": "Ch 12 Location and Coordinate Systems",
+          "due": [
+            "Ex: Geographic Data (Ch 11)",
+            "Ex: Coordinate Systems (Ch 12)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 8 · Feb 22 to 26",
+      "classes": [
+        {
+          "class": "19",
+          "day": "Mon Feb 22",
+          "in_class": "Activity: Census variable scavenger hunt with load_variables(); MOE discussion.",
+          "read": "Ch 13 Census Data and APIs",
+          "due": [
+            "P2 Milestone 1: topic + online data source"
+          ]
+        },
+        {
+          "class": "20",
+          "day": "Wed Feb 24",
+          "in_class": "Activity: pull a layer from NC OneMap with arcpullr; compare APIs.",
+          "read": "Ch 14 ArcGIS Data with arcpullr",
+          "due": []
+        },
+        {
+          "class": "21",
+          "day": "Fri Feb 26",
+          "in_class": "P2 work session: get your data downloading and projected. Unit 3 review.",
+          "read": "",
+          "due": [
+            "Ex: Census Data (Ch 13)",
+            "Ex: arcpullr (Ch 14)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 9 · Mar 1 to 5 · Unit 4 begins",
+      "classes": [
+        {
+          "class": "22",
+          "day": "Mon Mar 1",
+          "in_class": "P2 map critique: gallery of drafts, peer feedback on design and credits.",
+          "read": "",
+          "due": [
+            "P2 Milestone 2: draft map"
+          ]
+        },
+        {
+          "class": "23",
+          "day": "Wed Mar 3",
+          "in_class": "EXAM 3 (30 min, Unit 3, Ch 10 to 14). Then: join puzzles, match tables by key.",
+          "read": "Ch 15 Joins: Attribute and Spatial",
+          "due": []
+        },
+        {
+          "class": "24",
+          "day": "Fri Mar 5",
+          "in_class": "Activity: spatial join challenge (points in polygons). Discussion: what can go wrong in a join?",
+          "read": "",
+          "due": [
+            "Ex: Joins (Ch 15)",
+            "PROJECT 2 FINAL due"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Spring Break · Mar 8 to 12 · no class",
+      "classes": []
+    },
+    {
+      "title": "Week 10 · Mar 15 to 19",
+      "classes": [
+        {
+          "class": "25",
+          "day": "Mon Mar 15",
+          "in_class": "PRESENTATION SESSION 2 (about a third of the quads): Project 2 map gallery walk with short pitches; class vote for best map.",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "26",
+          "day": "Wed Mar 17",
+          "in_class": "Activity: ESDA detective, summarize, plot and map the same variable; what does each view show?",
+          "read": "Ch 16 Exploratory Spatial Data Analysis",
+          "due": []
+        },
+        {
+          "class": "27",
+          "day": "Fri Mar 19",
+          "in_class": "Activity: find the mean center and standard distance by hand, then in R. Project 3 kickoff.",
+          "read": "Ch 17 Spatial Descriptive Statistics",
+          "due": [
+            "Ex: ESDA (Ch 16)",
+            "Ex: Spatial Statistics (Ch 17)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 11 · Mar 22 to 26 (Thu Mar 25 Well-Being Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science",
+      "classes": [
+        {
+          "class": "28",
+          "day": "Mon Mar 22",
+          "in_class": "EXAM 4 (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip simulation.",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "29",
+          "day": "Wed Mar 24",
+          "in_class": "Activity: does income differ by region? Predict, then run ANOVA together.",
+          "read": "Ch 18 Comparing Groups: p-values and ANOVA",
+          "due": [
+            "Ex: ANOVA (Ch 18)",
+            "P3 Milestone 1: question + joined dataset"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 12 · Mar 29 to Apr 2",
+      "classes": [
+        {
+          "class": "30",
+          "day": "Mon Mar 29",
+          "in_class": "Activity: regression line guessing game; reading lm() output in groups.",
+          "read": "Ch 19 Linear Regression",
+          "due": []
+        },
+        {
+          "class": "31",
+          "day": "Wed Mar 31",
+          "in_class": "P3 peer review: ESDA draft and interpretation.",
+          "read": "",
+          "due": [
+            "P3 Milestone 2: ESDA draft"
+          ]
+        },
+        {
+          "class": "32",
+          "day": "Fri Apr 2",
+          "in_class": "Writing workshop: turn results into claims; revise one P3 paragraph.",
+          "read": "Ch 20 Writing About Data and Science",
+          "due": [
+            "Ex: Regression (Ch 19)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 13 · Apr 5 to 9",
+      "classes": [
+        {
+          "class": "33",
+          "day": "Mon Apr 5",
+          "in_class": "Activity: who are my neighbors? Build queen vs. rook neighbors on paper, then in spdep.",
+          "read": "Ch 21 Distance and Neighborhoods",
+          "due": [
+            "PROJECT 3 FINAL due"
+          ]
+        },
+        {
+          "class": "34",
+          "day": "Wed Apr 7",
+          "in_class": "PRESENTATION SESSION 3 (about a third of the quads): Project 3 talks (3 min each, one map + one statistic).",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "35",
+          "day": "Fri Apr 9",
+          "in_class": "Activity: is it clustered? Moran's I and hot spots. Project 4 kickoff and team forming.",
+          "read": "Ch 22 Spatial Clustering and Spatial Autocorrelation",
+          "due": [
+            "Ex: Distance and Neighborhoods (Ch 21)",
+            "Ex: Spatial Autocorrelation (Ch 22)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Week 14 · Apr 12 to 16 · Unit 6: Next Steps",
+      "classes": [
+        {
+          "class": "36",
+          "day": "Mon Apr 12",
+          "in_class": "P4 proposal conferences in class (instructor circulates). Unit 5 review.",
+          "read": "",
+          "due": [
+            "P4 Milestone 1: proposal"
+          ]
+        },
+        {
+          "class": "37",
+          "day": "Wed Apr 14",
+          "in_class": "Activity: dashboard tour, sketch a dashboard for your P4 data.",
+          "read": "Ch 23 Dashboards",
+          "due": []
+        },
+        {
+          "class": "38",
+          "day": "Fri Apr 16",
+          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: P4 work time.",
+          "read": "",
+          "due": []
+        }
+      ]
+    },
+    {
+      "title": "Week 15 · Apr 19 to 23",
+      "classes": [
+        {
+          "class": "39",
+          "day": "Mon Apr 19",
+          "in_class": "P4 work session: analysis help desk.",
+          "read": "",
+          "due": []
+        },
+        {
+          "class": "40",
+          "day": "Wed Apr 21",
+          "in_class": "P4 peer review: full draft swap with rubric.",
+          "read": "",
+          "due": [
+            "P4 Milestone 2: full draft"
+          ]
+        },
+        {
+          "class": "41",
+          "day": "Fri Apr 23",
+          "in_class": "Discussion: careers, GIS courses and minors at UNC, where to go next.",
+          "read": "Ch 24 What's Next",
+          "due": []
+        }
+      ]
+    },
+    {
+      "title": "Week 16 · Apr 26 (last day of classes)",
+      "classes": [
+        {
+          "class": "42",
+          "day": "Mon Apr 26",
+          "in_class": "P4 practice run: rehearse talks in pairs with timing. Course wrap-up and evaluations.",
+          "read": "",
+          "due": [
+            "P4 Milestone 3: slides for practice run"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Final exam period · Apr 28 to May 6",
+      "classes": []
+    },
+    {
+      "title": "Final exam slot · Wed Apr 28, 8 to 11 am",
+      "classes": [
+        {
+          "class": "",
+          "day": "Wed Apr 28, 8-11 am",
+          "in_class": "PRESENTATION SESSION 4 (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.",
+          "read": "",
+          "due": [
+            "PROJECT 4 FINAL report + presentation"
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "n": "1",
+      "name": "R Setup",
+      "chapter": "Ch 2",
+      "week": "1 to 2",
+      "due": "Mon Jan 11",
+      "extension": "Fri Jan 15"
+    },
+    {
+      "n": "2",
+      "name": "R Basics",
+      "chapter": "Ch 3",
+      "week": "2",
+      "due": "Fri Jan 15",
+      "extension": "Tue Jan 19"
+    },
+    {
+      "n": "3",
+      "name": "Indexing",
+      "chapter": "Ch 4",
+      "week": "2",
+      "due": "Fri Jan 15",
+      "extension": "Tue Jan 19"
+    },
+    {
+      "n": "4",
+      "name": "Blocks, Loops and Functions",
+      "chapter": "Ch 5",
+      "week": "3",
+      "due": "Fri Jan 22",
+      "extension": "Tue Jan 26"
+    },
+    {
+      "n": "5",
+      "name": "Filter and Pipe",
+      "chapter": "Ch 6",
+      "week": "4",
+      "due": "Fri Jan 29",
+      "extension": "Tue Feb 2"
+    },
+    {
+      "n": "6",
+      "name": "Arrange, Select, Mutate",
+      "chapter": "Ch 7",
+      "week": "4",
+      "due": "Fri Jan 29",
+      "extension": "Tue Feb 2"
+    },
+    {
+      "n": "7",
+      "name": "Summarize and Group",
+      "chapter": "Ch 8",
+      "week": "5",
+      "due": "Fri Feb 5",
+      "extension": "Tue Feb 9"
+    },
+    {
+      "n": "8",
+      "name": "Graphs (ggplot2)",
+      "chapter": "Ch 9",
+      "week": "5",
+      "due": "Fri Feb 5",
+      "extension": "Tue Feb 9"
+    },
+    {
+      "n": "9",
+      "name": "Thematic Maps",
+      "chapter": "Ch 10",
+      "week": "6",
+      "due": "Fri Feb 12",
+      "extension": "Tue Feb 16"
+    },
+    {
+      "n": "10",
+      "name": "Geographic Data",
+      "chapter": "Ch 11",
+      "week": "7",
+      "due": "Fri Feb 19",
+      "extension": "Tue Feb 23"
+    },
+    {
+      "n": "11",
+      "name": "Coordinate Systems",
+      "chapter": "Ch 12",
+      "week": "7",
+      "due": "Fri Feb 19",
+      "extension": "Tue Feb 23"
+    },
+    {
+      "n": "12",
+      "name": "Census Data",
+      "chapter": "Ch 13",
+      "week": "8",
+      "due": "Fri Feb 26",
+      "extension": "Tue Mar 2"
+    },
+    {
+      "n": "13",
+      "name": "arcpullr",
+      "chapter": "Ch 14",
+      "week": "8",
+      "due": "Fri Feb 26",
+      "extension": "Tue Mar 2"
+    },
+    {
+      "n": "14",
+      "name": "Joins",
+      "chapter": "Ch 15",
+      "week": "9",
+      "due": "Fri Mar 5",
+      "extension": "Tue Mar 16 (after spring break)"
+    },
+    {
+      "n": "15",
+      "name": "ESDA",
+      "chapter": "Ch 16",
+      "week": "10",
+      "due": "Fri Mar 19",
+      "extension": "Tue Mar 23"
+    },
+    {
+      "n": "16",
+      "name": "Spatial Statistics",
+      "chapter": "Ch 17",
+      "week": "10",
+      "due": "Fri Mar 19",
+      "extension": "Tue Mar 23"
+    },
+    {
+      "n": "17",
+      "name": "ANOVA",
+      "chapter": "Ch 18",
+      "week": "11",
+      "due": "Wed Mar 24",
+      "extension": "Mon Mar 29 (next class day)"
+    },
+    {
+      "n": "18",
+      "name": "Regression",
+      "chapter": "Ch 19",
+      "week": "12",
+      "due": "Fri Apr 2",
+      "extension": "Tue Apr 6"
+    },
+    {
+      "n": "19",
+      "name": "Distance and Neighborhoods",
+      "chapter": "Ch 21",
+      "week": "13",
+      "due": "Fri Apr 9",
+      "extension": "Tue Apr 13"
+    },
+    {
+      "n": "20",
+      "name": "Spatial Autocorrelation",
+      "chapter": "Ch 22",
+      "week": "13",
+      "due": "Fri Apr 9",
+      "extension": "Tue Apr 13"
+    }
+  ]
+}

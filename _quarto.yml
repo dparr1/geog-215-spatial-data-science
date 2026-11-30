@@ -19,6 +19,9 @@ project:
     # exercise pages (chapters/*-exercise.qmd). Answer keys are never in
     # this repository; instructors download them from the admin page.
     - exercises/*.Rmd
+    # Course calendar that students subscribe to from schedule.qmd (both
+    # made by scripts/make-schedule.py from data/schedule-spring-2027.json).
+    - calendar/*.ics
 
 book:
   title: "Introduction to Spatial Data Science"
@@ -57,6 +60,8 @@ format:
       - assets/sidebar.css
       # Grade table row colors on the syllabus page.
       - assets/grade-table.css
+      # Class cards on the schedule page (schedule.qmd).
+      - assets/schedule.css
       # Reader-chosen font and text size ("Aa" menu by search).
       - assets/reader-settings.css
       # Book cover beside the Welcome text (index.qmd).
