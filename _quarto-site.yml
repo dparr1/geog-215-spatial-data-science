@@ -1,7 +1,7 @@
 # Full site (default profile): course pages, top menu, and the textbook.
 # Used for geog215.org (`--profile geog215` turns this on too).
 book:
-  # Top menu on every page. Welcome, Syllabus, About, AI policy (sidebar
+  # Top menu on every page. Welcome, Syllabus, About, Schedule and AI policy (sidebar
   # only), and Privacy policy (sidebar and footer only) are public on
   # geog215.org; every other page asks students to sign in (see
   # PUBLIC_PAGES in assets/auth-gate.html).
@@ -23,6 +23,7 @@ book:
       chapters:
         - index.qmd
         - syllabus.qmd
+        - schedule.qmd
         - ai-policy.qmd
         - materials.qmd
         - about.qmd
