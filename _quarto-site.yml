@@ -1,22 +1,21 @@
 # Full site (default profile): course pages, top menu, and the textbook.
 # Used for geog215.org (`--profile geog215` turns this on too).
 book:
-  # Top menu on every page. Welcome, Syllabus, About, Schedule and AI policy (sidebar
-  # only), and Privacy policy (sidebar and footer only) are public on
-  # geog215.org; every other page asks students to sign in (see
-  # PUBLIC_PAGES in assets/auth-gate.html).
+  # Top menu on every page: Welcome, Syllabus, Schedule, and Textbook.
+  # Welcome, Syllabus, Schedule, Policies, AI policy, Student Services,
+  # Privacy policy, and About are public on geog215.org; every other page
+  # (Office Hours and the textbook) asks students to sign in (see PUBLIC_PAGES in
+  # assets/auth-gate.html). assets/navbar-active.html highlights the item.
   navbar:
     left:
       - href: index.qmd
         text: Welcome
       - href: syllabus.qmd
         text: Syllabus
-      - href: materials.qmd
-        text: Course materials
-      - href: about.qmd
-        text: About
+      - href: schedule.qmd
+        text: Schedule
       - href: preface.qmd
-        text: Textbook     
+        text: Textbook
 
   chapters:
     - part: "Course"
@@ -24,7 +23,7 @@ book:
         - index.qmd
         - syllabus.qmd
         - schedule.qmd
-        - materials.qmd
+        - office-hours.qmd
         - policies.qmd
         - ai-policy.qmd
         - student-services.qmd
@@ -116,9 +115,18 @@ book:
         - chapters/dashboards.qmd
         - chapters/whats-next.qmd
   appendices:
+    # Installing and updating R, RStudio, and Rtools.
+    - install-r.qmd
     # Lists and links every chapter exercise (made by
     # scripts/make-exercises-index.py).
     - all-exercises.qmd
     - glossary.qmd
     - references.qmd
 
+
+format:
+  html:
+    include-after-body:
+      # Groups the Preface, units, and appendices under a "Textbook"
+      # heading in the left sidebar (Quarto books can't nest parts).
+      - assets/sidebar-textbook.html

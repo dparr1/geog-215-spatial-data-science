@@ -1,0 +1,42 @@
+<!--
+  Left sidebar: groups the textbook under one "Textbook" heading, like the
+  "Course" heading above it. Quarto books can't nest parts (the units are
+  parts already), so this moves the Preface, the unit sections, and the
+  Appendices into a new collapsible section when the page loads. It runs
+  before Quarto's own sidebar code (which waits for DOMContentLoaded), so
+  the current page is still highlighted and scrolled into view.
+  Full site only (_quarto-site.yml); the textbook profile has no Course
+  section and keeps its flat sidebar.
+-->
+<script>
+(function () {
+  "use strict";
+  const list = document.querySelector("#quarto-sidebar .sidebar-menu-container > ul");
+  if (!list) return;
+  const preface = list.querySelector(':scope > li > .sidebar-item-container > a[href$="preface.html"]');
+  if (!preface) return;
+  const first = preface.closest("li");
+  const items = [];
+  for (let li = first; li; li = li.nextElementSibling) items.push(li);
+
+  const id = "quarto-sidebar-section-textbook";
+  const section = document.createElement("li");
+  section.className = "sidebar-item sidebar-item-section sidebar-textbook";
+  section.innerHTML =
+    '<div class="sidebar-item-container">' +
+    '<button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" ' +
+    'data-bs-toggle="collapse" data-bs-target="#' + id + '" aria-controls="' + id + '" aria-expanded="true">' +
+    '<span class="menu-text" id="' + id + '-label">Textbook</span>' +
+    '<i class="bi bi-chevron-right" aria-hidden="true"></i></button></div>' +
+    '<ul id="' + id + '" aria-labelledby="' + id + '-label" ' +
+    'class="collapse list-unstyled sidebar-section depth1 show"></ul>';
+  const inner = section.querySelector("ul");
+  items.forEach((li) => {
+    li.querySelectorAll(".sidebar-section.depth1").forEach((ul) => {
+      ul.classList.replace("depth1", "depth2");
+    });
+    inner.appendChild(li);
+  });
+  list.appendChild(section);
+})();
+</script>

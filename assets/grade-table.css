@@ -1,5 +1,5 @@
 /* Syllabus grade bundles table: each grade row gets the same background
-   color as in the Fall 2026 Course Resources Google Doc. The table is
+   color as in the Course Resources Google Doc. The table is
    wrapped in a ::: {.grade-bundles} div in syllabus.qmd, and rows are
    matched by position (A, A-, B+, B, C+, C, D, F). Text is set dark so it
    stays readable on these light backgrounds. */
@@ -18,7 +18,7 @@
 .grade-bundles table tbody tr:nth-child(7) > * { background-color: #d9d2e9; } /* D  */
 .grade-bundles table tbody tr:nth-child(8) > * { background-color: #f4cccc; } /* F  */
 
-/* Keep the 9-column table inside the text column so it doesn't run under
+/* Keep the 7-column table inside the text column so it doesn't run under
    the right-hand table of contents: smaller text and padding, and a
    horizontal scrollbar on narrow screens instead of overflowing. */
 .grade-bundles {

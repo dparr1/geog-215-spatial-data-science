@@ -1,0 +1,28 @@
+---
+# The page used to be "Course materials" (materials.html); old links redirect here.
+aliases:
+  - materials.html
+---
+
+# Office Hours {.unnumbered}
+
+Office hours are for everyone: come for help with an exercise or project, questions about the class, or just to talk about spatial data science. Every student is encouraged to stop by at least once during the semester. For the syllabus, see the [Syllabus](syllabus.qmd) page, and for class dates and due dates, see the [Schedule](schedule.qmd).
+
+<!-- Staff emails and office hours appear only on geog215.org, behind the
+     sign-in. The public copy on daveparr.com leaves them out. -->
+::: {.content-visible when-profile="geog215"}
+| Who | Email | Office hours | Where |
+|:--|:--|:--|:--|
+| **Dr. David Parr**, instructor | <daveparr@unc.edu> | Mondays 10–11 am<br>Tuesdays 4–5 pm<br>Wednesdays 1:30–2:30 pm | 317B Carolina Hall<br>[Zoom](https://unc.zoom.us/my/daveparr)<br>317B Carolina Hall |
+| **Braulio Lahuatte**, teaching assistant | <braucli@unc.edu> | Mondays and Wednesdays 9–10 am | [Zoom](https://unc.zoom.us/my/braulio.lahuatte) |
+| **Jacob Tafrate**, teaching assistant | <jdtaf@unc.edu> | Tuesdays and Thursdays 2–3 pm | Coates 201B |
+| **Harvey Chen**, learning assistant | <jiahaoc@unc.edu> | Mondays and Wednesdays 1:20–2:20 pm | [Zoom](https://unc.zoom.us/j/94262519731) |
+| **Rachel Johnson**, learning assistant | <ravaljo@unc.edu> | Fridays 10 am–noon | Cafe Converge, Genome Sciences Building |
+| **Esther Zhu**, learning assistant | <etzhu@unc.edu> | Mondays 2:30–4:30 pm | [Zoom](https://unc.zoom.us/j/96928331279) |
+:::
+
+::: {.content-hidden when-profile="geog215"}
+Course staff, their emails, and office hours are listed on Canvas.
+:::
+
+Free peer tutoring is also available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
