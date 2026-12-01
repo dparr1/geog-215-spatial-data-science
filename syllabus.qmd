@@ -283,7 +283,7 @@ If you miss class for any reason, you are still responsible for what was covered
 
 Carolina students are expected to follow these AI guidelines:
 
-- **AI should help you think, not think for you.** In this course, AI should not be used unless specifically outlined in the assignment or project guidelines. AI should never be used on any exam or quiz.
+- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for 15 to 30 minutes.** AI should never be used on any exam or quiz.
 - **Engage responsibly with AI.** You must evaluate AI-generated outputs for potential biases, limitations, inaccuracies, false output, and ethical implications. Do not put personal or confidential data into these tools.
 - **The use of AI must be open and documented.** When permitted in an assignment, you should declare, explain, and cite any use of AI in the creation of your work using applicable standards (for example, APA, MLA, or course guidelines). You are ultimately 100% responsible for your final product.
 - **Follow the specific AI guidelines in this syllabus.** If you are unsure, check with me. The guidance in this syllabus would be referenced should an issue be referred to Student Conduct for alleged academic misconduct.
