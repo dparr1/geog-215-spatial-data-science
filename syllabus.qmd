@@ -235,7 +235,7 @@ My goal is a quick turnaround on feedback for your exercises and projects. To gi
 
 ### Revising work
 
-Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too.
+Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after you first turned the work in** (2 tokens per resubmission).
 
 ## Tokens
 
@@ -253,7 +253,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 **Use tokens to:**
 
 - Turn in an exercise or project late, at a varying cost in tokens (see below).
-- Resubmit an exercise or project (2 tokens per resubmission).
+- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after you first turned the work in.
 - Replace an absence from class (2 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
