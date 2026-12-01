@@ -246,7 +246,6 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 **Earn tokens by:**
 
 - Being in the course: every student starts with 1 token.
-- Turning in a project final early.
 - Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
 - Coming to class and using Poll Everywhere to answer questions and participate.
 - At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
@@ -258,7 +257,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 - Replace an absence from class (2 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
-### Late and early work
+### Late work
 
 The deadline for exercises and projects is **5 pm Eastern** on Canvas, in the right assignment upload. You can use tokens to turn work in late.
 
