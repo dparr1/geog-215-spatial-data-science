@@ -214,7 +214,7 @@ for wk in d["weeks"]:
 w("## Exercise due dates {#sec-exercises}\n")
 w("Each exercise takes about an hour and is due at **5 pm** on the date below. "
   "Every exercise has a free, no-penalty **4-day extension**; after that, late "
-  "work costs tokens (see the [syllabus](syllabus.qmd)). Joins gets its "
+  "work costs 2, 4, then 8 tokens (see the [syllabus](syllabus.qmd#late-work)). Joins gets its "
   "extension to the Tuesday after spring break, and ANOVA to the next class day.\n")
 w("| # | Exercise | Chapter | Due (5 pm) | Free extension until (5 pm) |")
 w("|:-:|:--|:--|:--|:--|")
@@ -321,10 +321,10 @@ for wk in d["weeks"]:
             if m:
                 what = f"Exercise: {m.group(1)} (Ch {m.group(2)})"
                 more = (f"Free, no-penalty extension until 5 pm "
-                        f"{ext.get(m.group(1), '').strip()}. After that, late work costs tokens.")
+                        f"{ext.get(m.group(1), '').strip()}. After that, late work costs 2, 4, then 8 tokens.")
             else:
                 what = re.sub(r"\s+due$", "", item)
-                more = "Projects have no grace period."
+                more = "Free, no-penalty for 4 days; after that, late work costs 2, 4, then 8 tokens."
                 if what.startswith("Consent"):
                     more = "Sign in at geog215.org."
             event(f"due-{slug(item)}-{day:%Y%m%d}",

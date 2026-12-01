@@ -88,7 +88,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 
 ### Exercise and project deadlines
 
-All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each exercise has a free, no-penalty 4-day extension. Each project has milestones and a final due date (see the project sheet), and projects have no grace period.
+All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each project has milestones and a final due date (see the project sheet). Exercises and projects have the same late policy: the first 4 days late are free, and after that late work costs tokens (see [Late work](#late-work)).
 
 ## Learning objectives
 
@@ -261,8 +261,13 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 
 The deadline for exercises and projects is **5 pm Eastern** on Canvas, in the right assignment upload. You can use tokens to turn work in late.
 
-- **Exercises:** every exercise has a free, no-penalty **4-day extension**. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost. After that, a late exercise costs 2 tokens, then 4, then 8, the longer you wait.
-- **Projects:** projects have no grace period, because each project already has milestones along the way, so a project final is late at 5 pm on its due date.
+The same rules apply to exercises and projects:
+
+- **Days 1 to 4 late: free.** There is no penalty for the first four days. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost.
+- **Days 5 to 7 late: 2 tokens.**
+- **Days 8 to 10 late: 4 tokens.**
+- **Days 11 to 13 late: 8 tokens.**
+- **After 13 days:** you can't turn in an assignment for the first time. (Work you already turned in can still be resubmitted.)
 
 There is no grade penalty for turning in work late, only a token cost, and late work can be resubmitted. You can and should turn in your work even if it is late: it's better to do so.
 
