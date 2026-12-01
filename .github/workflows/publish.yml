@@ -64,7 +64,7 @@ jobs:
           mv _book/Introduction-to-Spatial-Data-Science.pdf "${RUNNER_TEMP}/pdf/"
 
       # daveparr.com/intro-spatial-data-science/ gets the textbook only (no Welcome, Syllabus,
-      # Course materials, or About pages; those are on geog215.org). A book
+      # Schedule, Office Hours, or About pages; those are on geog215.org). A book
       # must start at index.qmd, so the Preface becomes the home page here.
       - name: Render textbook only
         run: |

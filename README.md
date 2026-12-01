@@ -16,21 +16,24 @@ Both rebuild automatically on every push to `main`.
 
 ## Site layout
 
-Every page has a top menu: **Welcome**, **Syllabus**, **Textbook**, **Course materials**, and
-**About**. In the sidebar these are two parts, *Course* and *Textbook*.
+Every page has a top menu: **Welcome**, **Syllabus**, **Schedule**, and **Textbook**. The sidebar
+has two headings, *Course* and *Textbook*. Quarto books can't nest parts, so
+`assets/sidebar-textbook.html` moves the Preface, the units, and the appendices under a *Textbook*
+heading when each page loads (full site only).
 
 | Page | File | Sign-in on geog215.org |
 |---|---|---|
 | Welcome (home page) | `index.qmd` | Public |
 | Syllabus | `syllabus.qmd` | Public |
 | AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
-| Course materials: staff and office hours, schedule, deadlines | `materials.qmd` | Students only |
+| Schedule: day by day, exercise due dates, calendar file | `schedule.qmd` | Public |
+| Office Hours: course staff, emails, office hours (old `materials.html` redirects here) | `office-hours.qmd` | Students only |
 | About | `about.qmd` | Public |
 | Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
 | Textbook: preface, chapters, chapter quizzes, glossary | `preface.qmd`, `chapters/`, `glossary.qmd` | Students only |
 
 The public pages are listed in `PUBLIC_PAGES` in `assets/auth-gate.html`; keep that list in step with
-the menu in `_quarto-site.yml`. The course pages are copied from the Fall 2026 Course Resources doc in
+the menu in `_quarto-site.yml`. The course pages are copied from the Spring 2027 Course Resources doc in
 Google Drive, so update them each semester.
 
 daveparr.com/intro-spatial-data-science/ and the PDF textbook get **only the textbook**: the unit
@@ -95,7 +98,7 @@ See `supabase/README.md` for the one-time setup, the admin page and troubleshoot
 
 | Path | Contents |
 |---|---|
-| `index.qmd`, `syllabus.qmd`, `materials.qmd`, `about.qmd` | Course pages (Welcome, Syllabus, Course materials, About) |
+| `index.qmd`, `syllabus.qmd`, `schedule.qmd`, `office-hours.qmd`, `about.qmd` | Course pages (Welcome, Syllabus, Schedule, Office Hours, About) |
 | `preface.qmd` | Textbook preface |
 | `chapters/` | One `.qmd` per chapter, plus its `-quiz.qmd` page |
 | `quizzes/` | Chapter quiz question banks (JSON) and how to write them |

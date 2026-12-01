@@ -1,59 +1,122 @@
 # Syllabus {.unnumbered}
 
+```{=html}
+<!--
+  From the Spring 2027 GEOG 215 Course Resources Google Doc (draft revised
+  11/30/2026). Update this page from that doc each semester. Course staff
+  and their office hours are on office-hours.qmd (sign-in required); the
+  day-by-day plan and exercise due dates are on schedule.qmd. University
+  and course policies are on policies.qmd, student services on
+  student-services.qmd.
+-->
+```
+
 **GEOG 215: Introduction to Spatial Data Science**\
 University of North Carolina at Chapel Hill · Spring 2027
 
 ::: {.callout-note appearance="simple"}
-Dates are subject to change. Changes are announced in class, on Canvas, and on Teams. Assignment deadlines and course staff are on the [Course materials](materials.qmd) page.
+Dates are subject to change. Changes to course dates are announced in class, on Canvas, and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first).
 :::
+
+Exercises, slides, and projects are on **Canvas**, and announcements and discussion are on **Microsoft Teams** (the link is below and on Canvas).
 
 ## Instructor
 
 **Dr. David Parr** (please call me Dr. Parr or Professor Parr)\
 **Office:** 317B Carolina Hall\
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
+**Teams:** [chat with Dr. Parr](https://teams.microsoft.com/l/chat/0/0?users=daveparr@ad.unc.edu)\
+**Zoom:** [unc.zoom.us/my/daveparr](https://unc.zoom.us/my/daveparr)\
 **Office hours:** Mondays 10–11 am (in my office), Tuesdays 4–5 pm (Zoom), Wednesdays 1:30–2:30 pm (in my office)
 
-Teaching assistants and undergraduate learning assistants also hold office hours each week. Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
+Teaching assistants and undergraduate learning assistants also hold office hours each week: see the [Office Hours](office-hours.qmd) page. Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
 
 ## Course essentials
 
+- **Section:** 001
 - **Meeting times:** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm
+- **Meeting dates:** January 6 to April 28, 2027
 - **Location:** Greenlaw Hall Rm 101
+- **Assignments, readings, and more:** Canvas
+- **Discussion board:** [Microsoft Teams: GEOG 215 Spring Spatial Data Science (Parr)](https://teams.microsoft.com/l/team/19%3AcR2PojwyMX_dCBAjwq_f59HSVDP0RAOKcrEUtlSXFk81%40thread.tacv2/conversations?groupId=35041006-1e26-4164-bbdd-b6bfa3fc28fd&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
+- **Final exam time (Project 4 presentations):** Wednesday, April 28, 2027, 8–11 am, in our classroom
 - **Credit hours:** 3
-- **Prerequisites:** None
+- **Prerequisites and corequisites:** None
 - **Target audience:** Geospatial Data Science majors, GISc minors, Data Science minors, Data Science BA, Geography majors, General Education
 - **Instructional format:** In person
 - **Gen Ed:** IDEAs in Action FC-QUANT; Making Connections SS, QI
 - **Grading status:** Letter grade
-- **Final exam:** Wednesday, April 28, 8-11am, in our classroom
 
 ## Course description
 
 This course will introduce students to data science with a focus on spatial (geographic) data, data that are referenced to a location on Earth's surface. Students will learn concepts and techniques to apply various facets of data science practice, including data collection, management, and integration, descriptive modeling, exploratory spatial data analysis, and communication via visualization and mapping. Real world examples and datasets spanning physical, social, and health sciences will be used throughout the course.
 
-## Units
+## Units and the textbook
 
-- **1. R and Spatial Data Science**
-- **2. Into the Tidyverse**
-- **3. Maps and Geographic Data**
-- **4. Spatial Analysis**
-- **5. Statistics and Science**
+The course has six units. Each unit goes with a part of the [textbook](preface.qmd), and each of Units 1 to 5 ends with an exam.
 
-##  General Course Learning Objectives
+| Unit | In the textbook | Exams and projects |
+|:--|:--|:--|
+| **1. R and Spatial Data Science** | Chapters 1 to 5: [What is Spatial Data Science?](chapters/intro-spatial-data-science.qmd), [R, RStudio, and R Markdown](chapters/r-rstudio-rmarkdown.qmd), [R Basics](chapters/r-basics.qmd), [Indexing Vectors and Data Frames](chapters/indexing-vectors-data-frames.qmd), [Blocks, Loops, and Functions](chapters/blocks-loops-functions.qmd) | Exam 1: Monday, January 25 |
+| **2. Into the Tidyverse** | Chapters 6 to 9: [glimpse, filter, and the Pipe](chapters/tidyverse-filter-pipe.qmd), [arrange, distinct, select, and mutate](chapters/tidyverse-arrange-select-mutate.qmd), [summarize, group_by, and drop_na](chapters/tidyverse-summarize-group-by.qmd), [Graphs with ggplot2](chapters/tidyverse-ggplot.qmd) | Exam 2: Wednesday, February 10<br>Project 1: Tell a Story with Data (Units 1 and 2) |
+| **3. Maps and Geographic Data** | Chapters 10 to 14: [Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd), [What Is Geographic Data?](chapters/geographic-information.qmd), [Location and Coordinate Systems](chapters/location-coordinate-systems.qmd), [Census Data and APIs](chapters/census-data-apis.qmd), [ArcGIS Data with arcpullr](chapters/arcpullr.qmd) | Exam 3: Wednesday, March 3<br>Project 2: Map Contest with Online Data |
+| **4. Spatial Analysis** | Chapters 15 to 17: [Joins: Attribute and Spatial](chapters/joins.qmd), [Exploratory Spatial Data Analysis](chapters/esda.qmd), [Spatial Descriptive Statistics](chapters/spatial-statistics.qmd) | Exam 4: Monday, March 22<br>Project 3: Spatial Analysis of a Place |
+| **5. Statistics and Science** | Chapters 18 to 22: [Comparing Groups: p-values and ANOVA](chapters/anova.qmd), [Linear Regression](chapters/regression.qmd), [Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd), [Distance and Neighborhoods](chapters/distance-neighborhoods.qmd), [Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd) | Exam 5: Friday, April 16 |
+| **6. Next Steps** | Chapters 23 and 24: [Interactive Map Dashboards](chapters/dashboards.qmd), [What's Next in Spatial Data Science](chapters/whats-next.qmd) | Project 4: Spatial Data Science Project (Units 5 and 6) |
 
-The desired student learning outcomes of this course are:
-- Describe key concepts of the R Programming language.
-- Apply specific vocabulary and concepts to explain facets of putting Spatial Data Science in practice including geospatial data models, and coordinate systems and projections.
+## Class schedule
+
+These are the key dates. The [Schedule](schedule.qmd) page has the plan for every class, and you can add it to your own calendar.
+
+| Date | Event |
+|:--|:--|
+| Wednesday, January 6 | First day of class |
+| Monday, January 18 | Martin Luther King, Jr. Day holiday, no class |
+| **Monday, January 25** | **Exam 1 in class** |
+| Monday, February 8 | Well-Being Day, no class |
+| **Wednesday, February 10** | **Exam 2 in class** |
+| **Monday, February 15** | **Project 1 presentations in class (Session 1)** |
+| **Wednesday, March 3** | **Exam 3 in class** |
+| Monday, March 8 to Friday, March 12 | Spring Break, no class |
+| **Monday, March 15** | **Project 2 presentations in class (Session 2)** |
+| **Monday, March 22** | **Exam 4 in class** |
+| Friday, March 26 | University holiday, no class |
+| **Wednesday, April 7** | **Project 3 presentations in class (Session 3)** |
+| **Friday, April 16** | **Exam 5 in class** |
+| Monday, April 26 | Last day of class |
+| **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
+
+### Exercise and project deadlines
+
+All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each exercise has a free, no-penalty 4-day extension. Each project has milestones and a final due date (see the project sheet), and projects have no grace period.
+
+## Learning objectives
+
+Learning objectives describe the skills, knowledge, and abilities you will gain from this class. They are grouped by the final grade (A through F) that you receive by showing mastery of them: a student who earns a higher grade, such as an A, demonstrates mastery of more of the learning objectives than a student who earns a lower grade.
+
+All students who pass the course (with a minimum grade of **D**) will demonstrate the ability to:
+
+- Describe key concepts of the R programming language.
+- Apply specific vocabulary and concepts to explain facets of putting spatial data science in practice, including geospatial data models, and coordinate systems and projections.
+
+Students who achieve a higher level of mastery (with a minimum grade of **C**) will also demonstrate the ability to:
+
 - Communicate their ideas with fluency and clarity.
 - Design and write a clearly structured program in R using spatial data.
-- Design, develop and implement a R program for a scientific spatial research project.
+
+Students who achieve a higher level of mastery (with a minimum grade of **B**) will also demonstrate the ability to:
+
+- Design, develop, and implement an R program for a scientific spatial research project.
 - Discuss ethical considerations of collecting, using, and sharing spatial data.
-- Design, develop and implement a R program for a scientific spatial research project in a collaborative format that includes data preparation, data analysis, and visualization.
-- Reflect on learning spatial data science showing critical thinking skills and problem-solving abilities.
 
+Students who achieve the highest level of mastery (with a grade of **A**) will also demonstrate the ability to:
 
-## IDEAs in Action learning outcomes (FC-QUANT)
+- Design, develop, and implement an R program for a scientific spatial research project in a collaborative format that includes data preparation, data analysis, and visualization.
+- Reflect on learning spatial data science, showing critical thinking skills and problem-solving abilities.
+
+Students who do not meet any of the learning objectives will receive an F for the course.
+
+### IDEAs in Action learning outcomes (FC-QUANT)
 
 - Summarize, interpret, and present quantitative data in mathematical forms, such as graphs, diagrams, tables, or mathematical text.
 - Develop or compute representations of data using mathematical forms or equations as models, and use statistical methods to assess their validity.
@@ -69,23 +132,23 @@ These are the types of questions you should be able to answer after completing t
 
 ## Computers and software
 
-You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device. **Bring your computer to class charged and ready for in-class activities.**
+You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Bring your computer to class charged and ready for in-class activities and exercises.**
 
-- **Canvas:** assignments, quizzes, exams, and projects, plus the syllabus, checklists, and links to Teams and office hours.
-- **Microsoft Teams:** office hours, group chats, questions about assignments, working with groups, and most announcements. Check it often.
-- **Zoom:** virtual office hours.
-- [**R and RStudio**](https://posit.co/download/rstudio-desktop/)**:** the free, open-source programming language and workspace we use all semester.
-- **Gradescope** (optional): uploading in-class assignments and quizzes.
-- [**Poll Everywhere**](https://pollev.com/drparr)**:** in-class discussions, attendance, and tokens.
+- **Canvas** ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and exams, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
+- **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
+- [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
+- [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
+- [**Gradescope**](https://www.gradescope.com/) (optional; [Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): uploading in-class assignments and quizzes.
+- [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens.
 - **Pen and pencil:** bring something to write with!
 
-Readings are posted on Canvas, and the course [textbook](preface.qmd) is on this site.
+The course [textbook](preface.qmd) is on this site, and other readings are posted on Canvas.
 
 ## Class expectations
 
-Slides will usually be posted on Canvas, although they may not always be available before class, and some content may only be available during lecture. Check Canvas regularly.
+Slides will usually be posted on Canvas, although they may not always be available before class, and some content may only be available during class. Check Canvas regularly.
 
-The readings include both general reading about data and analysis and tutorials with instructions for accomplishing various tasks. The expectation is that you read them and can summarize their main points.
+Readings are on this site or on Canvas, as PDFs or links to online pages. They include both general reading about data and analysis and tutorials with instructions for accomplishing various tasks. The expectation is that you read them and can summarize their main points.
 
 Class sessions consist of lecture, discussion, individual and group exercises, and "free" work time, in proportions that vary from session to session.
 
@@ -93,26 +156,26 @@ Active attendance is expected. Being an active participant in the classroom is a
 
 Students do best when they are actively engaged to develop *mastery* in the material, have a *personal connection* to what they are learning, and are *socially connected* to learning with their peers. Learn the concepts and practices of spatial data science, but more importantly, think about how to apply them to your own career path and life goals. Along the way, build relationships with your instructors and your classmates.
 
-Like playing the piano, we can talk about spatial data science, but you won't improve unless you practice, Practice, PRACTICE! Set aside time each week for the assignments. Spatial data science is not only software: it's a way of thinking about solving spatial problems that is used in many industries, government organizations, non-profits, and educational institutions.
+Like playing the piano, we can talk about spatial data science, but you won't improve unless you practice, Practice, PRACTICE! Set aside time each week for the exercises. Spatial data science is not only software: it's a way of thinking about solving spatial problems that is used in many industries, government organizations, non-profits, and educational institutions.
 
 ## Grading: how this class works
 
 ### Specifications grading
 
-This course uses an approach to assessing learning called ***specifications grading***. Instead of grading each assignment with points, everything is assessed with the ESRN rubric (below), based on whether you demonstrate the stated learning goals. Assignments are "bundled" into tiers that reflect a hierarchy of learning goals, and final grades are based on which bundles you satisfactorily complete. The grades are not the goal of the course: they indicate which learning goals you have shown that you accomplished.
+This course uses an approach to assessing learning called ***specifications grading***. Instead of grading each assignment with points, everything is assessed against a rubric (below), based on whether you demonstrate the stated learning goals. Assignments are "bundled" into tiers that reflect a hierarchy of learning goals, and final grades are based on which bundles you satisfactorily complete. The grades are not the goal of the course: they indicate which learning goals you have shown that you accomplished.
 
-Since this approach is new to most students, Dr. Parr will take however much time is needed to make sure you understand the expectations and are poised to succeed at your chosen level. His goal is to help every student reach Satisfactory or better on every part of the course they take on, and to be transparent about expectations throughout the semester.
+Since this approach is new to most students, Dr. Parr will take however much time is needed to make sure you understand the expectations and are poised to succeed at your chosen level. His goal is to help every student reach Satisfactory or better on every part of the course they take on, and to be transparent about expectations throughout the semester, including the specific expectations for each assignment.
 
 ### Course assessment components
 
-| Component        | Total |
-|:-----------------|:-----:|
-| Exercises        |   9   |
-| Projects         |   4   |
-| Exams            |   5   |
-| Presentations    |   4   |
+| Component             | Total |
+|:----------------------|:-----:|
+| Exercises             |  20   |
+| Projects              |   4   |
+| Project presentations |   4   |
+| Exams                 |   5   |
 
-You do not need to complete every component to pass this class.
+You do not need to complete every component to pass this class. See the grade bundles below.
 
 ### Grade bundles
 
@@ -121,75 +184,90 @@ There is a good deal of choice in how much you wish to learn and how hard you wa
 Final grades are awarded by the bundles below. You must meet **every** requirement in a row to earn that grade.
 
 ::: grade-bundles
-| Final grade | Reflection essay (1) | Quizzes (9) | Combined in-class exams (2) | Assignments scored S or E (9) | Absences allowed | Projects scored S or E (3) | Projects scored E (3) | Project presentations |
-|:------:|:------:|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
-| A | 1 | 9 | 80% | 8 | 3 | 3 | 2 | 1 |
-| A- | 1 | 9 | 75% | 8 | 4 | 3 | 1 | 0 |
-| B+ | 1 | 8 | 75% | 7✩ | 5 | 2 | 0 | 0 |
-| B | 1 | 7 | 70% | 6✩ | 6 | 1 | 0 | 0 |
-| C+ | 1 | 6 | 65% | 5✩ | 7 | 0 | 0 | 0 |
-| C | 1 | 5 | 60% | 4✩ | – | 0 | 0 | 0 |
-| D | 1 | 4 | 50% | 0 | – | 0 | 0 | 0 |
-| F | 0 | 0 | 0% | 0 | – | 0 | 0 | 0 |
+| Final grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
+|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
+| A | 18 | 4 | 2 | 2 | 90% on 4 | 3 |
+| A- | 17 | 4 | 1 | 2 | 85% on 4 | 4 |
+| B+ | 15✩ | 3 | 0 | 1 | 80% on 4 | 5 |
+| B | 14✩ | 2 | 0 | 1 | 75% on 4 | 6 |
+| C+ | 12✩ | 1 | 0 | – | 70% on 4 | 7 |
+| C | 10✩ | – | – | – | 65% on 3 | – |
+| D | 5 | – | – | – | 50% on 2 | – |
+| F | – | – | – | – | – | – |
 :::
 
-✩ A Satisfactory project can substitute for a Satisfactory assignment.
+✩ A Satisfactory project can substitute for a complete exercise.
 
-Assignments and projects are assessed on this scale:
+**Exercises** are scored 2 (complete), 1 (needs revision), or 0 (missing or not assessable). Exercises can't be scored Excellent, and an exercise counts as complete in the grade bundles when it scores 2.
 
-- **E: Excellent.** Exemplary work showing mastery of the material.
-- **S: Satisfactory.** Work with some minor errors, omissions, or misunderstandings.
-- **R: Revision needed.** Work with major errors, omissions, or misunderstandings.
-- **N: Not assessable.** Work that is incomplete, incomprehensible, or shows little understanding of the material.
+**Projects** are assessed on this scale:
 
-### Assignments
+- **E (3): Excellent.** All the parts of the project that apply to you are complete and successful. Mastery of the material.
+- **S (2): Satisfactory.** Satisfactory work with some minor errors, omissions, or misunderstandings.
+- **R (1): Revision needed.** Major parts of the project are missing, and/or the work has a serious conceptual or technical error. You can resubmit the parts that need revision.
+- **N (0): Not assessable.** A large part of the project is missing, so there is not enough material to grade.
 
-**Assignments** put spatial data science into practice: they are where you develop your skills in R, programming, and working with spatial data. They are posted on Canvas with detailed instructions and must be submitted on Canvas before the deadline. To count toward your grade, an assignment must meet the specifications in its instructions. If it doesn't, you'll get feedback and a chance to resubmit. Work turned in late can't be resubmitted.
+### Exercises
 
-Most students need 2 to 4 hours for an assignment, though some need longer and some assignments are longer than others. Scheduling 4 or 5 hours a week should give you enough time. If you finish early, use the extra time to practice. It will make you more proficient later on!
+**Exercises** put spatial data science into practice: they are where you develop your skills in R, programming, and working with spatial data. There are 20 chapter exercises, about two a week, and each goes with a chapter of the online textbook. Exercises are posted on Canvas with detailed instructions and must be submitted on Canvas by **5 pm Eastern** on the due date. To count toward your grade, an exercise must meet the specifications laid out in it. If your work doesn't meet the specifications, you'll get corrective feedback and an opportunity to resubmit it. Work turned in late can also be resubmitted.
 
-### Projects and presentation
+Most students need about 1 hour to complete an exercise, though some need longer. Scheduling 2 to 3 hours each week for exercises, on top of the reading, should give you enough time. If you finish early, use the extra time to practice with the software. The practice will make you more proficient later on!
 
-Three projects build on the skills from the assignments. For an A, you need to present at least one of your projects in class, and at least two of your projects should be at the *Excellent* level. See each project's instructions for more guidance.
+### Projects and presentations
 
-### Quizzes
+Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of four students who give each other feedback), and each project has milestones along the way. All four projects count the same.
 
-There are 9 online **quizzes**, one for each module, on the reading and lecture material. They are untimed, and you may retake a quiz once per day. To pass a quiz, you need 100% correct.
+Every quad presents at Project 4, during our final exam time (Wednesday, April 28, 8–11 am). The Project 1 to 3 presentations are split among the quads, so each quad presents at one of those three sessions; the instructor assigns the sessions at the Project 1 kickoff. At each session, one member of each presenting quad is drawn at random to present their own project, and every member of that quad who meets the Presentation part of the rubric gets credit for the presentation. That way every student can reach the two presentations an A needs.
+
+For an A in the class, you also need all four projects at Satisfactory or better, with at least two at *Excellent*. See the instructions in each project for more guidance!
 
 ### Exams
 
-There are two **exams**: a midterm that covers the first third of the course, and a final exam in our scheduled final exam time. Attendance at both is mandatory. Exceptions are allowed only for University Approved Absences or arrangements made with the instructor *before* the exam. The point total for both exams is cumulative.
+There are five **exams**, one at the end of each of Units 1 to 5. Each exam takes the first 30 minutes of a class meeting: Monday, January 25; Wednesday, February 10; Wednesday, March 3; Monday, March 22; and Friday, April 16. There is no written final exam; our final exam time is used for Project 4 presentations.
 
-### Feedback and revising work
+Attendance at exams is mandatory. Exceptions are allowed only for University Approved Absences or allowances from the instructor given *before* the scheduled exam. Students who miss an exam will not receive points for that exam. The grade bundles look at your combined exam scores (for example, an A needs higher than 90% on 4 of the 5 exams).
 
-Grades and feedback are often confused. Meaningful, timely feedback that helps you improve is far more useful than a grade, and this grading system is designed to separate the two. Feedback focuses on the key ideas and specifics that will most improve your work, tied to each assessment's learning objectives. Use it to revise your work or improve future work, and email or visit office hours with specific questions.
+### Feedback
 
-Learning is a process, and nobody is perfect the first time. If something isn't yet *Satisfactory*, you can resubmit it to make it better.
+In many college classes, grades and feedback are confused and conflated. Meaningful, timely feedback that is designed to improve your ability is far more useful than a grade. One of the goals of this grading system is to separate grades and feedback, to focus feedback on what is important, and to give you an opportunity to improve your work.
+
+My goal is a quick turnaround on feedback for your exercises and projects. To give you meaningful, timely feedback, I focus on the key ideas, themes, and specifics that will most improve your work. I may not assess every aspect of your work, but will instead look for the specific items related to the learning objectives of the assessment. Use that feedback to revise your work or improve future work. If you have questions about specific items, email me or visit office hours.
+
+### Revising work
+
+Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too.
 
 ## Tokens
 
-Every student starts the course with **1 token** that can be exchanged for some leniency or a chance to revise. Your tokens are tracked in the Canvas gradebook. Tokens are not grades: **apart from attendance, you can't trade tokens for a better grade.**
+Since most parts of the course are assessed against a rubric, it might feel stressful to strive for Satisfactory when the stakes of missing it seem high. To ease that stress, allow for flexibility, and above all to maximize opportunities for learning, every student starts the course with **1 virtual token** that can be exchanged for some leniency or a chance to revise. Your tokens are tracked in the Canvas gradebook, and there are lots of chances to earn more during the class.
+
+Tokens are not grades: **apart from attendance, you can't trade tokens for a better grade.**
 
 **Earn tokens by:**
 
-- Being in the course: everyone starts with 1.
-- Turning in an assignment or project early (on or before the Friday before the Tuesday due date).
-- Getting an Excellent mark on an assignment or project.
-- Coming to class and answering questions in Poll Everywhere.
-- At the instructor's discretion: for example, asking questions, participating, or sharing relevant, cool class-related things.
+- Being in the course: every student starts with 1 token.
+- Turning in a project final early.
+- Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
+- Coming to class and using Poll Everywhere to answer questions and participate.
+- At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
 
 **Use tokens to:**
 
-- Turn in an assignment or project late (the cost goes up the longer you wait).
-- Resubmit an assignment or project (2 tokens per resubmission).
+- Turn in an exercise or project late, at a varying cost in tokens (see below).
+- Resubmit an exercise or project (2 tokens per resubmission).
 - Replace an absence from class (2 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
 ### Late and early work
 
-The deadline for assignments and projects is **11:59 pm Eastern** on Canvas. You can use tokens to turn work in late, and the cost rises the longer you wait. Work isn't accepted after the last day for late work, and resubmissions aren't accepted after the last day to resubmit (see the deadlines on the [Course materials](materials.qmd) page). There is no grade penalty for late work, only a token cost, so turning work in late is better than not turning it in. **You can earn a token by submitting early!**
+The deadline for exercises and projects is **5 pm Eastern** on Canvas, in the right assignment upload. You can use tokens to turn work in late.
 
-If you turn in work late for any reason (a poor internet connection, the wrong submission site, Canvas issues), it is late. Tokens are there to give you flexibility. If you run out, late work won't count toward your final grade.
+- **Exercises:** every exercise has a free, no-penalty **4-day extension**. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost. After that, a late exercise costs 2 tokens, then 4, then 8, the longer you wait.
+- **Projects:** projects have no grace period, because each project already has milestones along the way, so a project final is late at 5 pm on its due date.
+
+There is no grade penalty for turning in work late, only a token cost, and late work can be resubmitted. You can and should turn in your work even if it is late: it's better to do so.
+
+If you turn in work late for any reason (a poor internet connection, the wrong submission site, Canvas issues), it is late. Tokens are there to give you flexibility. If you run out of tokens, late work won't count toward your final grade.
 
 ### Negative tokens
 
@@ -197,25 +275,39 @@ If you have negative tokens at the end of the semester, the assignments that use
 
 ## Attendance
 
-Attendance is taken in class with Poll Everywhere. You and your classmates learn better when you're present, both physically and mentally. If you miss class for any reason, you are still responsible for what was covered, including lecture material, discussions, assessments, and assignment requirements. Ask your classmates what you missed.
+Attendance is taken in class with Poll Everywhere, in-class assignments, or exit tickets. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page. The class works best when students are here!
+
+If you miss class for any reason, you are still responsible for what was covered. **Students are responsible for learning the material covered in class sessions**, including lecture material, discussions, assessments, and assignment requirements. If you miss a class, reach out to your classmates for details on what you missed.
+
+## Artificial intelligence (AI) use
+
+Carolina students are expected to follow these AI guidelines:
+
+- **AI should help you think, not think for you.** In this course, AI should not be used unless specifically outlined in the assignment or project guidelines. AI should never be used on any exam or quiz.
+- **Engage responsibly with AI.** You must evaluate AI-generated outputs for potential biases, limitations, inaccuracies, false output, and ethical implications. Do not put personal or confidential data into these tools.
+- **The use of AI must be open and documented.** When permitted in an assignment, you should declare, explain, and cite any use of AI in the creation of your work using applicable standards (for example, APA, MLA, or course guidelines). You are ultimately 100% responsible for your final product.
+- **Follow the specific AI guidelines in this syllabus.** If you are unsure, check with me. The guidance in this syllabus would be referenced should an issue be referred to Student Conduct for alleged academic misconduct.
+
+The [AI policy](ai-policy.qmd) page has examples of allowable and non-allowable uses of AI in this class.
 
 ## Frequently asked questions
 
 **"I'm not really a computer person…"**\
-That's not really a question, but I hear it a lot from students who are nervous about the class. Chances are you're not giving yourself enough credit: I've found that 99.9% of students can do the work in this class if they stick with it. Ask questions, get help when you need it, and keep trying.
+That's not really a question, but I hear it a lot from students who are nervous about the class. Chances are you're not giving yourself enough credit: I've found that 99.9% of students can do the work in this class if they stick with it. You can do it! Ask questions, get help when you need it, and keep trying.
 
 **Is it okay to visit office hours?**\
-Yes! For any reason. Stop by to ask about the class, jobs, or life, or just to chat. Or just nerd out.
+Yes! For any reason. Stop by to ask about the class, jobs, or life, or just to chat. Or just nerd out. Times and places are on the [Office Hours](office-hours.qmd) page.
 
-**What if I *almost* meet the requirements for the next grade bundle, like everything for a B except one assignment?**\
+**What if I *almost* meet the requirements for the next grade bundle, like everything for a B except one exercise?**\
 Then you've earned a C, and there's nothing wrong with that. In some cases the instructor may consider a +/- grade (a C+ here), but don't count on it. The specifications are there for a reason.
 
-**Can I really pick my grade and the work I want to do?**\
-Yes! As long as your work is *Satisfactory* or *Excellent* by each assignment's specifications, you're in good shape. If you're motivated for an A, you'll learn and do more. There's no reason anyone should fail this class.
+**Can I really pick my grade and the work I want to do? Do I really not need to do everything?**\
+Yes! As long as your work is *Satisfactory* or *Excellent* by the specifications of each assignment, you're in good shape. If you're motivated for an A, you'll learn and do more. There's no reason anyone should fail this class, and those who want to learn the most can work toward an A.
 
 ## Additional policies
-For additional course and university policies, see the [Policies](policies.qmd) page.
+
+Course policies (behavior, communication, extenuating circumstances) and University policies (code of conduct, class attendance, acceptable use, data security and privacy, grade appeals, syllabus changes) are on the [Policies](policies.qmd) page.
 
 ## Services and student support
 
-For student services like accomodations, the writing center, and other resources on campus for you to get help, see the [Student Services](student-services.qmd) page.
+For accommodations, the Writing Center, the Learning Center, and other campus resources, see the [Student Services](student-services.qmd) page.

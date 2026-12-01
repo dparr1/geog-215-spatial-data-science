@@ -2,7 +2,7 @@
 #   - the public copy on daveparr.com/intro-spatial-data-science/
 #     (.github/workflows/publish.yml, HTML), and
 #   - the PDF textbook (`quarto render --to PrettyPDF-pdf --profile textbook`).
-# It leaves out the course pages (Welcome, Syllabus, Course materials, About)
+# It leaves out the course pages (Welcome, Syllabus, Schedule, Office Hours, About)
 # and the top menu, which live only on geog215.org, and it leaves out every
 # quiz: the chapter quizzes and the unit quizzes. Quizzes are only on
 # geog215.org (_quarto-site.yml). Links to quiz pages on the unit pages and in
