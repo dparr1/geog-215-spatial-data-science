@@ -19,6 +19,7 @@ project:
     # No quiz pages, not even as unlisted pages.
     - "!units/*-quiz.qmd"
     - "!chapters/*-quiz.qmd"
+    - install-r.qmd
     - all-exercises.qmd
     - glossary.qmd
     - references.qmd
@@ -83,6 +84,8 @@ book:
         - chapters/dashboards.qmd
         - chapters/whats-next.qmd
   appendices:
+    # Installing and updating R, RStudio, and Rtools.
+    - install-r.qmd
     # Lists and links every chapter exercise (made by
     # scripts/make-exercises-index.py).
     - all-exercises.qmd
