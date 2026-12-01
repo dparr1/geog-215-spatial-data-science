@@ -2,9 +2,9 @@
 # Used for geog215.org (`--profile geog215` turns this on too).
 book:
   # Top menu on every page: Welcome, Syllabus, Schedule, and Textbook.
-  # Welcome, Syllabus, Schedule, About, AI policy, Student Services, and
-  # Privacy policy are public on geog215.org; every other page (Office Hours,
-  # Policies, and the textbook) asks students to sign in (see PUBLIC_PAGES in
+  # Welcome, Syllabus, Schedule, Policies, AI policy, Student Services,
+  # Privacy policy, and About are public on geog215.org; every other page
+  # (Office Hours and the textbook) asks students to sign in (see PUBLIC_PAGES in
   # assets/auth-gate.html). assets/navbar-active.html highlights the item.
   navbar:
     left:

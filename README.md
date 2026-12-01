@@ -26,6 +26,8 @@ heading when each page loads (full site only).
 | Welcome (home page) | `index.qmd` | Public |
 | Syllabus | `syllabus.qmd` | Public |
 | AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
+| Policies: course and University policies | `policies.qmd` | Public |
+| Student Services | `student-services.qmd` | Public |
 | Schedule: day by day, exercise due dates, calendar file | `schedule.qmd` | Public |
 | Office Hours: course staff, emails, office hours (old `materials.html` redirects here) | `office-hours.qmd` | Students only |
 | About | `about.qmd` | Public |
