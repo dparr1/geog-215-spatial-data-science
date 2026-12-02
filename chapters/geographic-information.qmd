@@ -14,23 +14,87 @@ library(webexercises)
 
 By the end of this chapter you should be able to:
 
-1.  Explain how data abstraction turns real-world entities into features a computer can store.
-2.  Tell continuous data from discrete objects, and spatial data from attributes.
-3.  Describe the vector and raster data models, and choose between them for a task.
-4.  Use the parts of vector data (points, nodes, vertices, line segments, polygons) and of raster data (cells, cell size, origin) correctly.
-5.  Recognize common geographic file formats, and explain why metadata matters.
+1.  Define data, information, and a geographic information system (GIS), and explain how a question turns data into information.
+2.  Explain how data abstraction turns real-world entities into features a computer can store.
+3.  Tell continuous data from discrete objects, and spatial data from attributes.
+4.  Describe the vector and raster data models, and choose between them for a task.
+5.  Use the parts of vector data (points, nodes, vertices, line segments, polygons) and of raster data (cells, cell size, origin) correctly.
+6.  Describe four properties that make geographic data different from other data.
+7.  Recognize common geographic file formats, and explain why metadata matters.
 :::
 
 In the last chapter you mapped campus trees, sidewalks, and buildings. But a map, or a layer of data in R, is never the world itself. A tree on the map is a dot; a building is a flat outline. Each is a **model** of reality, and every model makes choices about what to keep and what to leave out.
 
-This chapter steps back from the code to ask how geographic information gets from the real world into a computer. It is organized around four questions:
+This chapter steps back from the code to ask how geographic information gets from the real world into a computer. It is organized around five questions:
 
-1.  How does a map represent the world?
-2.  What types of geographic data are there?
-3.  What are the advantages and disadvantages of each type?
-4.  How are the data stored in files that R can read?
+1.  What are data, and how do they become information?
+2.  How does a map represent the world?
+3.  What types of geographic data are there, and what are the advantages and disadvantages of each?
+4.  What makes geographic data different from other kinds of data?
+5.  How are the data stored in files that R can read?
 
 The answers will help you choose the right data for a question, and understand what the data can and can't tell you.
+
+## Data, information, and GIS {#sec-data-information}
+
+### Data
+
+Every map and every analysis in this course starts with data. In *The Nature of Geographic Information*, an open textbook from Penn State, David DiBiase gives a compact definition: "Data consist of symbols that represent measurements of phenomena" [@dibiase2023]. The symbols come in three kinds. They can be pictures, such as an air photo or a scanned map; words, such as the description of a property line in a deed; or numbers, such as the coordinates a GPS receiver reports. Once they are digital, all three can be stored, copied, sent, and processed far more easily than their paper versions, and that is what made GIS possible [@dibiase2023].
+
+Two things follow from the definition. First, measurement is always **selective**. Nobody can measure everything, everywhere, all the time, so someone decided what to measure, where, and when. Second, every measurement contains some **error**. How well data stand for the world depends on how, when, where, and what was measured [@dibiase2023]. Keep both in mind every time you load a dataset: it is a sample of the world, made by people, for a purpose.
+
+### Information
+
+Data don't answer anything on their own. DiBiase defines **information** as "data that has been selected or created in response to a question" [@dibiase2023]. The address of a house and a map of the streets are just data, until someone calls 911 from that house. Then the question "Where is the emergency, and what is the fastest route there?" turns those data into information that an ambulance driver can act on.
+
+Unlike the question, the data don't get used up. The same data can become information again and again, for different questions, as long as they are kept up to date. That is why governments and companies spend so much to build and maintain databases. DiBiase notes that most of the cost of a typical GIS project goes into developing and maintaining the data, not into the software [@dibiase2023].
+
+### Databases and keys
+
+Most digital data are stored as tables. Each row is a **record** about one entity, and each column holds one attribute. A bank's table of accounts has one row per customer; a table of geographic data has one row per *place*, such as a county, a census tract, or a ZIP code. A **database** is a collection of tables, and a **database management system** (DBMS) is the software that stores them and answers questions about them.
+
+What makes a DBMS more powerful than a spreadsheet is that it can combine tables. If two tables share a column, called a **key**, the DBMS can match up their rows [@dibiase2023]. For US counties, the usual key is the **FIPS code**, a five-digit code made of a two-digit state code (37 for North Carolina) and a three-digit county code. Here is a population table from the 2010 Census and one from the 2020 Census, for four counties around Chapel Hill, combined on that key:
+
+```{webr-r}
+pop_2010 <- data.frame(
+  fips     = c("37037", "37063", "37135", "37183"),
+  county   = c("Chatham", "Durham", "Orange", "Wake"),
+  pop_2010 = c(63505, 267587, 133801, 900993)
+)
+pop_2020 <- data.frame(
+  fips     = c("37183", "37135", "37063", "37037"),
+  pop_2020 = c(1129410, 148696, 324833, 76285)
+)
+
+counties <- merge(pop_2010, pop_2020, by = "fips")
+counties$pct_change <- round(100 * (counties$pop_2020 - counties$pop_2010) /
+                               counties$pop_2010, 1)
+counties
+```
+
+The 2020 table lists the counties in a different order and doesn't even have their names. It doesn't matter: `merge()` matches rows by the key, not by their position. You will do the same thing with the tidyverse's join functions in Chapter 15, and the census data you download in Chapter 13 come with a FIPS-based `GEOID` column for exactly this reason.
+
+A question put to a database is called a **query**: Which accounts are more than 30 days overdue? Which counties grew by more than 20%? The standard language for database queries is SQL. In R, `filter()` from Chapter 6 does the same job.
+
+### What makes a GIS different
+
+A drawing program can show where things are, and a DBMS can answer questions about attributes. Neither one, on its own, can answer a question like "Which drinking-water wells are within a mile of the chemical spill?" or "Which parcels are in the floodplain?" Those are **spatial queries**: questions about where things are in relation to each other. David Cowen described a GIS as a tool for making decisions that combines the attribute handling of a database with the spatial handling of a mapping system [@cowen1988]. DiBiase's working definition is simpler: a GIS is a computer-based tool that helps people turn geographic data into geographic information [@dibiase2023].
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A town wants a site for a new business park. The site must be (1) at least five acres, (2) vacant or for sale, (3) zoned for commercial use, (4) outside the floodplain, (5) within a mile of a major road, and (6) on land with a slope under 10%. Which of these can you answer from a table of parcel attributes alone? Which need the parcels compared, by location, with another layer of data? (The example is adapted from @dibiase2023.)
+:::
+
+### Geographic questions
+
+The questions people ask of geographic data come in a few kinds [@dibiase2023]:
+
+- **About one entity.** Where is it, and how big is it? What are its attributes? When was it measured, and has it changed?
+- **About relationships between entities.** Does one contain, overlap, or connect to another? Are they within a given distance of each other? What is the best route between them? Where are the places with similar attributes?
+- **Why and what if.** Why is it here? Why does it have these attributes? What will happen next?
+
+A GIS is very good at the first two kinds. The third kind, explanation and prediction, needs statistics and models, which are the subject of Unit 5. That is one reason this course uses R: it handles both in one place.
 
 ## From the real world to the computer {#sec-abstraction}
 
@@ -169,6 +233,8 @@ Because every layer uses the same **coordinate system**, the layers stack exactl
 
 ![The same points, line, and area stored as vector data (left) and as a raster (right).](../images/geodata/vector-vs-raster.png){#fig-vector-raster fig-alt="Two panels. On the left, labeled Vector, four red dots, a blue zigzag line, and a dark gray rectangle are drawn with smooth edges. On the right, labeled Raster, the same features are drawn by filling in squares of a 20 by 20 grid: four red squares, a staircase of blue squares, and a block of gray squares."}
 
+DiBiase offers a useful picture of the difference: vector data are like a stained-glass window, built from pieces cut to many shapes and sizes, while a raster is like a mosaic of identical square tiles [@dibiase2023].
+
 How accurate the raster version is depends entirely on the size of the cells. @tbl-vector-raster sums up the two models.
 
 | Feature | Vector | Raster |
@@ -250,6 +316,34 @@ A TV screen is a raster, and each pixel is a cell. If you were buying a new TV, 
 ### Data structures
 
 The data model is the idea; the **data structure** is how that idea is laid out in memory or on disk. A polygon, for example, can be stored as a set of **arcs**, each a list of coordinate pairs. A pointer at the end of one arc tells the computer where the next one begins. Neighboring polygons can share an arc, so their common boundary is stored once rather than twice. Data structures that record how features connect and share boundaries like this are called **topological** data structures.
+
+## What makes geographic data special {#sec-geo-special}
+
+Spatial data are not just ordinary data with two extra columns for coordinates. Michael Goodchild pointed out several properties that set geographic data apart, and DiBiase builds his introduction to the field around them [@goodchild1992; @dibiase2023]. Each one comes back later in this course.
+
+### Locations and attributes
+
+Geographic data record both *where* something is and *what* it is like, as measured at a particular time. So a spatial database has two ways in [@goodchild1992]. You can find records by their attributes, such as all the counties with more than 100,000 people, or by their location, such as all the counties that touch Orange County. The first kind of query is part of every database language. The second kind is not, and adding it is much of what GIS software, and R's sf package, are for.
+
+### Continuity
+
+The Earth's surface has no gaps, and a position on it can be measured to any precision you like. No database can store infinite detail, so all geographic data are selective, generalized, and approximate [@dibiase2023]. You have already met one consequence, **generalization**: the same town can be a detailed outline on a 1:24,000 map and a simple shape, or a dot, at 1:250,000. The larger the area a dataset covers, the more generalized it tends to be, which is why agencies often publish the same layer at several scales. The Census Bureau's cartographic boundary files, for example, come at 1:500,000, 1:5,000,000, and 1:20,000,000.
+
+### Nearly spherical
+
+The Earth is nearly, but not quite, a sphere. Latitude and longitude describe positions on a round surface, but paper and screens are flat, and every map projection that flattens the globe distorts something: area, shape, distance, or direction [@dibiase2023]. Even an elevation depends on the surface it is measured from, called a **datum**. Chapter 12 is devoted to these problems.
+
+### Spatial dependence
+
+Geographic data tend to be **spatially dependent**: places near each other tend to influence each other and to have similar attributes [@goodchild1992]. Elevation, soil type, and air temperature are more alike at two points 2 m apart than at two points 2 km apart. This is Tobler's first law of geography [@tobler1970].
+
+Spatial dependence is both a gift and a problem. It is what makes **interpolation** work: estimating a value where nobody measured, from the values measured nearby. That is how a map of temperature everywhere in North Carolina can be made from a few hundred weather stations. Without spatial dependence, continuous surfaces couldn't be stored digitally at all [@dibiase2023]. But it also breaks an assumption behind many classical statistical tests, that each observation is independent of the others. Measuring spatial dependence, as **spatial autocorrelation**, is the subject of Chapter 22.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Which of these would you expect to be strongly spatially dependent, and which hardly at all: rainfall on a summer afternoon, the last digit of each household's phone number, house prices, the birthdays of the students in your class?
+:::
 
 ## Geographic file formats {#sec-formats}
 
@@ -366,17 +460,26 @@ How does R handle all of this? With data frames. In the last chapter, `read_sf()
 
 9.  Which format is the standard for raster data such as satellite images? `r mcq(c("KML", "GeoJSON", "Shapefile", answer = "GeoTIFF"))`
 
+10.  Data become information when they are: `r mcq(c("Stored in a database", "Converted to digital form", answer = "Selected or created to answer a question", "Drawn on a map"))`
+
+11.  A column that two tables share, so that a database can match up their rows, is called a: `r mcq(c("Vertex", answer = "Key", "Query", "Datum"))`
+
+12.  The tendency for nearby places to have similar attributes is called: `r mcq(c("Generalization", "Continuity", answer = "Spatial dependence", "Abstraction"))`
+
 `r hide("Show hint for question 6")`
 Halving the cell size halves the width of each cell *and* its height, so each old cell becomes 2 × 2 = 4 new cells.
 `r unhide()`
 
 ## Summary
 
+- **Data** are symbols that represent measurements of the world, and every measurement is selective and contains error. Data become **information** when they are selected or created to answer a question.
+- A **database** links tables through a shared **key**, such as a FIPS code, and answers **queries** about attributes. A **GIS** adds spatial queries, turning geographic data into geographic information.
 - A map or a GIS layer is a **model** of the world. **Data abstraction** turns real-world **entities** into **features**, through a **data model** and a **data structure**, down to machine code.
 - **Continuous data**, such as elevation, exist everywhere; **discrete objects**, such as roads, are either present or absent.
 - **Vector** data store discrete features as **points**, **lines**, and **polygons**, built from **nodes**, **vertices**, and **line segments**. The same entity can be a polygon at a large scale and a point at a small one (**generalization**).
 - **Attributes** are non-spatial information about features, stored in a table with one row per feature. Layers of one theme each stack into a map because they share a **coordinate system**.
 - **Raster** data store a grid of **cells**, each with one value. Its location comes from the **origin** and the **cell size**; smaller cells mean more detail, and more data.
+- Geographic data are special: they have both **locations and attributes**, they describe a **continuous** surface (so all of them are generalized), the Earth is **nearly spherical**, and nearby places tend to be alike (**spatial dependence**).
 - Vector suits discrete objects; raster suits continuous surfaces. Common formats are the **shapefile**, **GeoJSON**, and **KML** for vector data, and **GeoTIFF** for rasters.
 - **Metadata** tell you who made the data, when, how, and how accurate they are. Without them you can't judge whether data fit your purpose.
 
@@ -387,10 +490,13 @@ Halving the cell size halves the width of each cell *and* its height, so each ol
 3.  **Vector or raster?** For each task, choose vector or raster data and explain why: (a) finding the shortest driving route between two addresses; (b) mapping the slope of the land across a county; (c) counting the trees within 10 m of a sidewalk; (d) mapping land cover from a satellite image.
 4.  **Cell arithmetic.** A raster covers an area 3 km wide and 2 km tall with 10 m cells. How many cells does it have? How many would it have with 30 m cells? Use R to check your answers.
 5.  **Make a GeoJSON file.** Go to <https://geojson.io> and draw a point at your favorite place on campus, a line along your route to class, and a polygon around a building. Look at the GeoJSON text. Which coordinates come first? Save the file and read it into R with `sf::read_sf()`.
-6.  **Read the metadata.** Find a dataset on NC OneMap, <https://www.nconemap.gov>, and look at its metadata. Who made it, when, and in what coordinate system? Would you trust it to make a decision?
+6.  **From data to information.** Pick a question about Chapel Hill that you would like answered, such as "Where is the closest place to study that is open after midnight?" List the data you would need to answer it, who might collect those data, and how they might be wrong or out of date. Is it a question about one entity, about relationships between entities, or about why?
+7.  **Spatial dependence.** Name two things on campus that you would expect to be very similar at places 10 m apart, and one that you would not. Explain why.
+8.  **Read the metadata.** Find a dataset on NC OneMap, <https://www.nconemap.gov>, and look at its metadata. Who made it, when, and in what coordinate system? Would you trust it to make a decision?
 
 ## Further reading
 
 - *GIS Fundamentals: A First Text on Geographic Information Systems*, by Paul Bolstad, covers data models, data structures, and file formats in more depth, with many diagrams.
 - *Geocomputation with R* (2nd ed.), by Robin Lovelace, Jakub Nowosad, and Jannes Muenchow, free at <https://r.geocompx.org>. Its "Geographic data in R" chapter explains how sf and terra store vector and raster data.
+- *The Nature of Geographic Information*, by David DiBiase, free from Penn State at <https://www.e-education.psu.edu/natureofgeoinfo/>. Its first chapter, "Data and Information," expands on the start of this chapter, from databases to the history of GIS and the geospatial profession [@dibiase2023].
 - The GeoJSON standard, RFC 7946, at <https://datatracker.ietf.org/doc/html/rfc7946>, is short and readable.

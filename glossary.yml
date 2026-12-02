@@ -104,6 +104,12 @@ terms:
       things that are far apart, such as neighboring counties having similar
       incomes.
 
+  - term: spatial dependence
+    aliases: [spatially dependent]
+    definition: >-
+      The tendency for places near each other to influence each other and to
+      have similar attributes. Spatial autocorrelation is how it is measured.
+
   - term: first law of geography
     aliases: [Tobler's first law, Tobler's first law of geography]
     definition: >-
@@ -1593,7 +1599,7 @@ terms:
 
   - term: key
     aliases: [keys]
-    chapters: [joins]
+    chapters: [geographic-information, joins]
     definition: >-
       The column whose values are matched to line up rows in a join, such
       as a student ID or a county FIPS code.
