@@ -369,6 +369,30 @@ Section 11 of `setup.sql` adds this (`quiz_week_start`, `quiz_week_totals`,
 `admin_quiz_weeks`). Run it before merging the site changes; until then the
 finish card simply shows no leaderboard and the tab says to run it.
 
+## Class demo code
+
+For showing a textbook in class, each course can have a **demo code**. While
+it's on, anyone who types it on the sign-in screen (under **Have a class demo
+code?**), or opens a link with it such as `https://geog370.org/#demo=PINE370`,
+can read that course's signed-in pages without an account. It is GEOG 370's
+sign-in screen only, for now (`assets/auth-gate.html` in that repo).
+
+The demo code is not an account, so nothing is recorded for it (no page
+visits, self-checks or quiz answers), it never appears on the weekly
+leaderboard, questions, polls and notifications are off, and the admin page
+and exercise keys refuse it. Its only effect is to lift the sign-in screen.
+
+Turn it on and off on the GEOG 370 admin page's **Class demo** tab: pick a
+code (or keep the random one) and how long it stays on (it switches itself
+off at the end), then **Turn on**; **Turn off** ends it straight away. A
+browser that got in with the code checks again on every page it opens, so
+turning it off or changing the code locks demo readers out on their next page.
+To do it in SQL, see the end of `setup.sql`.
+
+Section 12 of `setup.sql` adds this (`demo_access`, `check_demo_code`,
+`admin_demo`, `admin_set_demo`). Until it has been run, the sign-in screen's
+demo code is always refused and the tab says to run it.
+
 ## Exercise answer keys
 
 Each chapter from 3 to 19, plus chapters 21 and 22, has an exercise page after the chapter (before

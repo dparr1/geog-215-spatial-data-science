@@ -47,6 +47,9 @@
 --      top 10 of the week (ending Friday) in their course and term, with
 --      classmates' names hidden unless they opt in; the admin page's Weekly
 --      quiz tab shows every student's weekly score.
+--  12. Class demo code (section 12): while it's on, a course's demo code lets
+--      anyone read its signed-in pages without an account, for showing the
+--      book in class. Nothing is recorded for it and it gets no admin rights.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -3253,6 +3256,138 @@ grant execute on function public.admin_quiz_week(text, text, date) to authentica
 revoke all on function public.admin_quiz_weeks(text, text) from public, anon;
 grant execute on function public.admin_quiz_weeks(text, text) to authenticated;
 
+-- 12. Class demo code ---------------------------------------------------------
+-- For showing a course textbook in class: while it's on, anyone with the
+-- course's demo code (typed on the sign-in screen, or in a link such as
+-- https://geog370.org/#demo=PINE370) can read the signed-in pages for that
+-- course without an account.
+--
+-- The demo code is not an account. Nobody signs in to Supabase with it, so:
+--   * nothing is recorded (no page visits, self-checks or quiz answers),
+--   * there is no weekly leaderboard, and no demo scores on anyone else's,
+--   * questions, polls and notifications stay off,
+--   * the admin page and the exercise keys refuse it like any stranger,
+--   * no roster, student name or email is ever sent to the browser.
+-- All the code does is lift the sign-in screen, which is a front door rather
+-- than encryption anyway (the page text is in the HTML that is downloaded).
+--
+-- Turn it on and off on the admin page's Class demo tab (admin_set_demo), or
+-- with SQL (see the end of this file). It can switch itself off after a set
+-- time, so a code shown in class stops working afterwards. A browser that got
+-- in with the code checks again on every page it opens, so turning it off (or
+-- changing the code) locks everyone out on their next page.
+create table if not exists public.demo_access (
+  course     text primary key references public.courses (course) on update cascade on delete cascade,
+  code       text not null check (code ~ '^[A-Z0-9]{4,32}$'),
+  enabled    boolean not null default false,
+  expires_at timestamptz,                    -- null = until you turn it off
+  updated_at timestamptz not null default now()
+);
+
+alter table public.demo_access enable row level security;
+revoke all on table public.demo_access from anon, authenticated;
+
+-- Demo codes are compared as capital letters and digits only, so "pine-370"
+-- and "PINE370" are the same code.
+create or replace function public.sds_demo_code(p_code text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+$$;
+
+revoke all on function public.sds_demo_code(text) from public, anon, authenticated;
+
+-- "Is this the course's demo code, and is it on?" Anyone may ask (the sign-in
+-- screen asks before anyone is signed in). It only ever answers yes or no.
+create or replace function public.check_demo_code(p_course text, p_code text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.demo_access d
+    where d.course = lower(btrim(coalesce(p_course, '')))
+      and d.enabled
+      and (d.expires_at is null or d.expires_at > now())
+      and d.code = public.sds_demo_code(p_code)
+  );
+$$;
+
+revoke all on function public.check_demo_code(text, text) from public;
+grant execute on function public.check_demo_code(text, text) to anon, authenticated;
+
+-- The admin page's Class demo tab: the course's demo code and whether it's on.
+-- No row until the first time you turn it on.
+create or replace function public.admin_demo(p_course text)
+returns table (course text, code text, enabled boolean, expires_at timestamptz,
+               is_on boolean, updated_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_instructor(p_course);
+  return query
+  select d.course, d.code, d.enabled, d.expires_at,
+         d.enabled and (d.expires_at is null or d.expires_at > now()), d.updated_at
+  from public.demo_access d
+  where d.course = lower(btrim(p_course));
+end;
+$$;
+
+-- Turn the demo code on or off for one course.
+--   p_enabled  true = on, false = off.
+--   p_hours    when turning on: switch off by itself after this many hours
+--              (null = stay on until you turn it off).
+--   p_code     a code of your own (4 to 32 letters and digits; spaces and
+--              dashes are ignored). Null keeps the current code, or makes a
+--              random 8-character one the first time.
+create or replace function public.admin_set_demo(
+  p_course  text,
+  p_enabled boolean,
+  p_hours   numeric default null,
+  p_code    text default null
+)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+  v_code   text := nullif(public.sds_demo_code(p_code), '');
+begin
+  perform public.require_instructor(v_course);
+  if v_code is not null and v_code !~ '^[A-Z0-9]{4,32}$' then
+    raise exception 'A demo code is 4 to 32 letters and digits.';
+  end if;
+  if p_hours is not null and (p_hours <= 0 or p_hours > 24 * 366) then
+    raise exception 'Hours must be more than 0 and at most a year.';
+  end if;
+  insert into public.demo_access as d (course, code, enabled, expires_at, updated_at)
+  values (v_course, coalesce(v_code, public.new_access_code()), coalesce(p_enabled, false),
+          case when p_enabled and p_hours is not null then now() + make_interval(secs => (p_hours * 3600)::double precision) end,
+          now())
+  on conflict (course) do update
+  set code       = coalesce(v_code, d.code),
+      enabled    = coalesce(p_enabled, false),
+      expires_at = excluded.expires_at,
+      updated_at = now();
+end;
+$$;
+
+revoke all on function public.admin_demo(text) from public, anon;
+grant execute on function public.admin_demo(text) to authenticated;
+revoke all on function public.admin_set_demo(text, boolean, numeric, text) from public, anon;
+grant execute on function public.admin_set_demo(text, boolean, numeric, text) to authenticated;
+
 -- Everyday tasks (the admin page at geog215.org/admin/ does most of these) --
 --
 -- Add students to a course and term (they can sign in with that email
@@ -3288,3 +3423,14 @@ grant execute on function public.admin_quiz_weeks(text, text) to authenticated;
 -- Who has opened what:
 --
 --   select * from public.instructor_progress order by course, term, student_name, page;
+--
+-- Class demo code: turn it on for 3 hours with the code PINE370, then off.
+-- (The admin page's Class demo tab does the same. In the SQL Editor there is
+-- no signed-in instructor, so update the table directly.)
+--
+--   insert into public.demo_access (course, code, enabled, expires_at)
+--   values ('geog370', 'PINE370', true, now() + interval '3 hours')
+--   on conflict (course) do update
+--   set code = excluded.code, enabled = true, expires_at = excluded.expires_at, updated_at = now();
+--
+--   update public.demo_access set enabled = false, updated_at = now() where course = 'geog370';
