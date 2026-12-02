@@ -98,51 +98,72 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- Cartoon Dave, who cheers on right answers ----------------------------
+  // A cartoon of Dr. Parr: short dark-grey hair with a tuft spiked up on top,
+  // sunglasses pushed up on his head, a salt-and-pepper beard (whiter at the
+  // chin), and a light blue button-down shirt in Carolina Blue.
   // Inline so quiz.css can animate it (pop in, bob, blink) and so it needs no
   // extra file path on quiz pages at different depths.
-  // The face changes with the mood: raised brows and a big smile when right,
-  // worried brows and a frown when wrong.
+  // The face changes with the mood: raised brows and a big grin when right,
+  // worried brows, a frown and a sweat drop when wrong.
   const COACH_FACES = {
     happy: {
-      brows: "M43 49.5 Q49 46 54 49 M66 49 Q71 46 77 49.5",
-      mouth: `<path d="M47 75.5 Q60 92 73 75.5 Q60 79 47 75.5 Z" fill="#7a2e2e"/>
-    <path d="M48.5 76.3 Q60 79.6 71.5 76.3 L70.6 78.6 Q60 81.6 49.4 78.6 Z" fill="#fff"/>`,
+      label: "Cartoon of Dr. Parr grinning",
+      brows: "M42 50 Q48 45.5 54 48.5 M66 48.5 Q72 45.5 78 50",
+      eyes: "M45 57 Q49 52.5 53 57 M67 57 Q71 52.5 75 57",
+      mouth: `<path d="M46.5 79 Q60 97 73.5 79 Q60 83 46.5 79 Z" fill="#7a2e2e"/>
+    <path d="M48 79.8 Q60 83.6 72 79.8 L71 82.6 Q60 85.8 49 82.6 Z" fill="#fff"/>
+    <path d="M53.5 90.5 Q60 93.5 66.5 90.5 Q60 88.5 53.5 90.5 Z" fill="#e07f7f"/>`,
+      extra: "",
     },
     sad: {
-      brows: "M43 50.5 Q48.5 49.5 54 46 M66 46 Q71.5 49.5 77 50.5",
-      mouth: `<path d="M50.5 82.5 Q60 75.5 69.5 82.5 Q60 79 50.5 82.5 Z" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="1.6" stroke-linejoin="round"/>`,
+      label: "Cartoon of Dr. Parr looking sad",
+      brows: "M42 51.5 Q48 50.5 54 46.5 M66 46.5 Q72 50.5 78 51.5",
+      eyes: "",
+      mouth: `<path d="M51 88 Q60 80.5 69 88 Q60 84.5 51 88 Z" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="1.6" stroke-linejoin="round"/>`,
+      extra: `<path d="M90.5 41 C88 46 87 48.5 87 50 a3.5 3.5 0 0 0 7 0 C94 48.5 93 46 90.5 41 Z" fill="#9fd0ef" stroke="#4b9cd3" stroke-width="0.9"/>`,
     },
   };
-  const coachSvg = (mood) => { const f = COACH_FACES[mood]; return `<svg class="sds-q-coach-svg" viewBox="0 0 120 130" aria-hidden="true" focusable="false">
-    <path d="M8 130 C10 106 30 97 60 97 C90 97 110 106 112 130 Z" fill="#b19d86"/>
-    <path d="M8 130 C10 108 22 100 36 97.5 L45 113 L38 130 Z" fill="#4a5466"/>
-    <path d="M112 130 C110 108 98 100 84 97.5 L75 113 L82 130 Z" fill="#4a5466"/>
-    <path d="M44 98 Q60 108 76 98" fill="none" stroke="#4a5466" stroke-width="3.5" stroke-linecap="round"/>
-    <g transform="translate(64 104) rotate(14)"><path d="M0 0 L0 6" stroke="#1e2228" stroke-width="1.6"/>
-      <rect x="-3.5" y="5" width="7" height="14" rx="3.5" fill="#1e2228"/></g>
-    <ellipse cx="33.5" cy="61" rx="5" ry="8" fill="#eab296"/>
-    <ellipse cx="86.5" cy="61" rx="5" ry="8" fill="#eab296"/>
-    <ellipse cx="60" cy="60" rx="27" ry="32" fill="#f3c4a8"/>
-    <path d="M33 44 C31 51 32 57 34.5 61 L38 60 C37 54 37.5 49 39 45 Z" fill="#a8a29a"/>
-    <path d="M87 44 C89 51 88 57 85.5 61 L82 60 C83 54 82.5 49 81 45 Z" fill="#a8a29a"/>
-    <path d="${f.brows}" fill="none" stroke="#8d857c" stroke-width="2.4" stroke-linecap="round"/>
-    <g class="sds-q-coach-eye"><ellipse cx="49" cy="55.5" rx="3.2" ry="3.4" fill="#3b4a5a"/><circle cx="50" cy="54.4" r="1" fill="#fff"/></g>
-    <g class="sds-q-coach-eye"><ellipse cx="71" cy="55.5" rx="3.2" ry="3.4" fill="#3b4a5a"/><circle cx="72" cy="54.4" r="1" fill="#fff"/></g>
-    <path d="M42 57 Q43.5 59.5 45.5 59 M78 57 Q76.5 59.5 74.5 59" fill="none" stroke="#d99a7e" stroke-width="1" stroke-linecap="round"/>
-    <ellipse cx="43" cy="66" rx="6" ry="3.6" fill="#ee9c8b" opacity="0.55"/>
-    <ellipse cx="77" cy="66" rx="6" ry="3.6" fill="#ee9c8b" opacity="0.55"/>
-    <path d="M57.5 57 C56 63 54.5 66 57 67.5 C58.5 68.5 61.5 68.5 63 67.5 C65.5 66 64 63 62.5 57" fill="#eaa98c"/>
-    <path d="M33 60 C32 84 43 100 60 100.5 C77 100 88 84 87 60 C85 70 80 75 74 75.5 C68 72 52 72 46 75.5 C40 75 35 70 33 60 Z" fill="#e6e2da"/>
-    <path d="M40 84 q2 4 5 6 M50 92 q3 2 5 2.5 M80 84 q-2 4 -5 6 M70 92 q-3 2 -5 2.5" fill="none" stroke="#c9c3ba" stroke-width="1.1" stroke-linecap="round"/>
+  const coachSvg = (mood) => { const f = COACH_FACES[mood]; return `<svg class="sds-q-coach-svg" viewBox="0 0 120 130" role="img" aria-label="${f.label}" focusable="false">
+    <path d="M4 130 C6 109 25 99.5 60 99.5 C95 99.5 114 109 116 130 Z" fill="#4b9cd3"/>
+    <path d="M20 130 C20 120 22 114 26 109 M100 130 C100 120 98 114 94 109" fill="none" stroke="#3a86ba" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M47 86 L47 101 L60 116 L73 101 L73 86 Z" fill="#e8ab8f"/>
+    <path d="M60 116 L60 130" stroke="#3a86ba" stroke-width="1.4"/>
+    <path d="M45.5 96.5 L60 116 L48.5 118.5 L37.5 104 Z" fill="#6db3e2" stroke="#2f73a3" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M74.5 96.5 L60 116 L71.5 118.5 L82.5 104 Z" fill="#6db3e2" stroke="#2f73a3" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="57.5" cy="122" r="1.9" fill="#2a2f38"/><circle cx="57.5" cy="129" r="1.9" fill="#2a2f38"/>
+    <ellipse cx="31.5" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
+    <ellipse cx="88.5" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
+    <path d="M30 60.5 q1.5 -3.5 3.5 -1 M90 60.5 q-1.5 -3.5 -3.5 -1" fill="none" stroke="#c98a70" stroke-width="1" stroke-linecap="round"/>
+    <ellipse cx="60" cy="63" rx="28.5" ry="31" fill="#f2c0a4"/>
+    <path d="M31.5 58 C29.5 46 30 36 35.5 28.5 C44 19 76 19 84.5 28.5 C90 36 90.5 46 88.5 58 C87.5 52 86 48 84 46 C80 41 72 39.5 66 40.5 L60 43 L54 40.5 C48 39.5 40 41 36 46 C34 48 32.5 52 31.5 58 Z" fill="#4a4542"/>
+    <path d="M31.5 58 C31 52 31.5 48 33 45 L36 46 C34.5 49.5 33.5 53.5 33.6 58.5 Z M88.5 58 C89 52 88.5 48 87 45 L84 46 C85.5 49.5 86.5 53.5 86.4 58.5 Z" fill="#9a948e"/>
+    <path d="M38 44 l1.5 -2.5 M43 41.5 l1 -2.5 M49 40.5 l0.5 -2.5 M71 40.5 l-0.5 -2.5 M77 41.5 l-1 -2.5 M82 44 l-1.5 -2.5" stroke="#8a847e" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M33.5 27 L31.5 57 M86.5 27 L88.5 57" stroke="#1f232b" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="32" y="20.5" width="25" height="10.5" rx="4.5" fill="#262a33" stroke="#14171d" stroke-width="1.6"/>
+    <rect x="63" y="20.5" width="25" height="10.5" rx="4.5" fill="#262a33" stroke="#14171d" stroke-width="1.6"/>
+    <path d="M56.5 24 Q60 21.5 63.5 24" fill="none" stroke="#14171d" stroke-width="2.4"/>
+    <path d="M36 23.5 L42 23.5 M67 23.5 L73 23.5" stroke="#6b7685" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M54 24 C53.5 18 55 13 54 6 C57 10 58.5 13 59 17 C59.5 10 61.5 4 64 0.5 C64 7 64.5 12 63.5 17 C66 13.5 68.5 11 71 10 C68.5 15 67 19.5 66.5 24 Z" fill="#4a4542"/>
+    <path d="M59 17 C59.5 19 59.5 21 59 23 M63.5 17 C63 19 63 21 63.5 23" fill="none" stroke="#2f2b29" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M56 12 l1 4 M62 7 l0 5" stroke="#8a847e" stroke-width="0.8" stroke-linecap="round"/>
+    <path d="${f.brows}" fill="none" stroke="#3f3a37" stroke-width="2.8" stroke-linecap="round"/>
+    ${f.eyes
+      ? `<path d="${f.eyes}" fill="none" stroke="#2f3a48" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<g class="sds-q-coach-eye"><ellipse cx="49" cy="57" rx="3.2" ry="3.4" fill="#41617f"/><circle cx="50" cy="55.9" r="1" fill="#fff"/></g>
+    <g class="sds-q-coach-eye"><ellipse cx="71" cy="57" rx="3.2" ry="3.4" fill="#41617f"/><circle cx="72" cy="55.9" r="1" fill="#fff"/></g>`}
+    <path d="M40.5 56 l-3 -1.5 M40.5 58.5 l-3.2 0.6 M79.5 56 l3 -1.5 M79.5 58.5 l3.2 0.6" stroke="#d99a7e" stroke-width="1" stroke-linecap="round"/>
+    <ellipse cx="41.5" cy="67" rx="6.5" ry="4" fill="#ee9c8b" opacity="0.6"/>
+    <ellipse cx="78.5" cy="67" rx="6.5" ry="4" fill="#ee9c8b" opacity="0.6"/>
+    <path d="M56.5 58 C55.5 64 52 67 54 70 C55.5 72 58 71.5 60 72 C62 71.5 64.5 72 66 70 C68 67 64.5 64 63.5 58" fill="#e8a98c"/>
+    <path d="M55 69.5 q2 1.5 3 0 M65 69.5 q-2 1.5 -3 0" fill="none" stroke="#c9826a" stroke-width="1" stroke-linecap="round"/>
+    <path d="M31.8 64 C31 88 43 104 60 104.5 C77 104 89 88 88.2 64 C86.5 72 83 77.5 78 79.5 C74 76 68 74 60 74.5 C52 74 46 76 42 79.5 C37 77.5 33.5 72 31.8 64 Z" fill="#a39d96"/>
+    <path d="M35.5 80 C39 93 48 101 60 101.5 C72 101 81 93 84.5 80 C78 87 71 89 60 89.5 C49 89 42 87 35.5 80 Z" fill="#c6c1b9"/>
+    <path d="M38 86 C42 97 50 103.5 60 104 C70 103.5 78 97 82 86 C76 91 70 92.5 60 93 C50 92.5 44 91 38 86 Z" fill="#e4e1db"/>
+    <path d="M47 95 C52 100 56 101.5 60 101.5 C64 101.5 68 100 73 95 C68 97.5 64 98.5 60 98.5 C56 98.5 52 97.5 47 95 Z" fill="#f4f2ee"/>
+    <path d="M36 74 l1 2 M39 81 l1.5 1.5 M84 74 l-1 2 M81 81 l-1.5 1.5 M44 84 l1 1 M76 84 l-1 1 M50 96 l1 1.2 M70 96 l-1 1.2 M56 99.5 l0.5 1.2 M64 99.5 l-0.5 1.2" stroke="#7d766f" stroke-width="0.9" stroke-linecap="round"/>
     ${f.mouth}
-    <path d="M43.5 75 C49 69 55.5 69 60 71.5 C64.5 69 71 69 76.5 75 C70.5 72.5 65 73 60 75 C55 73 49.5 72.5 43.5 75 Z" fill="#a99f94"/>
-    <g transform="translate(0 -3.5)">
-      <path d="M32 46 C31 23 45 13 61 13 C78 13 91 24 89.5 44 C78 39.5 44 39.5 32 46 Z" fill="#2b303b"/>
-      <path d="M61 13 C58 22 58 32 59.5 40.5" fill="none" stroke="#1f232c" stroke-width="1.2"/>
-      <circle cx="61" cy="13.5" r="2.2" fill="#1f232c"/>
-      <path d="M41 30 c2 -4 4 -4 5 -1 s3 3 5 -1 s3 -4 5 0 s3 3 5 -1 s3 -4 5 0 s3 2 5 -1 s2 -2 3 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M29.5 46 C40 37.5 80 35 97 45 C99.5 48.5 94 51 88 49 C74 44 47 44.5 35 50 C30.5 51.5 27.5 48.5 29.5 46 Z" fill="#22262f"/>
-    </g></svg>`; };
+    <path d="M42.5 80 C48 73.5 55 73 60 75.5 C65 73 72 73.5 77.5 80 C71.5 77 65.5 77.5 60 79 C54.5 77.5 48.5 77 42.5 80 Z" fill="#6f675f"/>
+    ${f.extra}</svg>`; };
 
   const CHEERS = ["Good job!", "Way to go!", "Nice work!", "You got it!", "Nailed it!",
     "Great job!", "Well done!", "Spot on!", "Keep it up!", "Excellent!"];
