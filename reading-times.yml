@@ -2,7 +2,7 @@
 # Made by scripts/make-reading-times.py; rerun it instead of editing
 # by hand. filters/reading-time.lua shows these at the top of each
 # chapter page.
-intro-spatial-data-science: 20  # Ch 1: 2485 words, 0 code lines (0 live boxes), 2 figures, 4 tables
+intro-spatial-data-science: 20  # Ch 1: 3053 words, 0 code lines (0 live boxes), 2 figures, 5 tables
 r-rstudio-rmarkdown: 35  # Ch 2: 3919 words, 50 code lines (5 live boxes), 4 figures, 3 tables
 r-basics: 30  # Ch 3: 3353 words, 32 code lines (7 live boxes), 3 figures, 3 tables
 indexing-vectors-data-frames: 50  # Ch 4: 3259 words, 78 code lines (24 live boxes), 0 figures, 10 tables
