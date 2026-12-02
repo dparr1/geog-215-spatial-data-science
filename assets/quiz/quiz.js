@@ -98,9 +98,9 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- Cartoon Dave, who cheers on right answers ----------------------------
-  // A cartoon of Dr. Parr: short dark-grey hair with a tuft spiked up on top,
-  // sunglasses pushed up on his head, a salt-and-pepper beard (whiter at the
-  // chin), and a light blue button-down shirt in Carolina Blue.
+  // A cartoon of Dr. Parr: short cropped dark-grey hair, a salt-and-pepper
+  // beard (whiter at the chin), and a dark green quarter-zip sweater over a
+  // dark floral shirt collar.
   // Inline so quiz.css can animate it (pop in, bob, blink) and so it needs no
   // extra file path on quiz pages at different depths.
   // The face changes with the mood: raised brows and a big grin when right,
@@ -120,32 +120,30 @@
       brows: "M42 51.5 Q48 50.5 54 46.5 M66 46.5 Q72 50.5 78 51.5",
       eyes: "",
       mouth: `<path d="M51 88 Q60 80.5 69 88 Q60 84.5 51 88 Z" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="1.6" stroke-linejoin="round"/>`,
-      extra: `<path d="M90.5 41 C88 46 87 48.5 87 50 a3.5 3.5 0 0 0 7 0 C94 48.5 93 46 90.5 41 Z" fill="#9fd0ef" stroke="#4b9cd3" stroke-width="0.9"/>`,
+      extra: `<path d="M88.5 38 C86 43 85 45.5 85 47 a3.5 3.5 0 0 0 7 0 C92 45.5 91 43 88.5 38 Z" fill="#9fd0ef" stroke="#4b9cd3" stroke-width="0.9"/>`,
     },
   };
   const coachSvg = (mood) => { const f = COACH_FACES[mood]; return `<svg class="sds-q-coach-svg" viewBox="0 0 120 130" role="img" aria-label="${f.label}" focusable="false">
-    <path d="M4 130 C6 109 25 99.5 60 99.5 C95 99.5 114 109 116 130 Z" fill="#4b9cd3"/>
-    <path d="M20 130 C20 120 22 114 26 109 M100 130 C100 120 98 114 94 109" fill="none" stroke="#3a86ba" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M47 86 L47 101 L60 116 L73 101 L73 86 Z" fill="#e8ab8f"/>
-    <path d="M60 116 L60 130" stroke="#3a86ba" stroke-width="1.4"/>
-    <path d="M45.5 96.5 L60 116 L48.5 118.5 L37.5 104 Z" fill="#6db3e2" stroke="#2f73a3" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="M74.5 96.5 L60 116 L71.5 118.5 L82.5 104 Z" fill="#6db3e2" stroke="#2f73a3" stroke-width="1.2" stroke-linejoin="round"/>
-    <circle cx="57.5" cy="122" r="1.9" fill="#2a2f38"/><circle cx="57.5" cy="129" r="1.9" fill="#2a2f38"/>
-    <ellipse cx="31.5" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
-    <ellipse cx="88.5" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
-    <path d="M30 60.5 q1.5 -3.5 3.5 -1 M90 60.5 q-1.5 -3.5 -3.5 -1" fill="none" stroke="#c98a70" stroke-width="1" stroke-linecap="round"/>
-    <ellipse cx="60" cy="63" rx="28.5" ry="31" fill="#f2c0a4"/>
-    <path d="M31.5 58 C29.5 46 30 36 35.5 28.5 C44 19 76 19 84.5 28.5 C90 36 90.5 46 88.5 58 C87.5 52 86 48 84 46 C80 41 72 39.5 66 40.5 L60 43 L54 40.5 C48 39.5 40 41 36 46 C34 48 32.5 52 31.5 58 Z" fill="#4a4542"/>
-    <path d="M31.5 58 C31 52 31.5 48 33 45 L36 46 C34.5 49.5 33.5 53.5 33.6 58.5 Z M88.5 58 C89 52 88.5 48 87 45 L84 46 C85.5 49.5 86.5 53.5 86.4 58.5 Z" fill="#9a948e"/>
-    <path d="M38 44 l1.5 -2.5 M43 41.5 l1 -2.5 M49 40.5 l0.5 -2.5 M71 40.5 l-0.5 -2.5 M77 41.5 l-1 -2.5 M82 44 l-1.5 -2.5" stroke="#8a847e" stroke-width="0.9" stroke-linecap="round"/>
-    <path d="M33.5 27 L31.5 57 M86.5 27 L88.5 57" stroke="#1f232b" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="32" y="20.5" width="25" height="10.5" rx="4.5" fill="#262a33" stroke="#14171d" stroke-width="1.6"/>
-    <rect x="63" y="20.5" width="25" height="10.5" rx="4.5" fill="#262a33" stroke="#14171d" stroke-width="1.6"/>
-    <path d="M56.5 24 Q60 21.5 63.5 24" fill="none" stroke="#14171d" stroke-width="2.4"/>
-    <path d="M36 23.5 L42 23.5 M67 23.5 L73 23.5" stroke="#6b7685" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M54 24 C53.5 18 55 13 54 6 C57 10 58.5 13 59 17 C59.5 10 61.5 4 64 0.5 C64 7 64.5 12 63.5 17 C66 13.5 68.5 11 71 10 C68.5 15 67 19.5 66.5 24 Z" fill="#4a4542"/>
-    <path d="M59 17 C59.5 19 59.5 21 59 23 M63.5 17 C63 19 63 21 63.5 23" fill="none" stroke="#2f2b29" stroke-width="0.9" stroke-linecap="round"/>
-    <path d="M56 12 l1 4 M62 7 l0 5" stroke="#8a847e" stroke-width="0.8" stroke-linecap="round"/>
+    <path d="M2 130 C4 109 24 99 60 99 C96 99 116 109 118 130 Z" fill="#2f4a3a"/>
+    <path d="M18 130 C18 120 20 114 24 109 M102 130 C102 120 100 114 96 109" fill="none" stroke="#223629" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M46 86 L46 100 L60 118 L74 100 L74 86 Z" fill="#e8ab8f"/>
+    <path d="M45 97 L57 112 L60 121 L49 113 L41 101 Z" fill="#1f2a33"/>
+    <path d="M75 97 L63 112 L60 121 L71 113 L79 101 Z" fill="#1f2a33"/>
+    <circle cx="46" cy="102" r="1.5" fill="#e8963a"/><circle cx="51" cy="109" r="1.3" fill="#5fb39a"/><circle cx="55" cy="114" r="1.1" fill="#e8963a"/>
+    <circle cx="74" cy="102" r="1.5" fill="#5fb39a"/><circle cx="69" cy="109" r="1.3" fill="#e8963a"/><circle cx="65" cy="114" r="1.1" fill="#5fb39a"/>
+    <path d="M60 121 L60 130" stroke="#1f2a33" stroke-width="3"/>
+    <path d="M41 93 C39 98 39 102 41 105 L60 130 L60 124 L46 103 C45 100 45.5 97 47 94.5 Z" fill="#3a5a47" stroke="#1d2e23" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M79 93 C81 98 81 102 79 105 L60 130 L60 124 L74 103 C75 100 74.5 97 73 94.5 Z" fill="#3a5a47" stroke="#1d2e23" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M60 124.5 L60 130" stroke="#15201a" stroke-width="1.4"/>
+    <rect x="58.2" y="122" width="3.6" height="8" rx="1" fill="#6b5a4e" stroke="#3b3029" stroke-width="0.8"/>
+    <ellipse cx="31" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
+    <ellipse cx="89" cy="64" rx="5" ry="8" fill="#e8ab8f"/>
+    <path d="M29.5 60.5 q1.5 -3.5 3.5 -1 M90.5 60.5 q-1.5 -3.5 -3.5 -1" fill="none" stroke="#c98a70" stroke-width="1" stroke-linecap="round"/>
+    <path d="M31 62 C30 44 38 30 60 30 C82 30 90 44 89 62 Z" fill="#524c47"/>
+    <ellipse cx="60" cy="63" rx="29" ry="31" fill="#f2c0a4"/>
+    <path d="M31 62 C29.5 50 30 38 35 31 C41 23 51 21.5 60 21.5 C69 21.5 79 23 85 31 C90 38 90.5 50 89 62 C88 55 87 50 85.5 46.5 C84 43 82 40.5 79.5 40 C76 39.5 73 38 70.5 37 C64 38.5 56 38.5 49.5 37 C47 38 44 39.5 40.5 40 C38 40.5 36 43 34.5 46.5 C33 50 32 55 31 62 Z" fill="#524c47"/>
+    <path d="M31 62 C30.5 55 31 49 33 44.5 L35.5 46 C34 50 33.5 56 33.6 63 Z M89 62 C89.5 55 89 49 87 44.5 L84.5 46 C86 50 86.5 56 86.4 63 Z" fill="#9a948e"/>
+    <path d="M38 33 l1.2 -2.5 M44 28.5 l1 -2.5 M50 26 l0.6 -2.6 M56 25 l0.3 -2.6 M64 25 l-0.3 -2.6 M70 26 l-0.6 -2.6 M76 28.5 l-1 -2.5 M82 33 l-1.2 -2.5 M42 37.5 l0.8 -2 M78 37.5 l-0.8 -2" stroke="#8f8984" stroke-width="0.9" stroke-linecap="round"/>
     <path d="${f.brows}" fill="none" stroke="#3f3a37" stroke-width="2.8" stroke-linecap="round"/>
     ${f.eyes
       ? `<path d="${f.eyes}" fill="none" stroke="#2f3a48" stroke-width="2.6" stroke-linecap="round"/>`
@@ -156,7 +154,7 @@
     <ellipse cx="78.5" cy="67" rx="6.5" ry="4" fill="#ee9c8b" opacity="0.6"/>
     <path d="M56.5 58 C55.5 64 52 67 54 70 C55.5 72 58 71.5 60 72 C62 71.5 64.5 72 66 70 C68 67 64.5 64 63.5 58" fill="#e8a98c"/>
     <path d="M55 69.5 q2 1.5 3 0 M65 69.5 q-2 1.5 -3 0" fill="none" stroke="#c9826a" stroke-width="1" stroke-linecap="round"/>
-    <path d="M31.8 64 C31 88 43 104 60 104.5 C77 104 89 88 88.2 64 C86.5 72 83 77.5 78 79.5 C74 76 68 74 60 74.5 C52 74 46 76 42 79.5 C37 77.5 33.5 72 31.8 64 Z" fill="#a39d96"/>
+    <path d="M31.3 63 C30.5 88 43 104 60 104.5 C77 104 89.5 88 88.7 63 C86.8 72 83 77.5 78 79.5 C74 76 68 74 60 74.5 C52 74 46 76 42 79.5 C37 77.5 33.2 72 31.3 63 Z" fill="#a39d96"/>
     <path d="M35.5 80 C39 93 48 101 60 101.5 C72 101 81 93 84.5 80 C78 87 71 89 60 89.5 C49 89 42 87 35.5 80 Z" fill="#c6c1b9"/>
     <path d="M38 86 C42 97 50 103.5 60 104 C70 103.5 78 97 82 86 C76 91 70 92.5 60 93 C50 92.5 44 91 38 86 Z" fill="#e4e1db"/>
     <path d="M47 95 C52 100 56 101.5 60 101.5 C64 101.5 68 100 73 95 C68 97.5 64 98.5 60 98.5 C56 98.5 52 97.5 47 95 Z" fill="#f4f2ee"/>
