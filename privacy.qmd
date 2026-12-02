@@ -33,6 +33,7 @@ This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can 
 - **Your grades.** No course grades, assignment scores, exam results, or feedback are stored on geog215.org. Grades are kept only in the university's systems (Canvas and Gradescope).
 - **Practice quiz points are not grades.** The points on the chapter practice quizzes are for your own practice. They do not count toward your course grade and are not used to decide it.
 - **Passwords.** The site has no passwords. You sign in with a one-time code or link sent to your email. Your Onyen and Onyen password are never requested or stored.
+- **Class demos.** If your instructor lets the class try the textbook with a demo code, nothing you do while using the demo code is stored, and no account is made for you.
 - Your PID, date of birth, address, phone number, Social Security number, or any financial information.
 
 ## Why the information is used
