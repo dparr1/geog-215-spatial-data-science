@@ -115,6 +115,21 @@
   .toolbar > div { flex: 1 1 200px; }
   .toolbar > div.toolbar-action { flex: 0 0 auto; }
   .hint { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+  #demo-qr {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(0, 0, 0, 0.6);
+  }
+  #demo-qr[hidden] { display: none; }
+  #demo-qr .demo-qr-card {
+    max-width: min(92vw, 720px); max-height: 96vh; overflow: auto; padding: 24px; text-align: center;
+    background: #fff; color: #13294B; border-radius: 12px;
+  }
+  #demo-qr h2 { margin: 0 0 12px; font-size: 2rem; }
+  #demo-qr-img svg { width: min(70vh, 80vw, 520px); height: auto; display: block; margin: 0 auto; }
+  #demo-qr .demo-qr-url { font-size: 1.05rem; word-break: break-all; margin: 12px 0 4px; }
+  #demo-qr .demo-qr-code { font-size: 1.3rem; margin: 8px 0 16px; }
+  #demo-qr .demo-qr-code strong { letter-spacing: 0.06em; }
+  #demo-qr .btn { width: auto; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -293,6 +308,7 @@
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
       <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
       <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
+      <button role="tab" data-tab="demo" aria-selected="false">Class demo<span class="count info" id="demo-count" hidden>On</span></button>
       <button role="tab" data-tab="add" aria-selected="false">Add students</button>
       <button role="tab" data-tab="activity" aria-selected="false">Activity</button>
       <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
@@ -677,6 +693,76 @@
         or whose app was deleted; they're taken off the list. <strong>Failed</strong> ones are tried again next time.</p>
     </div>
 
+    <!-- Class demo (setup.sql section 12) -->
+    <div class="panel" data-panel="demo" hidden>
+      <p class="hint">Lets anyone with the code read <strong id="demo-course-name">this course's</strong> textbook
+        without an account, for showing it in class. Guests type the code under <strong>Have a class demo code?</strong>
+        on the sign-in screen, or open the link below. No emails are sent, and nothing a guest does is saved:
+        no progress, quiz points or leaderboard rows, and no questions, polls or notifications.
+        Turning the demo off (or reaching its end time) locks guests out on their next page.</p>
+      <p class="msg" id="demo-msg"></p>
+
+      <div id="demo-body">
+        <p id="demo-status" style="margin:0 0 14px"></p>
+
+        <div class="toolbar">
+          <div>
+            <label for="demo-hours">Keep it on for</label>
+            <select id="demo-hours">
+              <option value="1">1 hour</option>
+              <option value="2" selected>2 hours</option>
+              <option value="4">4 hours</option>
+              <option value="24">1 day</option>
+              <option value="168">1 week</option>
+              <option value="">Until I turn it off</option>
+            </select>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn" type="button" id="demo-on">Turn on</button>
+            <button class="btn danger" type="button" id="demo-off">Turn off now</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div>
+            <label for="demo-code">Demo code</label>
+            <input id="demo-code" maxlength="40" autocomplete="off" spellcheck="false" style="text-transform:uppercase"
+              placeholder="e.g. TRY-GEOG215">
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="demo-save-code">Save code</button>
+            <button class="btn secondary" type="button" id="demo-new-code">New random code</button>
+          </div>
+        </div>
+        <p class="hint">6 to 32 letters, digits or dashes; case and spaces don't matter. A new code stops the old one
+          working straight away. Pick something short to type off a slide, and change it after the demo
+          if you'll use the demo again.</p>
+
+        <div class="toolbar">
+          <div style="flex: 1 1 320px">
+            <label for="demo-link">Link (opens the textbook and lets the guest in)</label>
+            <input id="demo-link" readonly>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="demo-copy">Copy link</button>
+            <button class="btn secondary" type="button" id="demo-qr-show">Show QR code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-screen QR code for the projector. -->
+    <div id="demo-qr" hidden role="dialog" aria-modal="true" aria-labelledby="demo-qr-title">
+      <div class="demo-qr-card">
+        <h2 id="demo-qr-title">Try the textbook</h2>
+        <div id="demo-qr-img"></div>
+        <p class="demo-qr-url" id="demo-qr-url"></p>
+        <p class="demo-qr-code">Or go to <strong id="demo-qr-site"></strong>, choose <em>Have a class demo code?</em>
+          and enter <strong id="demo-qr-codetext"></strong></p>
+        <button class="btn secondary" type="button" id="demo-qr-close">Close</button>
+      </div>
+    </div>
+
     <div class="panel" data-panel="quiz" hidden>
       <div class="toolbar">
         <div>
@@ -919,6 +1005,7 @@
     // Exercise keys come from Storage, not an rpc; they load on their own.
     keysMsg("");
     loadKeys().catch((e) => keysMsg("Couldn't list the keys: " + e.message, true));
+    loadDemo();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent] = await Promise.all([
         rpc("admin_roster", scopeArgs()),
@@ -2623,6 +2710,161 @@
     });
   }
 
+  // ---- Class demo (setup.sql section 12) ----------------------------------
+  // A shared code that lets guests read the book without an account. The gate
+  // (assets/auth-gate.html) checks it with demo_access_ok() on every page.
+  let demoRow = null;
+  let demoTimer = null;
+  const QR_LIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+
+  function demoMsg(text, isError) {
+    $("demo-msg").className = isError ? "msg error" : "msg";
+    $("demo-msg").textContent = text || "";
+  }
+
+  const demoLink = () => demoRow && demoRow.code
+    ? siteUrl().replace(/\/+$/, "") + "/preface.html#demo=" + encodeURIComponent(demoRow.code) : "";
+
+  const clock = (ts) => {
+    const d = new Date(ts);
+    const sameDay = d.toDateString() === new Date().toDateString();
+    return d.toLocaleString([], sameDay ? { hour: "numeric", minute: "2-digit" }
+      : { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  };
+
+  async function loadDemo() {
+    if (!scope.course) return;
+    try {
+      const rows = await rpc("admin_demo_access", { p_course: scope.course });
+      demoRow = (rows || []).find((r) => r.course === scope.course) || null;
+      demoMsg("");
+      $("demo-body").hidden = false;
+    } catch (e) {
+      demoRow = null;
+      $("demo-body").hidden = true;
+      demoMsg(/admin_demo_access/.test(e.message)
+        ? "The class demo isn't set up yet. Run section 12 of supabase/setup.sql in the Supabase SQL Editor."
+        : "Couldn't load the class demo: " + e.message, true);
+    }
+    renderDemo();
+  }
+
+  function renderDemo() {
+    const c = courseInfo();
+    $("demo-course-name").textContent = (c ? c.title.split(":")[0] : "this course") + "'s";
+    const r = demoRow;
+    const on = !!(r && r.is_on);
+    $("demo-count").hidden = !on;
+    const joins = r ? Number(r.joins) || 0 : 0;
+    const joined = joins ? ` ${joins} ${joins === 1 ? "person has" : "people have"} joined since it was turned on.` : "";
+    let html;
+    if (on) {
+      html = `<span class="badge ok">On</span> ${r.expires_at ? "until " + esc(clock(r.expires_at)) : "until you turn it off"}.${esc(joined)}`;
+    } else if (r && r.enabled && r.expires_at) {
+      html = `<span class="badge neutral">Off</span> It ended at ${esc(clock(r.expires_at))}.${esc(joined)}`;
+    } else {
+      html = `<span class="badge neutral">Off</span> Guests can't use the code until you turn the demo on.`;
+    }
+    $("demo-status").innerHTML = html;
+    $("demo-off").disabled = !on;
+    $("demo-on").textContent = on ? "Extend" : "Turn on";
+    if (document.activeElement !== $("demo-code")) $("demo-code").value = (r && r.code) || "";
+    $("demo-link").value = demoLink() || "Save a code or turn the demo on to make a link.";
+    $("demo-copy").disabled = $("demo-qr-show").disabled = !demoLink();
+    // Show when it runs out without needing a refresh.
+    clearTimeout(demoTimer);
+    if (on && r.expires_at) {
+      const ms = new Date(r.expires_at).getTime() - Date.now() + 1000;
+      if (ms < 2147483647) demoTimer = setTimeout(loadDemo, Math.max(ms, 1000));
+    }
+  }
+
+  async function setDemo(args, done) {
+    const buttons = ["demo-on", "demo-off", "demo-save-code", "demo-new-code"].map($);
+    buttons.forEach((b) => (b.disabled = true));
+    try {
+      const rows = await rpc("admin_set_demo_access", Object.assign({ p_course: scope.course }, args));
+      demoRow = (rows || [])[0] || demoRow;
+      demoMsg(done);
+    } catch (e) {
+      demoMsg(e.message, true);
+    }
+    buttons.forEach((b) => (b.disabled = false));
+    renderDemo();
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = () => reject(new Error("couldn't load the QR code maker"));
+      document.head.appendChild(el);
+    });
+  }
+
+  async function showDemoQr() {
+    const link = demoLink();
+    if (!link) return;
+    try {
+      if (!window.qrcode) await loadScript(QR_LIB);
+      const qr = window.qrcode(0, "M");
+      qr.addData(link);
+      qr.make();
+      $("demo-qr-img").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+      const svg = $("demo-qr-img").querySelector("svg");
+      if (svg) { svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "QR code for " + link); }
+    } catch (e) {
+      $("demo-qr-img").innerHTML = "";
+      demoMsg("Couldn't make the QR code: " + e.message + ". The link and code still work.", true);
+    }
+    $("demo-qr-url").textContent = link;
+    $("demo-qr-site").textContent = siteHost();
+    $("demo-qr-codetext").textContent = demoRow.code;
+    $("demo-qr").hidden = false;
+    $("demo-qr-close").focus();
+  }
+
+  function wireDemo() {
+    $("demo-on").addEventListener("click", () => {
+      const v = $("demo-hours").value;
+      const hours = v ? Number(v) : null;
+      setDemo({ p_enabled: true, p_hours: hours },
+        hours ? "The demo is on for " + $("demo-hours").selectedOptions[0].text + "." : "The demo is on until you turn it off.");
+    });
+    $("demo-off").addEventListener("click", () => setDemo({ p_enabled: false }, "The demo is off. Guests are locked out on their next page."));
+    $("demo-save-code").addEventListener("click", () => {
+      const code = $("demo-code").value.trim();
+      if (!code) { demoMsg("Type a code first, or use New random code.", true); return; }
+      setDemo({ p_code: code }, "Code saved.");
+    });
+    $("demo-new-code").addEventListener("click", async () => {
+      // The database makes the random code (setup.sql section 1); here we
+      // only need something it accepts, so make one the same way.
+      const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const bytes = crypto.getRandomValues(new Uint8Array(8));
+      const code = Array.from(bytes, (b) => alphabet[b % 32]).join("");
+      $("demo-code").value = code;
+      await setDemo({ p_code: code }, "New code saved. The old one no longer works.");
+    });
+    $("demo-code").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("demo-save-code").click(); }
+    });
+    $("demo-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(demoLink());
+        demoMsg("Link copied.");
+      } catch (_) {
+        $("demo-link").select();
+        demoMsg("Press Ctrl+C (or Cmd+C) to copy the selected link.");
+      }
+    });
+    $("demo-qr-show").addEventListener("click", showDemoQr);
+    $("demo-qr-close").addEventListener("click", () => ($("demo-qr").hidden = true));
+    $("demo-qr").addEventListener("click", (e) => { if (e.target === $("demo-qr")) $("demo-qr").hidden = true; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("demo-qr").hidden = true; });
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -2739,6 +2981,7 @@
     wirePolls();
     wirePush();
     wireKeys();
+    wireDemo();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
   }

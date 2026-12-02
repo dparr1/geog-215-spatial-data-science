@@ -23,6 +23,13 @@
   This hides the page in the browser until an active student signs in. It is a
   front door, not encryption: the page text is still in the HTML that is
   downloaded.
+
+  Class demo: when the instructor turns it on (admin page, Class demo tab),
+  anyone with the demo code can read the book without an account, by typing
+  the code under "Have a class demo code?" or opening /preface.html#demo=CODE.
+  Nothing is emailed and nothing a guest does is saved; each page load asks
+  demo_access_ok() (supabase/setup.sql section 12) whether the demo is still
+  on, so turning it off ends it on the guest's next page.
 -->
 <style>
   html.sds-locked body > :not(#sds-gate) { visibility: hidden !important; }
@@ -77,6 +84,11 @@
     background: rgba(255, 255, 255, 0.92); border: 1px solid #d9dee3;
     border-radius: 6px; cursor: pointer; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Shown next to "Exit demo" for a class demo guest. */
+  #sds-demo-badge {
+    padding: 6px 10px; font-size: 0.8rem; color: #13294B;
+    background: #FDF3DC; border: 1px solid #C99700; border-radius: 6px;
   }
   /* Shown instead of Sign out when a saved page is read offline. */
   #sds-offline {
@@ -158,7 +170,7 @@
   // the week ending Friday, plus the student's own place), or null when it
   // can't be loaded; showName(on) turns "Show my name" on or off.
   async function leaderboard() {
-    if (!sb) return null;
+    if (!sb || demo) return null;
     const { data, error } = await sb.rpc("quiz_week_leaderboard", { p_course: SDS_COURSE });
     if (error) { console.warn("Leaderboard not loaded:", error.message); return null; }
     return data || [];
@@ -383,6 +395,17 @@
           <label for="sds-email">Email</label>
           <input id="sds-email" type="email" autocomplete="email" spellcheck="false" required>
           <button type="submit">Email me a sign-in code</button>
+          <button type="button" class="sds-link" id="sds-demo-open">Have a class demo code?</button>
+        </form>
+
+        <form id="sds-demo-step" hidden>
+          <p>Trying the textbook in class? Enter the demo code your instructor showed.
+            Nothing you do in the demo is saved.</p>
+          <label for="sds-demo-code">Demo code</label>
+          <input id="sds-demo-code" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" maxlength="40" required>
+          <button type="submit">Try the textbook</button>
+          <button type="button" class="sds-link" id="sds-demo-back">Sign in with my email instead</button>
         </form>
 
         <form id="sds-code-step" hidden>
@@ -412,12 +435,15 @@
     $("sds-code-step").addEventListener("submit", onEnterCode);
     $("sds-resend").addEventListener("click", () => sendCode(pendingEmail));
     $("sds-change-email").addEventListener("click", () => { say(""); showStep("email"); });
+    $("sds-demo-step").addEventListener("submit", onEnterDemoCode);
+    $("sds-demo-open").addEventListener("click", () => { say(""); showStep("demo"); });
+    $("sds-demo-back").addEventListener("click", () => { say(""); showStep("email"); });
   }
 
   function showStep(step) {
     $("sds-gate").hidden = false;
-    ["email", "code", "link"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
-    const focus = { email: "sds-email", code: "sds-code" }[step];
+    ["email", "code", "link", "demo"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
+    const focus = { email: "sds-email", code: "sds-code", demo: "sds-demo-code" }[step];
     if (focus) $(focus).focus();
   }
 
@@ -505,6 +531,94 @@
       ({ error }) => { if (error) console.warn("Progress not saved:", error.message); },
       () => {}
     );
+  }
+
+  // ---- Class demo (no account; see the comment at the top) ---------------
+  // The code is kept in this browser so the guest stays in as they move from
+  // page to page, and checked again on every page load.
+  const DEMO_KEY = "sds-demo:" + SDS_COURSE;
+  let demo = false;
+
+  function storedDemoCode() {
+    try { return localStorage.getItem(DEMO_KEY) || ""; } catch (_) { return ""; }
+  }
+  function storeDemoCode(code) {
+    try {
+      if (code) localStorage.setItem(DEMO_KEY, code); else localStorage.removeItem(DEMO_KEY);
+    } catch (_) { /* the guest will just be asked again on the next page */ }
+  }
+
+  // The demo link ends in #demo=CODE. Read it, then take it off the address
+  // bar (like the sign-in link) so it isn't bookmarked.
+  function takeDemoLink() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const code = params.get("demo");
+    if (!code) return "";
+    history.replaceState(null, "", location.pathname + location.search);
+    return code.trim();
+  }
+
+  // joined = true when a person has just typed the code or opened the link
+  // (it counts them on the admin page); false on later page loads.
+  async function demoOk(code, joined) {
+    const { data, error } = await sb.rpc("demo_access_ok",
+      { p_code: code, p_course: SDS_COURSE, p_joined: !!joined });
+    if (error) throw error;
+    return data === true;
+  }
+
+  function unlockDemo() {
+    demo = true;
+    $("sds-gate").hidden = true;
+    document.documentElement.classList.remove("sds-locked");
+    if (!$("sds-corner")) {
+      const corner = document.createElement("div");
+      corner.id = "sds-corner";
+      corner.innerHTML = '<span id="sds-demo-badge">Class demo: nothing is saved</span>' +
+        '<button type="button" id="sds-demo-exit">Exit demo</button>';
+      document.body.appendChild(corner);
+      $("sds-demo-exit").addEventListener("click", () => {
+        storeDemoCode("");
+        location.reload();
+      });
+    }
+    // No window.sdsAuth and no "sds:unlocked" event, so questions, polls and
+    // notifications stay off, and tracking stays off so nothing is recorded.
+  }
+
+  // A demo code from the link or this browser: let the guest in if the demo
+  // is on, otherwise forget it and show the sign-in screen with a note.
+  async function tryDemo(code, joined) {
+    let ok = false;
+    try {
+      ok = await demoOk(code, joined);
+    } catch (e) {
+      showStep("demo");
+      $("sds-demo-code").value = code;
+      say("Couldn't check the demo code: " + e.message, true);
+      return;
+    }
+    if (ok) {
+      storeDemoCode(code);
+      unlockDemo();
+    } else {
+      storeDemoCode("");
+      showStep(joined ? "demo" : "email");
+      say(joined
+        ? "That demo code isn't working. Check it, or ask your instructor whether the demo is still on."
+        : "The class demo has ended. Sign in with your email to keep reading.", true);
+    }
+  }
+
+  async function onEnterDemoCode(event) {
+    event.preventDefault();
+    const code = $("sds-demo-code").value.trim();
+    if (!code) return;
+    busy(true);
+    say("Checking…");
+    await tryDemo(code, true);
+    busy(false);
+    if (demo) say("");
   }
 
   // Ask Supabase whether the signed-in user is still an active student in
@@ -610,6 +724,7 @@
     // Public pages (Welcome, Syllabus, About) need no sign-in.
     if (window.SDS_PUBLIC_PAGE) return;
     const link = takeLinkToken();
+    const demoLink = takeDemoLink();
     buildGate();
     if (!navigator.onLine && !link && unlockOffline()) return;
     if (!window.supabase || !window.supabase.createClient) {
@@ -626,10 +741,16 @@
     });
     try {
       const { data: { session } } = await sb.auth.getSession();
+      // A signed-in student (or instructor) always comes first; the class
+      // demo is only for people who aren't signed in.
       if (session) {
         await admitOrReject(session.user);
       } else if (link) {
         offerLinkSignIn(link);
+      } else if (demoLink) {
+        await tryDemo(demoLink, demoLink !== storedDemoCode());
+      } else if (storedDemoCode()) {
+        await tryDemo(storedDemoCode(), false);
       } else {
         showStep("email");
       }

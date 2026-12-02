@@ -47,6 +47,9 @@
 --      top 10 of the week (ending Friday) in their course and term, with
 --      classmates' names hidden unless they opt in; the admin page's Weekly
 --      quiz tab shows every student's weekly score.
+--  12. Class demo (section 12): a shared code the instructor turns on and off
+--      on the admin page lets guests read the book in class, with no account
+--      or email and nothing saved.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -3252,6 +3255,164 @@ revoke all on function public.admin_quiz_week(text, text, date) from public, ano
 grant execute on function public.admin_quiz_week(text, text, date) to authenticated;
 revoke all on function public.admin_quiz_weeks(text, text) from public, anon;
 grant execute on function public.admin_quiz_weeks(text, text) to authenticated;
+
+-- 12. Class demo (guest access with a shared code) ---------------------------------
+-- For showing the textbook in class: the instructor turns the demo on from the
+-- admin page's Class demo tab, and anyone with the code (or its link,
+-- /preface.html#demo=CODE) can read the gated pages without an account.
+--
+-- A demo guest has no Supabase account: the sign-in gate only asks
+-- demo_access_ok() "is this code on for this course right now?" on each page
+-- load. So no sign-in emails are sent (Resend allows 100 a day), Supabase's
+-- sign-in rate limits don't apply to a room of students on one network, and
+-- nothing a guest does is saved: no page visits, quiz answers, code runs,
+-- quiz points or leaderboard rows, and no questions, polls or notifications
+-- (those need a signed-in student). The demo stops working on the next page
+-- load once it's turned off or reaches its end time.
+--
+-- The code is a front door like the gate itself, not a secret: it only shows
+-- pages whose text is already in the downloaded HTML.
+create table if not exists public.demo_access (
+  course     text primary key references public.courses (course) on delete cascade,
+  code       text not null check (code ~ '^[A-Z0-9-]{6,32}$'),
+  enabled    boolean not null default false,
+  expires_at timestamptz,                 -- null = until the instructor turns it off
+  joins      integer not null default 0,  -- times the code was entered since it was turned on
+  updated_at timestamptz not null default now()
+);
+
+alter table public.demo_access enable row level security;
+revoke all on table public.demo_access from anon, authenticated;
+
+-- Codes are compared without case, spaces or dashes at the ends.
+create or replace function public.sds_demo_code(p_code text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select nullif(btrim(upper(regexp_replace(coalesce(p_code, ''), '\s+', '', 'g')), '-'), '');
+$$;
+
+revoke all on function public.sds_demo_code(text) from public, anon, authenticated;
+
+-- "Is the demo on for this course with this code?" Anyone may ask (the gate
+-- asks before anyone has signed in). p_joined = true when a person has just
+-- typed the code or opened the link, which adds one to the admin page's count;
+-- page loads after that pass false.
+create or replace function public.demo_access_ok(
+  p_code text, p_course text default 'geog215', p_joined boolean default false
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_ok boolean;
+begin
+  select true into v_ok
+  from public.demo_access d
+  where d.course = lower(btrim(coalesce(p_course, '')))
+    and d.code = public.sds_demo_code(p_code)
+    and d.enabled
+    and (d.expires_at is null or d.expires_at > now());
+  if v_ok and p_joined then
+    update public.demo_access set joins = joins + 1
+    where course = lower(btrim(p_course));
+  end if;
+  return coalesce(v_ok, false);
+end;
+$$;
+
+revoke all on function public.demo_access_ok(text, text, boolean) from public;
+grant execute on function public.demo_access_ok(text, text, boolean) to anon, authenticated;
+
+-- The demo settings for one course (or every course you teach). A course
+-- with no demo yet comes back with a null code. is_on = on right now.
+create or replace function public.admin_demo_access(p_course text default null)
+returns table (
+  course text, code text, enabled boolean, expires_at timestamptz,
+  is_on boolean, joins integer, updated_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select c.course, d.code, coalesce(d.enabled, false), d.expires_at,
+           coalesce(d.enabled and (d.expires_at is null or d.expires_at > now()), false),
+           coalesce(d.joins, 0), d.updated_at
+    from public.courses c
+    left join public.demo_access d on d.course = c.course
+    where c.course = any (v_courses)
+    order by c.course;
+end;
+$$;
+
+-- Turn the demo on (p_enabled true) for p_hours hours, or until you turn it
+-- off (p_hours null), or off (false). p_code sets a code of your own (6-32
+-- letters, digits or dashes); the first time, without one, a random 8-character
+-- code is made. Leave p_enabled null to change only the code. Turning it on
+-- from off starts the join count again.
+create or replace function public.admin_set_demo_access(
+  p_course text, p_enabled boolean default null, p_hours numeric default null, p_code text default null
+)
+returns table (
+  course text, code text, enabled boolean, expires_at timestamptz,
+  is_on boolean, joins integer, updated_at timestamptz
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+  v_code   text := public.sds_demo_code(p_code);
+  v_was_on boolean;
+begin
+  if v_course = '' then
+    raise exception 'Pick a course.';
+  end if;
+  perform public.require_instructor(v_course);
+  if p_code is not null and (v_code is null or v_code !~ '^[A-Z0-9-]{6,32}$') then
+    raise exception 'A demo code needs 6 to 32 letters, digits or dashes.';
+  end if;
+  if p_hours is not null and (p_hours <= 0 or p_hours > 24 * 31) then
+    raise exception 'Pick a time between a few minutes and a month.';
+  end if;
+
+  insert into public.demo_access as d (course, code)
+  values (v_course, coalesce(v_code, public.new_access_code()))
+  on conflict (course) do nothing;
+
+  select d.enabled and (d.expires_at is null or d.expires_at > now()) into v_was_on
+  from public.demo_access d where d.course = v_course;
+
+  update public.demo_access d set
+    code       = coalesce(v_code, d.code),
+    enabled    = coalesce(p_enabled, d.enabled),
+    expires_at = case when p_enabled then now() + p_hours * interval '1 hour'
+                      else d.expires_at end,
+    joins      = case when p_enabled and not v_was_on then 0 else d.joins end,
+    updated_at = now()
+  where d.course = v_course;
+
+  return query select * from public.admin_demo_access(v_course);
+end;
+$$;
+
+revoke all on function public.admin_demo_access(text) from public, anon;
+grant execute on function public.admin_demo_access(text) to authenticated;
+revoke all on function public.admin_set_demo_access(text, boolean, numeric, text) from public, anon;
+grant execute on function public.admin_set_demo_access(text, boolean, numeric, text) to authenticated;
 
 -- Everyday tasks (the admin page at geog215.org/admin/ does most of these) --
 --

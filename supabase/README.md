@@ -172,6 +172,7 @@ course, and one with `courses = '{geog370}'` sees only GEOG 370.
 | **Questions** | Questions students asked about text they highlighted, newest first, with the number still open on the tab. Each shows the student, the page and section (the link opens that spot with the text marked), the highlighted text and the question. **Save answer** shows your answer to the student under *My questions*; **Close without answering** is for ones you dealt with in class or by email; **Reopen**, **Email student** and **Delete** do what they say. The badge says whether the email to you went out. |
 | **Students** | Every student with their email, term, group, status (*Has signed in* / *Not signed in yet* / *Locked out*), pages opened, chapter quiz score and success, self-check questions right (of those answered), code runs and last activity. Search by name or email, and filter by group or status. **Lock out** / **Let back in** (this course only), **Delete** (removes them and their progress from this course and term, and their account too unless they're in another course or term). Click a name to see their activity, quiz answers and code runs. |
 | **Polls** | Polls and surveys: write, open and close them, see results, and download responses as CSV or Excel. See [Polls and surveys](#polls-and-surveys). |
+| **Class demo** | A shared code that lets anyone read the textbook without an account, for showing it in class. **Turn on** for 1 hour to a week (or until you turn it off), **Turn off now**, set your own code or make a random one, copy the link, and **Show QR code** for the projector. The tab says *On* while it's on. See [Class demo](#class-demo). |
 | **Add students** | Paste one student per line as `Name, email` (comma or tab, so two columns pasted from a spreadsheet or Canvas export work too), plus the term (required) and an optional group such as a section. They're added to the course picked in the header. Emails already on that course and term are skipped. Added students can sign in straight away, including students who already have an account from another term or class. |
 | **Activity** | The latest page opens, for everyone or one student. |
 | **Pages** | How many students have opened each page. |
@@ -385,6 +386,46 @@ To set it up, run `setup.sql` (or just section 10) in the SQL Editor, then
 open the **Exercise keys** tab on the admin page, choose **Upload keys** and
 pick all the `*-key.Rmd` files at once. A file with the same name as one
 already there replaces it, so fixing a key is: edit it, upload it again.
+
+## Class demo
+
+To let a room of students try the textbook before they're on the roster (or
+without signing in), open the **Class demo** tab on the admin page, pick how
+long to keep it on, and click **Turn on**. Students then either:
+
+- open the link (or scan **Show QR code**), which looks like
+  `https://geog215.org/preface.html#demo=TRY-GEOG215`, or
+- go to geog215.org, open any textbook page, choose **Have a class demo
+  code?** and type the code.
+
+A guest has no Supabase account. On every page load the sign-in gate asks
+`demo_access_ok()` (section 12 of `setup.sql`) whether that code is on for the
+course right now, so:
+
+- **No emails** are sent, so the demo doesn't use up Resend's 100 emails a
+  day, and Supabase's sign-in rate limits don't matter for a whole class on
+  one campus network.
+- **Nothing a guest does is saved.** Page visits, self-checks, code runs and
+  chapter quiz answers aren't recorded, quiz points don't reach the weekly
+  leaderboard (guests don't see it either), and *Ask a question*, polls and
+  notifications don't appear. Real students' data and the admin tabs are
+  untouched. The quizzes, webR code cells and reading settings still work in
+  the browser.
+- **Turning it off** (or reaching the end time) locks guests out on their
+  next page load; they see "The class demo has ended" and the usual email
+  sign-in. A student who is signed in with their own email is never affected.
+- The tab counts how many people joined (entered the code or opened the
+  link) since you last turned it on.
+
+Codes are 6 to 32 letters, digits or dashes; case and spaces don't matter.
+**New random code** or **Save code** with a new one stops the old code
+working at once. Like the sign-in gate, the code is a front door, not
+encryption (the page text is in the downloaded HTML), so a short, easy code
+is fine for a class session; turn the demo off afterwards.
+
+To set it up, paste section 12 of `setup.sql` (from `-- 12. Class demo` down
+to, not including, `-- Everyday tasks`) into the SQL Editor and run it. It
+works for every course: each course has its own code, from the Course picker.
 
 ## Push notifications (announcements)
 
