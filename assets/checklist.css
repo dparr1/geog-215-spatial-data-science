@@ -1,0 +1,50 @@
+/* Semester Checklist page (checklist.qmd, made by scripts/make-checklist.py).
+   One row per task: checkbox, date, type tag, task, and details. Tag colors
+   are light fills with near-black text (all above 7:1). */
+.ck-tools { margin: 1rem 0 1.5rem; padding: 0.8rem 1rem; border: 1px solid #d9dee5;
+  border-radius: 6px; background: #f7f9fc; }
+.ck-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.ck-bar { flex: 1 1 12rem; height: 0.7rem; background: #dde3ea; border-radius: 999px; overflow: hidden; }
+#ck-bar-fill { height: 100%; width: 0; background: #2C5080; transition: width 0.2s; }
+.ck-next { margin: 0.6rem 0 0; font-size: 0.92em; }
+.ck-next:empty { display: none; }
+.ck-next ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+.ck-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.7rem 0 0.5rem; }
+.ck-filter { font: inherit; font-size: 0.85em; padding: 0.15rem 0.65rem; border-radius: 999px;
+  border: 1px solid #2C5080; background: #fff; color: #2C5080; cursor: pointer; }
+.ck-filter[aria-pressed="true"] { background: #2C5080; color: #fff; }
+.ck-filter:focus-visible, .ck-item input:focus-visible { outline: 3px solid #4B9CD3; outline-offset: 2px; }
+.ck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.ck-hide { font-size: 0.9em; margin: 0; }
+
+.ck-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+.ck-item { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #e4e8ee; }
+.ck-item input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem;
+  accent-color: #2C5080; cursor: pointer; }
+.ck-body { flex: 1; min-width: 0; }
+.ck-when { font-weight: 700; color: #13294B; font-size: 0.9em; margin-right: 0.3rem; }
+.ck-tag { display: inline-block; font-size: 0.75em; font-weight: 600; padding: 0 0.45rem;
+  border-radius: 3px; margin-right: 0.4rem; color: #1d2733; background: #ECEDED; vertical-align: 0.08em; }
+.ck-text { font-weight: 600; }
+.ck-detail { display: block; font-size: 0.88em; color: #4f5b66; margin-top: 0.1rem; }
+.ck-read .ck-tag { background: #EDF5FB; }
+.ck-exercise .ck-tag { background: #E3EAF4; }
+.ck-project .ck-tag { background: #E0F0EF; }
+.ck-present .ck-tag { background: #E8F5E9; }
+.ck-exam .ck-tag { background: #FDECEC; }
+.ck-quad .ck-tag { background: #F6E9F2; }
+.ck-experiment .ck-tag { background: #FFF2DF; }
+.ck-exam { border-left: 4px solid #b3261e; }
+.ck-present { border-left: 4px solid #2e7d32; }
+.ck-item.ck-done .ck-text, .ck-item.ck-done .ck-when { text-decoration: line-through; color: #5B6670; }
+.ck-item.ck-done .ck-detail { display: none; }
+.ck-item.ck-late:not(.ck-done) .ck-when::after { content: " · past date"; color: #b3261e; font-weight: 600; }
+.ck-list.ck-this-week { outline: 2px solid #4B9CD3; outline-offset: 4px; border-radius: 4px; }
+.ck-hidden { display: none !important; }
+
+@media print {
+  .ck-tools, .ck-page-buttons { display: none !important; }
+  .ck-item { break-inside: avoid; }
+  .ck-item.ck-done .ck-detail { display: block; }
+}

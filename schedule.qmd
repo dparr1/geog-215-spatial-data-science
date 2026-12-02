@@ -13,6 +13,8 @@ This is the day-by-day plan for GEOG 215 in Spring 2027. We meet **Mondays, Wedn
 
 Dates can change. Changes are announced in class and on Canvas, and this page and the calendar below are updated to match.
 
+Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every reading (with about how long it takes), exercise, exam, and project task in order, with boxes to tick off and a printable PDF.
+
 ## Add the schedule to your calendar {#sec-calendar}
 
 Subscribe once and every class, exam, presentation, and due date appears in your own calendar. If a date changes, your calendar updates by itself (Google can take up to a day to notice).

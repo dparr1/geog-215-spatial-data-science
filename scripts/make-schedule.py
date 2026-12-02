@@ -122,6 +122,9 @@ w(f"This is the day-by-day plan for GEOG 215 in {d['term']}. We meet "
   "Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.\n")
 w("Dates can change. Changes are announced in class and on Canvas, and this page "
   "and the calendar below are updated to match.\n")
+w("Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every "
+  "reading (with about how long it takes), exercise, exam, and project task in "
+  "order, with boxes to tick off and a printable PDF.\n")
 
 w("""## Add the schedule to your calendar {#sec-calendar}
 
