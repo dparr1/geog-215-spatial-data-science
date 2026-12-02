@@ -22,7 +22,7 @@ Every map is a model of the world. This chapter follows data abstraction from re
 
 ## Chapter 12: [Location and Coordinate Systems](../chapters/location-coordinate-systems.qmd)
 
-To store a location, a computer needs a model of the Earth, a grid on it, and a way to flatten it. This chapter covers geodesy and the ellipsoid, the datums used in North America (NAD27, NAD83, and WGS84), latitude and longitude, and converting between decimal degrees and degrees, minutes, and seconds. It explains why every map projection distorts shape, area, distance, or direction, how to choose one for a task, and how to check and change a layer's coordinate reference system in R with `st_crs()` and `st_transform()`.
+To store a location, a computer needs a model of the Earth, a grid on it, and a way to flatten it. This chapter covers geodesy and the ellipsoid, the datums used in North America (NAD27, NAD83, and WGS84), latitude and longitude, and converting between decimal degrees and degrees, minutes, and seconds. It shows how to read and calculate map scale, and why scale limits a map's detail and accuracy. It explains why every map projection distorts shape, area, distance, or direction, how the UTM and State Plane grids work, how to choose a projection for a task, and how to check and change a layer's coordinate reference system in R with `st_crs()` and `st_transform()`.
 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 12 quiz](../chapters/location-coordinate-systems-quiz.qmd)

@@ -18,8 +18,10 @@ By the end of this chapter you should be able to:
 2.  Describe the ellipsoid and the datums used in North America (NAD27, NAD83, and WGS84).
 3.  Convert between decimal degrees and degrees, minutes, and seconds.
 4.  Use latitude, longitude, parallels, meridians, and the graticule correctly.
-5.  Name the four kinds of map distortion and the projection families that preserve each.
-6.  Choose a projection for a task, and check and change a layer's coordinate reference system in R.
+5.  Calculate map scale as a representative fraction, and explain how scale limits a map's detail and accuracy.
+6.  Name the four kinds of map distortion and the projection families that preserve each.
+7.  Describe how the UTM and State Plane grids divide the Earth into zones, and why they use false origins.
+8.  Choose a projection for a task, and check and change a layer's coordinate reference system in R.
 :::
 
 The last chapter showed that a map is a model of the world. This chapter takes on what I call the first central problem of spatial data in a computer: **how do we represent the world in a computer?**
@@ -66,7 +68,7 @@ $$
 
 A sphere is fine for a small-scale map of the world. For anything precise, we use an ellipsoid. Different ellipsoids were fitted at different times and for different places. **Clarke 1866** was fitted for North America; **GRS80** and **WGS84** fit the whole globe, and are almost identical to each other.
 
-The real Earth is lumpier still. The surface that gravity defines, roughly where mean sea level would be if the oceans flowed under the continents, is called the **geoid**. The ellipsoid is the simplest smooth shape that comes close to it.
+The real Earth is lumpier still. The surface that gravity defines, roughly where mean sea level would be if the oceans flowed under the continents, is called the **geoid**. It is lumpy because gravity is not the same everywhere: mountains, and dense rock deep below the surface, pull a little harder than their surroundings. Geodesists build the geoid as a statistical surface fitted to millions of gravity measurements, and they revise it as the measurements improve [@dibiase2023]. The ellipsoid is the simplest smooth shape that comes close to it.
 
 You can work out the flattening yourself from the WGS84 axes:
 
@@ -96,7 +98,9 @@ Three datums show up again and again in North American data:
 
 : Common datums in North America. {#tbl-datums}
 
-In North America, NAD83 and WGS84 differ by only a meter or two. But moving from NAD27 to NAD83 can shift a point by tens of meters or more. Change the datum and the same coordinates point to a different place on the ground, so always check which datum your data use.
+In North America, NAD83 and WGS84 differ by only a meter or two. Moving from NAD27 to NAD83 is a much bigger jump. The 1983 adjustment swapped the Clarke 1866 ellipsoid for GRS80, and it also fixed errors that had piled up in the old survey network. As a result, the published coordinates of every control point in the country changed, even though not a single brass disk moved. Across the lower 48 states the shift is roughly 10 to 100 m. In Alaska it is more than 200 m, and in Hawaii more than 400 m [@dibiase2023].
+
+The point stays where it is; the grid moves underneath it. Change the datum and the same coordinates point to a different place on the ground, so always check which datum your data use.
 
 ## Building a coordinate system {#sec-graticule}
 
@@ -162,6 +166,89 @@ c(deg, min, round(sec, 2))
 
 GIS software almost always wants decimal degrees, so this conversion comes up when you type in coordinates from older maps or documents.
 
+A third format mixes the two: **degrees and decimal minutes**, such as 39° 52.5′ N. Pilots, sailors, and many GPS units use it. It is the easiest of the three to misread, because it looks like decimal degrees with the point in the wrong place.
+
+::: {.callout-warning appearance="simple"}
+## Read the format before you plot
+
+DiBiase [-@dibiase2023] tells the story of an Air Force rescue call about an aircraft emergency beacon, reported at 39 52.5 N, 75 15.5 W. Those numbers are degrees and decimal minutes. Read as decimal degrees, 39.525° and −75.155°, they point to the countryside near Vineland, New Jersey. Read correctly, 52.5 minutes is 0.875°, which puts the beacon at about 39.875°, −75.258°: Philadelphia International Airport, about 40 km away. That is where the beacon turned up, in an airliner parked at the airport. Before you use a coordinate, find out which format it is in.
+:::
+
+```{webr-r}
+# The beacon's position, in degrees and decimal minutes
+lat <- 39 + 52.5 / 60
+lon <- -(75 + 15.5 / 60)
+c(lat, lon)
+
+# What happens if you read the same digits as decimal degrees
+c(39.525, -75.155)
+```
+
+Finally, don't confuse **precision** with **accuracy**. The National Geodetic Survey publishes NAD83 coordinates for its control points to a hundred-thousandth of a second, which is about a third of a millimeter on the ground [@dibiase2023]. That is how finely the number is written, not how well the point is known. A coordinate with eight decimal places is no more accurate than the survey, GPS unit, or map it came from.
+
+## Map scale {#sec-map-scale}
+
+"Scale" is one of the most slippery words in geography. DiBiase [-@dibiase2023] points out that it gets used in at least three ways:
+
+- as **scope**, the size of the area being studied. A "large-scale study" in the news usually means a study of a large area;
+- as **map scale**, the ratio between a distance on a map and the same distance on the ground. Here "large scale" means the opposite: a small area shown in a lot of detail;
+- as a **verb**, as in "scale this map down" or "scale up the analysis".
+
+The last chapter introduced large-scale and small-scale maps. This section puts numbers on them.
+
+### Representative fractions
+
+Map scale is a ratio:
+
+$$
+\text{map scale} = \frac{\text{distance on the map}}{\text{distance on the ground}}
+$$
+
+It is usually written as a **representative fraction** (RF), with the map distance set to 1. The U.S. Geological Survey's classic topographic quadrangles are at 1:24,000: one unit on the map stands for 24,000 of the same units on the ground. The units cancel, so it doesn't matter whether you measure in centimeters or inches. One centimeter on a 1:24,000 map is 24,000 cm, or 240 m, on the ground.
+
+The same scale can be written in words, as a **verbal scale** ("one inch to one mile" is 1:63,360, because there are 63,360 inches in a mile), or drawn as a **graphic scale**, the familiar scale bar.
+
+Because an RF is a fraction, a **larger** scale has a smaller number after the colon: 1:24,000 is a larger scale than 1:1,000,000. If you draw the same road at one-tenth the length, the scale drops from 1:100,000 to 1:1,000,000 [@dibiase2023].
+
+```{webr-r}
+# How far on the ground is 3 cm on maps at different scales?
+map_cm <- 3
+scale  <- c(24000, 100000, 1000000)
+ground_km <- map_cm * scale / 100 / 1000   # cm to m, then m to km
+data.frame(scale = paste0("1:", format(scale, big.mark = ",")),
+           ground_km)
+```
+
+### Why scale bars beat fractions, and why both are approximate
+
+Print a 1:24,000 map at half size, or zoom it on a screen, and the fraction printed in its margin is wrong. A scale bar shrinks and grows with the map, so it stays right. That is one reason most maps, and nearly every web map, show a scale bar instead of a fraction.
+
+But even a scale bar is a simplification. Flattening the Earth stretches some parts of a map more than others (@sec-projections), so scale changes from place to place on any map of more than a small area. The scale printed on a map is its **nominal scale**: it is true only along the lines where the projection has the least distortion [@dibiase2023]. Pan a web map from Florida up to Canada and watch its scale bar: on the Web Mercator projection, the same bar stands for a shorter and shorter distance as you move north.
+
+### Scale, detail, and accuracy
+
+As scale gets smaller, maps show fewer features, in less detail. This is the **generalization** you met in the last chapter. Accuracy falls with scale too. Under the U.S. National Map Accuracy Standards, at least 90% of well-defined points on a USGS map at a scale smaller than 1:20,000 must be within 1/50 of an inch (0.02 in) of their true position *on the map* [@dibiase2023]. Multiply that by the scale to get the allowed error on the ground:
+
+```{webr-r}
+# 0.02 inches on the map, converted to meters on the ground
+scale <- c(24000, 100000, 250000, 1000000)
+error_m <- 0.02 * 0.0254 * scale
+data.frame(scale = paste0("1:", format(scale, big.mark = ",")),
+           error_m = round(error_m))
+```
+
+At 1:24,000 a point can be off by about 12 m. At 1:250,000, more than 125 m. The error is built into the source, and no amount of careful analysis can remove it.
+
+This matters for real decisions. DiBiase [-@dibiase2023] describes how, in the early 1990s, a contractor screened Pennsylvania for a low-level radioactive waste disposal site using statewide maps at 1:1,500,000. The site needed about 500 acres, roughly 2 km². At that scale, 500 acres is less than a millimeter across. The maps were too coarse to show areas that small, so they ruled out land that actually held suitable sites. After a public outcry, the maps were redone at a scale large enough to show 500-acre areas.
+
+Spatial data inherit the scale of their sources. The Census Bureau, for example, publishes simplified boundary files at 1:500,000, 1:5,000,000, and 1:20,000,000. Those are fine for a map of the whole country, but not for deciding which side of a county line a house is on. Before you use a layer, find out what scale it was made for.
+
+### Scale as a verb
+
+Scaling a map means reproducing it at a different size. If you shrink a 1:100,000 map to half its width and half its height, it covers a quarter of the paper, and its new scale is 1:200,000 [@dibiase2023].
+
+Going the other way is risky. **Enlarging** a map, or zooming in on a layer past the scale it was made for, adds no detail. It only makes the generalization and the errors bigger, and makes the data look more precise than they are. Some printed maps carry an explicit warning not to enlarge them for exactly this reason.
+
 ## Map projections {#sec-projections}
 
 A grid on a globe is still not a flat map. Before we flatten it, it helps to see how the pieces stack up. Read @tbl-pyramid from the bottom up: each layer rests on the one below it.
@@ -195,7 +282,7 @@ The Mercator projection, for example, keeps local shapes and angles true, which 
 
 ![The world in four projections. Greenland and the Democratic Republic of the Congo, in red, have almost the same area.](../images/coords/projections.png){#fig-projections fig-alt="Four world maps in a two by two grid, each with a light gray graticule, land in pale green, and two countries in red. Top left, Geographic: a rectangle where longitude and latitude are drawn as equal squares. Top right, Mercator: Greenland is huge, much bigger than the Congo, and Antarctica is stretched along the bottom. Bottom left, Mollweide: an oval where Greenland and the Congo look about the same size. Bottom right, Robinson: a rounded shape with Greenland a little bigger than the Congo."}
 
-The first map in @fig-projections is not really a projection at all. It plots longitude as x and latitude as y, as if degrees were a flat grid. Many programs draw unprojected data this way, which is why a map of raw latitude and longitude looks stretched east–west away from the Equator.
+The first map in @fig-projections is not really a projection at all. It plots longitude as x and latitude as y, as if degrees were a flat grid. Many programs draw unprojected data this way, which is why a map of raw latitude and longitude looks stretched east–west away from the Equator. Cartographers call this grid the **Plate Carrée** ("flat square"). It does keep one thing true: distances along every meridian [@dibiase2023].
 
 ### Why distance distorts
 
@@ -209,12 +296,12 @@ Every projection is designed to keep some properties at the cost of others (@tbl
 |:---------|:----------|:---------|
 | **Conformal** | Local shape and angles | Mercator, Lambert Conformal Conic |
 | **Equal-area** | Area | Albers Equal-Area Conic, Mollweide |
-| **Equidistant** | Distance from one point, or along chosen lines | Azimuthal Equidistant, Equidistant Conic |
+| **Equidistant** | Distance from one point, or along chosen lines | Azimuthal Equidistant, Equidistant Conic, Plate Carrée |
 | **Azimuthal** | Direction from a center point | Lambert Azimuthal Equal-Area, Gnomonic |
 
 : The four projection families and what each preserves. {#tbl-projection-families}
 
-The key trade-off: **no projection can be both conformal and equal-area.** Some **compromise** projections, such as Robinson, preserve nothing exactly but keep every distortion moderate, which is why they are popular for world maps.
+The key trade-off: **no projection can be both conformal and equal-area.** Some **compromise** projections, such as Robinson, preserve nothing exactly but keep every distortion moderate, which is why they are popular for world maps. Conformal projections, by contrast, are the near-universal choice for large-scale surveying and mapping, where true angles matter most [@dibiase2023].
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -222,11 +309,44 @@ The key trade-off: **no projection can be both conformal and equal-area.** Some 
 If you had to pick one projection for every map you will ever make, which would you choose, and why? What would go wrong with your choice for a map of the whole world? For a map of Chapel Hill?
 :::
 
+### Plane coordinate grids
+
+Latitude and longitude are curved, and measured in degrees, which makes distances, directions, and areas awkward to calculate. So for most mapping, the graticule is projected and a flat, square grid is laid over it. Positions on that grid are **plane coordinates**: an **easting**, the distance east of an origin, and a **northing**, the distance north of it, usually in meters [@dibiase2023]. The two plane grids you will meet most in the United States are UTM and State Plane.
+
+### The Universal Transverse Mercator system
+
+The **Universal Transverse Mercator** (UTM) system covers nearly the whole Earth, from 80° S to 84° N. It divides that band into **60 zones**, each 6° of longitude wide, numbered 1 to 60 eastward starting at 180° [@dibiase2023]. (The polar caps get their own polar stereographic grids.) Each zone is split at the Equator into a north half and a south half, such as Zone 17N and Zone 17S.
+
+Each zone has its own **Transverse Mercator** projection. Picture the Mercator cylinder turned on its side, so that it runs along a meridian instead of the Equator. Each zone has two standard lines, 180 km east and west of its central meridian, so no point in the zone is far from one. That keeps scale error to no more than 1 part in 1,000: a 1,000 m distance is off by at most 1 m [@dibiase2023]. Like Mercator, Transverse Mercator is conformal.
+
+To keep the numbers simple, every zone uses a **false origin** outside the zone. The central meridian is given an easting of 500,000 m, so eastings never go negative. In the northern half of a zone, northings count up from 0 at the Equator; in the southern half, the Equator is given a northing of 10,000,000 m. Every coordinate in every zone is a positive number [@dibiase2023].
+
+Here is the catch: **coordinates from different zones don't belong on the same grid.** Philadelphia is in Zone 18 with an easting of about 486,000 m. Pittsburgh is in Zone 17 with an easting of about 586,000 m. Plot those eastings together, ignoring the zones, and Philadelphia lands west of Pittsburgh [@dibiase2023].
+
+North Carolina spans three UTM zones. The zone number is easy to work out from longitude:
+
+```{webr-r}
+utm_zone <- function(lon) floor((lon + 180) / 6) + 1
+central_meridian <- function(zone) zone * 6 - 183
+
+towns <- data.frame(
+  town = c("Murphy", "Asheville", "Chapel Hill", "Wilmington", "Manteo"),
+  lon  = c(-84.03, -82.55, -79.06, -77.94, -75.67)
+)
+towns$zone <- utm_zone(towns$lon)
+towns$central_meridian <- central_meridian(towns$zone)
+towns
+```
+
+Murphy, at the state's western tip, is in Zone 16. Chapel Hill, Raleigh, and most of the state are in Zone 17, and Wilmington and the Outer Banks are in Zone 18. That is one reason this book doesn't use UTM for statewide maps. For a project inside one zone, though, UTM works well. NAD83 / UTM Zone 17N is EPSG:26917.
+
 ### The State Plane Coordinate System
 
-For local work in the United States, surveyors and governments use the **State Plane Coordinate System**: a set of local projections, with one or more zones per state. Each zone is small enough to keep scale error under 1 part in 10,000. Zones that run long north–south use **Transverse Mercator**; zones that run long east–west use **Lambert Conformal Conic**. Coordinates are in feet or meters, not degrees.
+For local work in the United States, surveyors and governments use the **State Plane Coordinate System** (SPC): a set of local projections, with one or more zones per state, more than 120 zones in all. When it was designed in the 1930s, it had three goals: flat coordinates that make distance and area easy to calculate, only positive numbers, and a maximum scale error of 1 part in 10,000 [@dibiase2023]. That is ten times tighter than UTM, and it is why State Plane zones are so much smaller than UTM zones.
 
-North Carolina is wide from east to west, so it has a single Lambert Conformal Conic zone. That is the projection we use in this book: NAD83 / North Carolina, EPSG code **32119**, in meters.
+Zones that run long north–south, such as Illinois and Idaho, use **Transverse Mercator**. Zones that run long east–west, such as Pennsylvania and Kansas, use **Lambert Conformal Conic**, a cone that cuts the globe along two standard parallels chosen for that zone. Both are conformal, which surveyors need. (One zone, in the Alaska panhandle, uses an oblique Mercator.) Like UTM, every zone has a false origin, placed south of the zone and given a large false easting, so that all coordinates are positive. Coordinates are in feet or meters, not degrees: the 1927 version (SPCS 27) used feet, and the 1983 version (SPCS 83) uses meters, though many counties and cities still publish State Plane data in feet.
+
+North Carolina is wide from east to west, so it has a single Lambert Conformal Conic zone. That is the projection we use in this book: NAD83 / North Carolina, EPSG code **32119**, in meters. The same zone in U.S. survey feet, common in county GIS data, is EPSG:2264.
 
 ## Choosing a projection {#sec-choosing}
 
@@ -284,6 +404,16 @@ st_distance(st_transform(towns, 32119))  # about 40,530 m, in State Plane
 
 For latitude and longitude, sf measures distance on the curved Earth, so `st_distance()` still returns meters. But many other operations, and many other programs, treat coordinates as if they were flat. Before you measure, buffer, or join by distance, check the CRS with `st_crs()` and project your data with `st_transform()`. And before you combine two layers, make sure they share the same CRS.
 
+### Three kinds of coordinate transformation
+
+Getting two layers onto the same grid can take three different kinds of transformation [@dibiase2023]:
+
+1.  **Map projection** converts latitude and longitude to plane coordinates, or back again.
+2.  **Datum transformation** moves coordinates from one datum to another, such as NAD27 to NAD83. Simple methods move every point by the same amount: a three-parameter shift, or a seven-parameter shift, rotation, and rescaling. The best methods, such as the National Geodetic Survey's NADCON, interpolate from grids of local corrections built from hundreds of thousands of control points, because the shift between datums changes from place to place.
+3.  **Plane transformation** fits one flat grid to another. This is how a scanned paper map or a historical aerial photo is **georeferenced**: you match a set of **control points** that you can find on both the image and a reference map, and the software finds the best stretch, rotation, and shift to line them up. An **affine** transformation uses six parameters and can stretch each axis differently, which is useful because paper shrinks and stretches more in one direction than the other. The **root mean square (RMS) error** summarizes how far the control points still miss after the fit.
+
+`st_transform()` takes care of the first two for you, as long as each layer's CRS is labeled correctly. The third is usually done in a desktop GIS, such as the Georeferencer in QGIS, before the data ever reach R.
+
 ## Check your understanding
 
 1.  The science of measuring the Earth's size, shape, orientation, and gravity is called: `r mcq(c("Cartography", answer = "Geodesy", "Geology", "Topography"))`
@@ -302,6 +432,14 @@ For latitude and longitude, sf measures distance on the curved Earth, so `st_dis
 
 8.  Which function changes the coordinates of an sf layer to a new CRS? `r mcq(c("st_crs()", "st_set_crs()", answer = "st_transform()", "st_distance()"))`
 
+9.  On a 1:24,000 map, how many meters on the ground does 1 cm on the map represent? `r fitb("240")`
+
+10. Which of these is the largest map scale? `r mcq(c(answer = "1:24,000", "1:100,000", "1:250,000", "1:1,000,000"))`
+
+11. You shrink a 1:100,000 map to half its width and half its height. What is its new scale? `r mcq(c("1:50,000", answer = "1:200,000", "1:400,000", "It stays 1:100,000"))`
+
+12. How many zones does the UTM system have? `r fitb("60")`
+
 `r hide("Show hint for question 5")`
 Take the decimal part, 0.25, and multiply by 60. The answer is 79° 15′ 0″ W.
 `r unhide()`
@@ -311,8 +449,10 @@ Take the decimal part, 0.25, and multiply by 60. The answer is 79° 15′ 0″ W
 - To store a location, a computer needs a **datum** (a model of the Earth tied to the ground), a **coordinate system** (a grid on that model), and a **map projection** (a way to flatten it).
 - **Geodesy** measures the Earth. Its shape is an **ellipsoid**, flattened at the poles by about 1/298. Common North American datums are **NAD27**, **NAD83**, and **WGS84**.
 - **Latitude** runs from 0° at the **Equator** to 90° at the poles along **parallels**; **longitude** runs 0° to 180° east or west of the **Prime Meridian** along **meridians**. The grid of both is the **graticule**.
-- Coordinates can be written in **decimal degrees** or **degrees, minutes, and seconds**. A degree of longitude shrinks toward the poles, so degrees are not a distance.
+- Coordinates can be written in **decimal degrees**, **degrees, minutes, and seconds**, or **degrees and decimal minutes**. Check the format before you plot. A degree of longitude shrinks toward the poles, so degrees are not a distance.
+- **Map scale** is map distance over ground distance, written as a **representative fraction** such as 1:24,000. A larger scale shows a smaller area in more detail. Accuracy falls with scale, so data are only as good as the scale of their source. Never enlarge a map past the scale it was made for.
 - Every projection distorts **shape**, **area**, **distance**, or **direction**. **Conformal**, **equal-area**, **equidistant**, and **azimuthal** projections each protect one property, and none is both conformal and equal-area.
+- **UTM** divides the Earth into 60 zones, 6° wide, with scale error under 1 part in 1,000. **State Plane** uses more than 120 smaller zones, with error under 1 part in 10,000. Both use **false origins** so that every coordinate is positive, and coordinates from different zones can't be mixed.
 - Choose a projection that fits your area and preserves what you measure. For North Carolina, use **State Plane** (EPSG:32119).
 - In R, check a layer's **CRS** with `st_crs()` and change it with `st_transform()`.
 
@@ -323,11 +463,14 @@ Take the decimal part, 0.25, and multiply by 60. The answer is 79° 15′ 0″ W
 3.  **The true size.** Use <https://www.thetruesize.com> to drag Greenland, Alaska, and North Carolina toward the Equator. What happens to their size on the Mercator map, and why?
 4.  **Pick a projection.** Choose a projection, and say why, for (a) a map comparing forest area in every country; (b) a map showing flight distances from RDU airport; (c) a map of parcels in Orange County.
 5.  **Check the CRS.** Load the `nc` data from the sf package (see @sec-crs-r). What datum is it in? Transform it to EPSG:32119 and to EPSG:5070, and plot all three. What changes?
-6.  **Degrees and distance.** Pick two towns in North Carolina, one north of the other, and two at the same latitude, about the same number of degrees apart. Use `st_distance()` to compare the distances. Explain the difference.
+6.  **Map scale and accuracy.** (a) On a 1:24,000 map, two road intersections are 7.5 cm apart. How far apart are they on the ground? (b) Using the 0.02-inch standard from @sec-map-scale, how far off could each intersection's position be? (c) How wide, in millimeters, would a 500-acre square site be on a 1:1,500,000 map? (One acre is about 4,047 m².)
+7.  **UTM zones.** Use the `utm_zone()` function from this chapter to find the UTM zone of your hometown, or of a place you'd like to visit. Then look up the EPSG code for that zone (NAD83 or WGS84) at <https://epsg.io>.
+8.  **Degrees and distance.** Pick two towns in North Carolina, one north of the other, and two at the same latitude, about the same number of degrees apart. Use `st_distance()` to compare the distances. Explain the difference.
 
 ## Further reading
 
 - *GIS Fundamentals: A First Text on Geographic Information Systems*, by Paul Bolstad, has a full chapter on geodesy, datums, map projections, and State Plane coordinates.
 - *Geocomputation with R* (2nd ed.), by Robin Lovelace, Jakub Nowosad, and Jannes Muenchow, free at <https://r.geocompx.org>. See the chapter "Reprojecting geographic data".
+- *The Nature of Geographic Information*, by David DiBiase, is a free online textbook from Penn State [@dibiase2023]. Its Chapter 2, "Scales and Transformations", covers map scale, coordinate formats, datums, UTM, State Plane, and projections in more depth, with practice problems.
 - *Map Projections: A Working Manual*, by John P. Snyder (U.S. Geological Survey, 1987), is the classic reference, free from the USGS.
 - The EPSG registry at <https://epsg.io> lets you search for any coordinate reference system by name or code.
