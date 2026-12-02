@@ -18,6 +18,12 @@ Download the file from <https://daveparr.com/intro-spatial-data-science/exercise
 Save it in a new folder called `regression-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
+::: {.callout-important appearance="simple"}
+## Do not use AI to write your code
+
+Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your code or your answers is not allowed. If you get stuck on an error, try to work it out yourself for 15 to 30 minutes first. After that, you may use AI to help you debug. AI is never allowed on exams or quizzes. Read the full [course AI policy](https://geog215.org/ai-policy.html).
+:::
+
 ## Purpose
 
 **Skills you'll practice.** By the end of this exercise you will be able to:

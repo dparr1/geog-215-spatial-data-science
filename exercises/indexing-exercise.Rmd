@@ -13,6 +13,8 @@ knitr::opts_chunk$set(echo = TRUE)
 
 This exercise goes with **Chapter 4, Indexing Vectors and Data Frames**. It builds on the R Basics exercise from Chapter 3. It should take you about **one hour**. Read this whole section before you start.
 
+> **Do not use AI to write your code.** Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your code or your answers is not allowed. If you get stuck on an error, try to work it out yourself for 15 to 30 minutes first. After that, you may use AI to help you debug. AI is never allowed on exams or quizzes. Read the full [course AI policy](https://geog215.org/ai-policy.html).
+
 ## Purpose
 
 **Skills you'll practice.** By the end of this exercise you will be able to:
