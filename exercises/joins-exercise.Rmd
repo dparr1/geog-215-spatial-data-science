@@ -13,6 +13,8 @@ knitr::opts_chunk$set(echo = TRUE)
 
 This exercise goes with **Chapter 15, Joins: Attribute and Spatial**. It builds on the tidyverse, tmap, and coordinate systems exercises. It should take you about **one hour**. Read this whole section before you start.
 
+> **Do not use AI to write your code.** Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your code or your answers is not allowed. If you get stuck on an error, try to work it out yourself for 15 to 30 minutes first. After that, you may use AI to help you debug. AI is never allowed on exams or quizzes. Read the full [course AI policy](https://geog215.org/ai-policy.html).
+
 ## Purpose
 
 **Skills you'll practice.** By the end of this exercise you will be able to:
