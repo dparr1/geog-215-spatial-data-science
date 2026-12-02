@@ -80,6 +80,28 @@ The name of the field is a good summary of what it involves. Each of its three w
 
 **Spatial** is about *what* we study: things that happen in places, measured by sources such as satellites, environmental sensors, the Census, and transportation networks. **Data** is about *how* we handle it: reading files in many formats, organizing and cleaning them, storing them, and visualizing them. **Science** is about *why*: asking a clear question, structuring an analysis to answer it, reporting the results, and critiquing them honestly, including your own.
 
+### A working definition
+
+One short definition describes spatial data science as the part of data science that deals with data about distance, location, and spatial interactions. It asks not only *how* things happen but *where* and *why* they happen [@kelley2024, p. 1]. Kelley gives a farming example. Ordinary data science might predict next year's harvest of a crop from past harvests. Spatial data science adds where the crop is grown and the weather there, to make a more accurate prediction [@kelley2024, p. 1].
+
+The same source separates spatial data science from **spatial analysis**. Spatial analysis looks for patterns, trends, clusters, and hotspots. Spatial data science uses those results to make predictions, extends a pattern found in one set of places to find other, similar places, and adds machine learning to learn more about how variables interact [@kelley2024, p. 2]. The two overlap a great deal, and this book uses methods from both.
+
+::: {.callout-note appearance="simple"}
+## Watch: What is spatial data science?
+
+In this six-minute video, spatial data scientists at CARTO, a location-analysis software company, explain the field, its main uses, the technologies involved, and the kinds of analysis it includes [@carto2019].
+
+::: {.content-visible when-format="html"}
+{{< video https://www.youtube.com/watch?v=osAbJeTho5w title="What is Spatial Data Science? A six-minute video from CARTO on YouTube" aspect-ratio="16x9" >}}
+
+If the video doesn't play, [watch it on YouTube](https://www.youtube.com/watch?v=osAbJeTho5w).
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it on YouTube: <https://www.youtube.com/watch?v=osAbJeTho5w>
+:::
+:::
+
 ## Why does location matter? {#sec-why-location}
 
 **Everything happens somewhere.** From changes in trade policy to the spread of a disease, location is a fundamental attribute of almost everything we might want to study. Knowing *where* something happens often tells you a great deal about *why* it happens, and about who it affects. A few examples show how widely this applies:
@@ -91,6 +113,8 @@ The name of the field is a good summary of what it involves. Each of its three w
 - **Social sciences.** How are demographic trends, such as aging or migration, distributed across a country?
 
 In each case, a table without locations would miss the point. The question is *about* place.
+
+The list could go on. One overview of the field adds environmental conservation and natural resource management, monitoring deforestation and wildlife habitats, supply chain logistics, climate and weather, planning for natural disasters, and agriculture, such as managing irrigation, fertilizer, and harvest times [@kelley2024, p. 3]. It also walks through choosing sites for government health centers. First, find the areas where people lack affordable health care, and map the common diseases, the demographics, and the utilities there. Then choose sites that can serve several nearby areas, and match each center's services to local needs, such as a diabetes testing lab where blood sugar problems are common [@kelley2024, p. 4].
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -117,6 +141,17 @@ flowchart LR
 3.  **Find patterns and communicate the results.** Look for patterns, relationships, and trends in the data, then present them in a way that answers your question. A clear map, table, or paragraph is the product of the whole project. Results that no one can understand might as well not exist.
 
 The arrow back to the start of @fig-sds-workflow matters, too. Answering one question usually raises another, and good projects often loop through the workflow several times.
+
+Other descriptions of the workflow split it into more, smaller steps. @tbl-nine-steps shows how one nine-step version fits the three stages used in this book.
+
+| Stage in this book | Steps in the nine-step version |
+|:-----------------------|:-----------------------------------------------|
+| Get reliable data | 1\. Collect the data, from sources such as surveys, GPS devices, government databases, remote sensing, and crowdsourcing |
+| Understand and process the data | 2\. Clean and process the data, including georeferencing and geocoding to give each record coordinates; 3. Store the data, for example in a GIS |
+| Find patterns and communicate results | 4\. Analyze the data, with methods such as interpolation, queries, machine learning, regression, and network analysis; 5. Visualize the results; 6. Use the results to make decisions; 7. Build models that predict; 9. Report the findings in plain words, for people who can't read the maps or charts |
+| Loop back to the question | 8\. Evaluate and redo the work when new data arrive or circumstances change |
+
+: How a nine-step spatial data science workflow [@kelley2024, pp. 2–3] fits the three stages in @fig-sds-workflow. {#tbl-nine-steps}
 
 ## Spatial thinking {#sec-spatial-thinking}
 
@@ -158,6 +193,8 @@ This book uses the **R** programming language, written and run in **RStudio**. B
 | Others | Statistics, downloading data, and special tasks as they come up |
 
 : The main R packages used in this book. {#tbl-toolbox}
+
+R is not the only tool in the field. One overview lists the skills a spatial data scientist needs: R and Python, GIS software such as ArcGIS and QGIS, SQL and geospatial databases, geospatial data formats and coordinate systems, and preparing data for analysis [@kelley2024, p. 6]. It also stresses communication: writing reports and presenting results in a form that others can understand [@kelley2024, p. 5]. This book teaches R, data formats, coordinate systems, data preparation, and communicating results, and those skills carry over to the other tools.
 
 The next chapter, [R, RStudio, and R Markdown](r-rstudio-rmarkdown.qmd), introduces these tools and the R Markdown documents you will write your work in.
 
@@ -234,4 +271,6 @@ Think about scale: a pattern at one level of detail can disappear, or reverse, a
 
 - *Geocomputation with R* by Robin Lovelace, Jakub Nowosad, and Jannes Muenchow, free at <https://r.geocompx.org>, is an excellent companion to this book for working with spatial data in R.
 - *Spatial Data Science: With Applications in R* by Edzer Pebesma and Roger Bivand, free at <https://r-spatial.org/book/>, is a deeper treatment by the authors of the **sf** package.
+- Karin Kelley's short article for the Caltech bootcamp blog [@kelley2024] is a quick overview of what spatial data scientists do, the tools they use, and the careers open to them.
+- CARTO's six-minute video *What is Spatial Data Science?* [@carto2019], embedded in @sec-what-is-sds, is a good introduction to share with someone new to the field.
 - Waldo Tobler's short paper that introduced the first law of geography [@tobler1970] is still worth reading for its clear statement of why location matters.

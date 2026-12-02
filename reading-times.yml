@@ -2,7 +2,7 @@
 # Made by scripts/make-reading-times.py; rerun it instead of editing
 # by hand. filters/reading-time.lua shows these at the top of each
 # chapter page.
-intro-spatial-data-science: 20  # Ch 1: 2485 words, 0 code lines (0 live boxes), 2 figures, 4 tables
+intro-spatial-data-science: 20  # Ch 1: 3053 words, 0 code lines (0 live boxes), 2 figures, 5 tables
 r-rstudio-rmarkdown: 35  # Ch 2: 3919 words, 50 code lines (5 live boxes), 4 figures, 3 tables
 r-basics: 30  # Ch 3: 3353 words, 32 code lines (7 live boxes), 3 figures, 3 tables
 indexing-vectors-data-frames: 50  # Ch 4: 3259 words, 78 code lines (24 live boxes), 0 figures, 10 tables
@@ -12,7 +12,7 @@ tidyverse-arrange-select-mutate: 40  # Ch 7: 2775 words, 74 code lines (18 live 
 tidyverse-summarize-group-by: 35  # Ch 8: 2900 words, 88 code lines (11 live boxes), 0 figures, 3 tables
 tidyverse-ggplot: 45  # Ch 9: 3274 words, 115 code lines (16 live boxes), 0 figures, 3 tables
 thematic-maps-tmap: 35  # Ch 10: 2762 words, 91 code lines (0 live boxes), 15 figures, 2 tables
-geographic-information: 35  # Ch 11: 3800 words, 40 code lines (2 live boxes), 5 figures, 5 tables
+geographic-information: 45  # Ch 11: 5546 words, 53 code lines (3 live boxes), 5 figures, 5 tables
 location-coordinate-systems: 45  # Ch 12: 5439 words, 57 code lines (7 live boxes), 3 figures, 3 tables
 census-data-apis: 45  # Ch 13: 4715 words, 136 code lines (0 live boxes), 5 figures, 10 tables
 arcpullr: 15  # Ch 14: 1884 words, 12 code lines (0 live boxes), 5 figures, 1 tables
