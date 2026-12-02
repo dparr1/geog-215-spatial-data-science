@@ -22,6 +22,10 @@ project:
     # Course calendar that students subscribe to from schedule.qmd (both
     # made by scripts/make-schedule.py from data/schedule-spring-2027.json).
     - calendar/*.ics
+    # Semester Checklist downloads and script (scripts/make-checklist.py).
+    - downloads/*.docx
+    - downloads/*.pdf
+    - assets/checklist.js
 
 book:
   title: "Introduction to Spatial Data Science"
@@ -62,6 +66,8 @@ format:
       - assets/grade-table.css
       # Class cards on the schedule page (schedule.qmd).
       - assets/schedule.css
+      # Semester Checklist page (checklist.qmd).
+      - assets/checklist.css
       # Reader-chosen font and text size ("Aa" menu by search).
       - assets/reader-settings.css
       # Book cover beside the Welcome text (index.qmd).
