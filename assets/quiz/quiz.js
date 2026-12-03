@@ -97,9 +97,45 @@
   const reduceMotion = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- Cartoon Dave, who cheers on right answers ----------------------------
-  // Inline so quiz.css can animate it (pop in, bob, blink) and so it needs no
-  // extra file path on quiz pages at different depths.
+  // ---- The quiz dragon, who reacts to each answer -----------------------------
+  // Transparent cutouts in assets/quiz/img/ (from David's drawings), animated by
+  // quiz.css: the happy dragon hops and waves on right answers, the sad one
+  // slumps and sheds a tear on wrong ones. The path comes from this script's
+  // own URL, so it works on quiz pages at any depth.
+  const IMG_BASE = new URL("img/", (document.currentScript && document.currentScript.src) || location.href).href;
+  const DRAGONS = {
+    happy: { src: IMG_BASE + "dragon-happy.webp", alt: "Cartoon green dragon smiling and waving" },
+    sad: { src: IMG_BASE + "dragon-sad.webp", alt: "Cartoon green dragon looking sad" },
+  };
+  // Load both now so the first reaction appears without a delay.
+  Object.values(DRAGONS).forEach((d) => { const i = new Image(); i.src = d.src; });
+  const dragonHtml = (mood) => `<span class="sds-q-dragon">` +
+    `<img class="sds-q-dragon-img" src="${DRAGONS[mood].src}" alt="${DRAGONS[mood].alt}" width="372" height="420" decoding="async">` +
+    (mood === "sad"
+      ? `<span class="sds-q-tear" aria-hidden="true"></span>`
+      : `<span class="sds-q-sparkle" aria-hidden="true"></span><span class="sds-q-sparkle" aria-hidden="true"></span>`) +
+    `</span>`;
+
+  // End of the quiz: cartoon Dave (drawn from David's photo: cap, grey beard,
+  // two-tone raglan shirt) jumping with both arms up, beside the happy dragon.
+  // The arms are added around the same face used before, so the face stays as
+  // David approved it; quiz.css pumps the arms and makes them both hop.
+  const CHEER_ARMS = [
+    ["sds-q-arm sds-q-arm-l", "M27 112 L11 85 L5 57", 4, 49],
+    ["sds-q-arm sds-q-arm-r", "M93 112 L109 85 L115 57", 116, 49],
+  ].map(([cls, d, hx, hy]) => `<g class="${cls}">
+      <path d="${d}" fill="none" stroke="#4a5466" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="${hx}" cy="${hy}" rx="7.5" ry="8.5" fill="#f3c4a8"/>
+      <path d="M${hx - 5} ${hy - 4} q5 -3 10 0" fill="none" stroke="#d99a7e" stroke-width="1.1" stroke-linecap="round"/></g>`).join("");
+  const daveCheerSvg = () => coachSvg("happy")
+    .replace(/class="sds-q-coach-svg" viewBox="0 0 120 130" role="img" aria-label="[^"]*"/,
+      'class="sds-q-coach-svg sds-q-dave-cheer" viewBox="-14 4 148 126" aria-hidden="true"')
+    .replace(/(<svg[^>]*>)/, "$1" + CHEER_ARMS);
+  const finishHtml = () =>
+    `<span class="sds-q-celebrate" role="img" aria-label="Cartoon of Dr. Parr cheering with the green dragon">${daveCheerSvg()}${dragonHtml("happy").replace(/alt="[^"]*"/, 'alt=""')}</span>`;
+
+  // ---- Cartoon Dave, who joins the dragon on the end-of-quiz screen ----------
+  // Inline so quiz.css can animate it (pop in, bob, blink).
   // The face changes with the mood: raised brows and a big smile when right,
   // worried brows and a frown when wrong.
   const COACH_FACES = {
@@ -152,8 +188,8 @@
     "That's OK, you'll get it!", "Shake it off!", "Almost!"];
   const lastLine = { happy: -1, sad: -1 };
 
-  // mood is "happy" or "sad"; text defaults to a random line for that mood,
-  // never the same one twice in a row.
+  // mood is "happy" or "sad" (the dragon) or "finish" (Dave and the dragon);
+  // text defaults to a random line for that mood, never the same one twice in a row.
   function coach(mood, text) {
     if (text == null) {
       const lines = mood === "sad" ? CONSOLES : CHEERS;
@@ -163,10 +199,10 @@
       text = lines[i];
     }
     return el("div", { class: "sds-q-coach is-" + mood },
-      coachSvg(mood) + `<div class="sds-q-bubble">${esc(text)}</div>`);
+      (mood === "finish" ? finishHtml() : dragonHtml(mood)) + `<div class="sds-q-bubble">${esc(text)}</div>`);
   }
 
-  // What cartoon Dave says on the end-of-quiz screen.
+  // What Dave and the dragon say on the end-of-quiz screen.
   const FINISH_CHEERS = {
     perfect: ["Perfect score! Way to go!", "Flawless! I'm impressed!", "Every one right the first time!"],
     great: ["Great work! Keep it up!", "Way to go! You've got this!", "Nice job sticking with it!"],
@@ -831,7 +867,7 @@
         <div class="sds-q-actions">
           <button type="button" class="sds-q-btn sds-q-primary">New quiz</button>
         </div>`);
-      card.prepend(coach("happy", lines[Math.floor(Math.random() * lines.length)]));
+      card.prepend(coach("finish", lines[Math.floor(Math.random() * lines.length)]));
       const again = card.querySelector("button");
       again.addEventListener("click", () => this.start());
       this.root.appendChild(card);

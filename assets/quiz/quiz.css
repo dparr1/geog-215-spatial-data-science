@@ -186,16 +186,34 @@
 .sds-q-later { font-size: 0.88rem; color: var(--q-muted); }
 @keyframes sds-q-slide { from { transform: translateY(8px); opacity: 0; } }
 
-/* Cartoon Dave and his speech bubble, on right answers */
+/* The quiz dragon and its speech bubble, after each answer (quiz.js dragonHtml) */
 .sds-q-coach { flex: 1 1 100%; display: flex; align-items: flex-end; gap: 12px; margin-top: -4px; }
-.sds-q-coach-svg {
-  flex: none; width: 84px; height: 91px; overflow: visible; transform-origin: 50% 100%;
+.sds-q-dragon {
+  position: relative; flex: none; width: 96px; height: 108px; transform-origin: 50% 100%;
   animation: sds-q-coach-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
-             sds-q-coach-bob 0.8s 0.55s ease-in-out 3;
+             sds-q-dragon-hop 0.55s 0.5s ease-in-out 2;
 }
-.sds-q-coach-eye {
-  transform-box: fill-box; transform-origin: center;
-  animation: sds-q-blink 3.2s 1.4s 3;
+.sds-q-dragon-img {
+  display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 100%;
+  animation: sds-q-dragon-wave 0.9s 1.6s ease-in-out 2;
+}
+/* Two little sparkles twinkle by the happy dragon's head */
+.sds-q-sparkle {
+  position: absolute; width: 14px; height: 14px; background: #ffd340;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: sds-q-twinkle 0.9s 0.6s ease-in-out 3 both;
+}
+.sds-q-sparkle:first-of-type { left: -4px; top: 8px; }
+.sds-q-sparkle:last-of-type { right: -2px; top: 0; width: 10px; height: 10px; animation-delay: 0.9s; }
+@keyframes sds-q-dragon-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(0) scale(1.08, 0.9); }
+  50% { transform: translateY(-14px) scale(0.95, 1.06); }
+  80% { transform: translateY(0) scale(1.05, 0.95); }
+}
+@keyframes sds-q-dragon-wave { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes sds-q-twinkle {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; }
 }
 .sds-q-bubble {
   position: relative; margin-bottom: 44px; padding: 8px 16px;
@@ -209,23 +227,66 @@
   background: #fff; border-left: 2px solid var(--q-right-border); border-bottom: 2px solid var(--q-right-border);
   transform: rotate(45deg);
 }
-/* Wrong answer: red bubble, and a slow head droop instead of the happy bob */
-.sds-q-coach.is-sad .sds-q-coach-svg {
+/* Wrong answer: red bubble, and the sad dragon slumps, sways, and sheds a tear */
+.sds-q-coach.is-sad .sds-q-dragon {
   animation: sds-q-coach-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both,
-             sds-q-coach-droop 1.4s 0.5s ease-in-out both;
+             sds-q-dragon-slump 0.9s 0.5s ease-in-out both;
+}
+.sds-q-coach.is-sad .sds-q-dragon-img { animation: sds-q-dragon-sway 2.2s 1.1s ease-in-out 2; }
+.sds-q-tear {
+  position: absolute; left: 55%; top: 31%; width: 7px; height: 10px;
+  background: #4b9cd3; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  clip-path: polygon(50% 0, 100% 55%, 100% 100%, 0 100%, 0 55%);
+  animation: sds-q-tear 1.6s 0.9s ease-in 2 both;
 }
 .sds-q-coach.is-sad .sds-q-bubble {
   color: var(--q-wrong); border-color: var(--q-wrong-border); box-shadow: 0 3px 0 var(--q-wrong-border);
 }
 .sds-q-coach.is-sad .sds-q-bubble::after { border-color: var(--q-wrong-border); }
-@keyframes sds-q-coach-droop {
-  30% { transform: rotate(-5deg); } 60% { transform: rotate(4deg); } 100% { transform: translateY(3px) rotate(-2deg); }
+@keyframes sds-q-dragon-slump {
+  40% { transform: translateY(2px) scale(1.03, 0.93); } 100% { transform: translateY(3px) scale(1.02, 0.96); }
+}
+@keyframes sds-q-dragon-sway { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes sds-q-tear {
+  0% { transform: translateY(0) scale(0.3); opacity: 0; }
+  20% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(26px) scale(0.8); opacity: 0; }
 }
 
-/* Bigger and centred on the end-of-quiz screen */
+/* End of the quiz: cartoon Dave celebrating beside the dragon, bigger and centred */
 .sds-q-done .sds-q-coach { justify-content: center; margin: 0 0 14px; }
-.sds-q-done .sds-q-coach-svg { width: 120px; height: 130px; }
-.sds-q-done .sds-q-bubble { margin-bottom: 70px; white-space: normal; max-width: 15em; text-align: left; }
+.sds-q-celebrate { flex: none; display: flex; align-items: flex-end; gap: 0; }
+.sds-q-celebrate .sds-q-dave-cheer { width: 151px; height: 129px; animation-name: sds-q-coach-in, sds-q-dave-jump; animation-duration: 0.5s, 0.7s; animation-iteration-count: 1, 4; }
+.sds-q-celebrate .sds-q-dragon { width: 124px; height: 140px; margin-left: -10px; animation-iteration-count: 1, 5; animation-delay: 0s, 0.85s; }
+.sds-q-celebrate .sds-q-dragon-img { animation-delay: 3.8s; }
+/* Arms pump while cartoon Dave jumps */
+.sds-q-arm { transform-box: fill-box; animation: sds-q-arm-pump 0.35s 0.5s ease-in-out 8 alternate; }
+.sds-q-arm-l { transform-origin: 85% 95%; }
+.sds-q-arm-r { transform-origin: 15% 95%; animation-name: sds-q-arm-pump-r; }
+@keyframes sds-q-arm-pump { to { transform: rotate(-14deg); } }
+@keyframes sds-q-arm-pump-r { to { transform: rotate(14deg); } }
+@keyframes sds-q-dave-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(0) scale(1.05, 0.93); }
+  50% { transform: translateY(-16px) scale(0.97, 1.04); }
+  80% { transform: translateY(0) scale(1.03, 0.97); }
+}
+.sds-q-done .sds-q-bubble { margin-bottom: 80px; white-space: normal; max-width: 13em; text-align: left; }
+@media (max-width: 520px) {
+  .sds-q-celebrate .sds-q-dave-cheer { width: 113px; height: 97px; }
+  .sds-q-celebrate .sds-q-dragon { width: 92px; height: 104px; }
+  .sds-q-done .sds-q-coach { flex-wrap: wrap; }
+  .sds-q-done .sds-q-bubble { margin-bottom: 0; }
+}
+.sds-q-coach-svg {
+  flex: none; overflow: visible; transform-origin: 50% 100%;
+  animation: sds-q-coach-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+             sds-q-coach-bob 0.8s 0.55s ease-in-out 4;
+}
+.sds-q-coach-eye {
+  transform-box: fill-box; transform-origin: center;
+  animation: sds-q-blink 3.2s 1.4s 3;
+}
 @keyframes sds-q-coach-in { from { transform: translateY(40px) scale(0.3); opacity: 0; } }
 @keyframes sds-q-coach-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
 @keyframes sds-q-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
