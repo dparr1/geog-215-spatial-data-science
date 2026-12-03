@@ -15,7 +15,7 @@
 University of North Carolina at Chapel Hill · Spring 2027
 
 ::: {.callout-note appearance="simple"}
-Dates are subject to change. Changes to course dates are announced in class, on Canvas, and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first).
+Dates are subject to change. Changes to course dates are announced in class, on Canvas, and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
 :::
 
 Exercises, slides, and projects are on **Canvas**, and announcements and discussion are on **Microsoft Teams** (the link is below and on Canvas).
@@ -29,6 +29,8 @@ Exercises, slides, and projects are on **Canvas**, and announcements and discuss
 **Zoom:** [unc.zoom.us/my/daveparr](https://unc.zoom.us/my/daveparr)\
 **Office hours:** Mondays 10–11 am (in my office), Tuesdays 4–5 pm (Zoom), Wednesdays 1:30–2:30 pm (in my office)
 
+Note that I won't have office hours on Wellness Days or other days with no classes.
+
 Teaching assistants and undergraduate learning assistants also hold office hours each week: see the [Office Hours](office-hours.qmd) page. Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
 
 ## Course essentials
@@ -38,7 +40,7 @@ Teaching assistants and undergraduate learning assistants also hold office hours
 - **Meeting dates:** January 6 to April 28, 2027
 - **Location:** Greenlaw Hall Rm 101
 - **Assignments, readings, and more:** Canvas
-- **Discussion board:** [Microsoft Teams: GEOG 215 Spring Spatial Data Science (Parr)](https://teams.microsoft.com/l/team/19%3AcR2PojwyMX_dCBAjwq_f59HSVDP0RAOKcrEUtlSXFk81%40thread.tacv2/conversations?groupId=35041006-1e26-4164-bbdd-b6bfa3fc28fd&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
+- **Discussion board:** [Microsoft Teams: GEOG 215 Spring 2027 Spatial Data Science (Parr)](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
 - **Final exam time (Project 4 presentations):** Wednesday, April 28, 2027, 8–11 am, in our classroom
 - **Credit hours:** 3
 - **Prerequisites and corequisites:** None
@@ -56,7 +58,7 @@ This course will introduce students to data science with a focus on spatial (geo
 The course has six units. Each unit goes with a part of the [textbook](preface.qmd), and each of Units 1 to 5 ends with an exam.
 
 | Unit | In the textbook | Exams and projects |
-|:--|:--|:--|
+|:-----------------------|:-----------------------|:-----------------------|
 | **1. R and Spatial Data Science** | Chapters 1 to 5: [What is Spatial Data Science?](chapters/intro-spatial-data-science.qmd), [R, RStudio, and R Markdown](chapters/r-rstudio-rmarkdown.qmd), [R Basics](chapters/r-basics.qmd), [Indexing Vectors and Data Frames](chapters/indexing-vectors-data-frames.qmd), [Blocks, Loops, and Functions](chapters/blocks-loops-functions.qmd) | Exam 1: Monday, January 25 |
 | **2. Into the Tidyverse** | Chapters 6 to 9: [glimpse, filter, and the Pipe](chapters/tidyverse-filter-pipe.qmd), [arrange, distinct, select, and mutate](chapters/tidyverse-arrange-select-mutate.qmd), [summarize, group_by, and drop_na](chapters/tidyverse-summarize-group-by.qmd), [Graphs with ggplot2](chapters/tidyverse-ggplot.qmd) | Exam 2: Wednesday, February 10<br>Project 1: Tell a Story with Data (Units 1 and 2) |
 | **3. Maps and Geographic Data** | Chapters 10 to 14: [Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd), [What Is Geographic Data?](chapters/geographic-information.qmd), [Location and Coordinate Systems](chapters/location-coordinate-systems.qmd), [Census Data and APIs](chapters/census-data-apis.qmd), [ArcGIS Data with arcpullr](chapters/arcpullr.qmd) | Exam 3: Wednesday, March 3<br>Project 2: Map Contest with Online Data |
@@ -69,7 +71,7 @@ The course has six units. Each unit goes with a part of the [textbook](preface.q
 These are the key dates. The [Schedule](schedule.qmd) page has the plan for every class, and you can add it to your own calendar.
 
 | Date | Event |
-|:--|:--|
+|:-----------------------------------|:-----------------------------------|
 | Wednesday, January 6 | First day of class |
 | Monday, January 18 | Martin Luther King, Jr. Day holiday, no class |
 | **Monday, January 25** | **Exam 1 in class** |
@@ -88,7 +90,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 
 ### Exercise and project deadlines
 
-All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each project has milestones and a final due date (see the project sheet). Exercises and projects have the same late policy: the first 4 days late are free, and after that late work costs tokens (see [Late work](#late-work)).
+All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each project has milestones and a final due date (see the project sheet). The late policy for Exercises is that the first 4 days late are free, and after that late work costs Tokens (see [Late work](#late-work)). Project late policies depend on the project part - see Project instructions for late rules.
 
 ## Learning objectives
 
@@ -146,17 +148,39 @@ The course [textbook](preface.qmd) is on this site, and other readings are poste
 
 ## Class expectations
 
-Slides will usually be posted on Canvas, although they may not always be available before class, and some content may only be available during class. Check Canvas regularly.
+This class is built around 4 core principles (see below). To honor those principles, the expectations for students is that you'll engage honestly in the class, work to support your classmates. Your engagement is measured by how effectively you help the people sitting next to you as much as your individual work.
 
-Readings are on this site or on Canvas, as PDFs or links to online pages. They include both general reading about data and analysis and tutorials with instructions for accomplishing various tasks. The expectation is that you read them and can summarize their main points.
+**Our Core Principles**
 
-Class sessions consist of lecture, discussion, individual and group exercises, and "free" work time, in proportions that vary from session to session.
+- **Learning Over Grades:** Grades are, at best, a snapshot of your work in a single semester, whereas genuine learning is a lifelong process of growth and understanding. Prioritize mastering the concepts over chasing points.
 
-Active attendance is expected. Being an active participant in the classroom is a privilege and responsibility that includes contributing to class discussion, being present, and engaging in the critical thinking processes of the class.
+- **Process Over Product:** There is no such thing as perfection in technical work. Focus on refining how you approach problems, debug errors, and think through workflows—not just on the final output.
 
-Students do best when they are actively engaged to develop *mastery* in the material, have a *personal connection* to what they are learning, and are *socially connected* to learning with their peers. Learn the concepts and practices of spatial data science, but more importantly, think about how to apply them to your own career path and life goals. Along the way, build relationships with your instructors and your classmates.
+- **Curiosity Over Content:** Facts and technical methods matter, but a willingness to ask meaningful, deep questions matters more. *Why* is the most important letter in the alphabet—bring your curiosity to every dataset and problem.
 
-Like playing the piano, we can talk about spatial data science, but you won't improve unless you practice, Practice, PRACTICE! Set aside time each week for the exercises. Spatial data science is not only software: it's a way of thinking about solving spatial problems that is used in many industries, government organizations, non-profits, and educational institutions.
+- **Collaboration Over Individual Effort:** Nobody masters complex tools alone, and the greatest purpose in a learning community is to make each other stronger. Reach out to your peers and your faculty early and often.
+
+**Expectations for Students**
+
+- **Arrive Prepared to Build:** Because our sessions focus on active inquiry rather than passive lectures, complete the readings and pre-class preparation before walking in. Coming ready lets us spend our time exploring *why* things work and supporting one another.
+
+- **Honor "Screens-Down" Time:** Understanding technology includes knowing when to step away from it. During conceptual discussions, problem-framing, and peer critiques, laptops close and phones go away so we can think clearly and connect face-to-face.
+
+- **Lift Up Your Peers:** Treat your classmates as collaborators, not competitors. Talk through bugs together, share discoveries out loud, and invest in helping the people around you succeed.
+
+- **Make the Work Personal:** Technical tools come alive when you connect them to questions you genuinely care about. Bring your own perspective, local observations, and curiosity into our exercises so your work reflects what matters to you.
+
+**Expectations for Professor Parr and the Teaching Assistants**
+
+- **Feedback That Fuels Growth (Learning Over Grades):** You will receive actionable, timely feedback focused on helping you understand *how* to improve—not just a number attached to a rubric. We treat mistakes, broken code, and early drafts as normal steps in learning rather than permanent verdicts on your ability.
+
+<!-- -->
+
+- **Coaching Over Fixing (Process Over Product):** When you get stuck, we will not simply hand you the corrected code or the final answer. Instead, we will walk through your workflow with you, ask diagnostic questions, and model how to debug and reason through complex problems so your problem-solving process grows stronger.
+
+- **Welcoming Your Questions (Curiosity Over Content):** There are no "dumb" or off-script questions here. We commit to honoring your curiosity, explaining the *why* behind technical methods, and leaving room in class to explore questions that connect to your own interests and real-world observations.
+
+- **Accessible, Human Support (Collaboration Over Individual Effort):** You should never feel like you are struggling alone. Your professor and TAs will maintain approachable office hours, respond reliably to messages, and actively foster a classroom culture where asking for help is normalized and respected.
 
 ## Grading: how this class works
 
@@ -185,7 +209,7 @@ Final grades are awarded by the bundles below. You must meet **every** requireme
 
 ::: grade-bundles
 | Final grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
-|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
+|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
 | A | 18 | 4 | 2 | 2 | 90% on 4 | 3 |
 | A- | 17 | 4 | 1 | 2 | 85% on 4 | 4 |
 | B+ | 15✩ | 3 | 0 | 1 | 80% on 4 | 5 |
@@ -215,23 +239,19 @@ Most students need about 1 hour to complete an exercise, though some need longer
 
 ### Projects and presentations
 
-Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of four students who give each other feedback), and each project has milestones along the way. All four projects count the same.
+Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of four students who give each other support and feedback), and each project has milestones along the way. All four projects count the same.
 
-Every quad presents at Project 4, during our final exam time (Wednesday, April 28, 8–11 am). The Project 1 to 3 presentations are split among the quads, so each quad presents at one of those three sessions; the instructor assigns the sessions at the Project 1 kickoff. At each session, one member of each presenting quad is drawn at random to present their own project, and every member of that quad who meets the Presentation part of the rubric gets credit for the presentation. That way every student can reach the two presentations an A needs.
+Each project also has project presentations, and every student will have the opportunity to present at least twice. For an A in the class, you need at least 2 presentations. Presentations may be in front of the entire class, or they may be for smaller groups.
 
-For an A in the class, you also need all four projects at Satisfactory or better, with at least two at *Excellent*. See the instructions in each project for more guidance!
+For an A in the class, you also need all four projects at *Satisfactory* or better, with at least two at *Excellent*. A *Satisfactory* project is one where you meet the requirements for a solid project. An *Excellent* project is one that includes meeting the milestones and supporting your quad with meaningful feedback along the way. See the instructions in each project for more guidance!
 
 ### Exams
 
-There are five **exams**, one at the end of each of Units 1 to 5. Each exam takes the first 30 minutes of a class meeting: Monday, January 25; Wednesday, February 10; Wednesday, March 3; Monday, March 22; and Friday, April 16. There is no written final exam; our final exam time is used for Project 4 presentations.
+There are five **exams**, one at the end of each of Units 1 to 5. Each exam takes the first 30 minutes of a class meeting. There is no written final exam; our final exam time is used for Project 4 presentations.
 
-Attendance at exams is mandatory. Exceptions are allowed only for University Approved Absences or allowances from the instructor given *before* the scheduled exam. Students who miss an exam will not receive points for that exam. The grade bundles look at your combined exam scores (for example, an A needs higher than 90% on 4 of the 5 exams).
+Attendance at exams is mandatory. Exceptions are allowed only for University Approved Absences or allowances from the instructor given *before* the scheduled exam. Students who miss an exam will not receive points for that exam.
 
-### Feedback
-
-In many college classes, grades and feedback are confused and conflated. Meaningful, timely feedback that is designed to improve your ability is far more useful than a grade. One of the goals of this grading system is to separate grades and feedback, to focus feedback on what is important, and to give you an opportunity to improve your work.
-
-My goal is a quick turnaround on feedback for your exercises and projects. To give you meaningful, timely feedback, I focus on the key ideas, themes, and specifics that will most improve your work. I may not assess every aspect of your work, but will instead look for the specific items related to the learning objectives of the assessment. Use that feedback to revise your work or improve future work. If you have questions about specific items, email me or visit office hours.
+The grade bundles look at your combined exam scores (for example, an A needs higher than 90% on 4 of the 5 exams). For example, if you receive 100% on Exam 1 and Exam2 and 80% on Exam 3 and Exam 4, the average is 90%, which means that you've met the requirement. Students who score 90% or better on the first four exams do not need to take Exam 5.
 
 ### Revising work
 
@@ -246,6 +266,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 **Earn tokens by:**
 
 - Being in the course: every student starts with 1 token.
+- Turning in Exercises three or more days early.
 - Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
 - Coming to class and using Poll Everywhere to answer questions and participate.
 - At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
@@ -257,7 +278,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 - Replace an absence from class (2 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
-### Late work
+### Late work {#late-work}
 
 The deadline for exercises and projects is **5 pm Eastern** on Canvas, in the right assignment upload. You can use tokens to turn work in late.
 

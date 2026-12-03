@@ -25,14 +25,13 @@ Subscribe once and every class, exam, presentation, and due date appears in your
 [Subscribe on this device](webcal://geog215.org/calendar/geog215-spring-2027.ics){.btn .btn-primary .btn-sm role="button"} [Download the .ics file](calendar/geog215-spring-2027.ics){.btn .btn-outline-primary .btn-sm role="button" download="geog215-spring-2027.ics"}
 :::
 
-::: {.panel-tabset}
-
+::: panel-tabset
 ## Google Calendar
 
-1. Copy the calendar link above.
-2. On a computer, open [Google Calendar](https://calendar.google.com).
-3. Next to **Other calendars** on the left, click **+**, then **From URL**.
-4. Paste the link and click **Add calendar**.
+1.  Copy the calendar link above.
+2.  On a computer, open [Google Calendar](https://calendar.google.com).
+3.  Next to **Other calendars** on the left, click **+**, then **From URL**.
+4.  Paste the link and click **Add calendar**.
 
 It then shows up on your phone too. If it doesn't, open the Google Calendar app's settings, tap the GEOG 215 calendar, and turn on **Sync**.
 
@@ -40,9 +39,9 @@ It then shows up on your phone too. If it doesn't, open the Google Calendar app'
 
 **Outlook on the web or the new Outlook (UNC Microsoft 365):**
 
-1. Copy the calendar link above.
-2. Open the **Calendar**, then choose **Add calendar** and **Subscribe from web**.
-3. Paste the link, name it "GEOG 215", and click **Import**.
+1.  Copy the calendar link above.
+2.  Open the **Calendar**, then choose **Add calendar** and **Subscribe from web**.
+3.  Paste the link, name it "GEOG 215", and click **Import**.
 
 **Classic Outlook for Windows:** in the Calendar, choose **Add Calendar**, then **From Internet**, paste the link, and click **OK**.
 
@@ -51,7 +50,6 @@ It then shows up on your phone too. If it doesn't, open the Google Calendar app'
 **iPhone or iPad:** tap **Subscribe on this device** above, then **Subscribe**. Or go to **Settings**, **Apps**, **Calendar**, **Calendar Accounts**, **Add Account**, **Other**, **Add Subscribed Calendar**, and paste the link.
 
 **Mac:** in Calendar, choose **File**, then **New Calendar Subscription**, paste the link, and click **Subscribe**. Set **Auto-refresh** to every day so changes show up.
-
 :::
 
 Downloading the .ics file and importing it adds a copy that **won't** update when dates change, so subscribe with the link if you can.
@@ -63,7 +61,7 @@ Downloading the .ics file and importing it adds a copy that **won't** update whe
 Each project is built in steps (milestones), with peer review before the final version.
 
 | Project | Draws on | Milestones | Presentations |
-|:--|:--|:--|:--|
+|:-----------------|:-----------------|:-----------------|:-----------------|
 | **P1 Tell a Story with Data** | Units 1 to 2 (R, tidyverse, ggplot2) | Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Fri Feb 12 | Session 1: Mon Feb 15 |
 | **P2 Map Contest with Online Data** | Unit 3 (tmap, geographic data, CRS, Census, arcpullr) | Kickoff Wed Feb 17 · M1 topic + data source Mon Feb 22 · M2 draft map Mon Mar 1 · Final Fri Mar 5 | Session 2: Mon Mar 15 |
 | **P3 Spatial Analysis of a Place** | Unit 4 (joins, ESDA, spatial descriptive statistics) | Kickoff Fri Mar 19 · M1 question + joined data Wed Mar 24 · M2 ESDA draft Wed Mar 31 · Final Mon Apr 5 | Session 3: Wed Apr 7 |
@@ -73,13 +71,13 @@ Each project is built in steps (milestones), with peer review before the final v
 
 Each exam takes the first 30 minutes of class. There is no written final exam: the final exam slot is for Project 4 presentations.
 
-| Exam | Date | Covers |
-|:--|:--|:--|
-| **Exam 1** | Monday, January 25 | Unit 1, Ch 1 to 5 |
-| **Exam 2** | Wednesday, February 10 | Unit 2, Ch 6 to 9 |
-| **Exam 3** | Wednesday, March 3 | Unit 3, Ch 10 to 14 |
-| **Exam 4** | Monday, March 22 | Unit 4, Ch 15 to 17 |
-| **Exam 5** | Friday, April 16 | Unit 5, Ch 18 to 22 |
+| Exam       | Date                   | Covers              |
+|:-----------|:-----------------------|:--------------------|
+| **Exam 1** | Monday, January 25     | Unit 1, Ch 1 to 5   |
+| **Exam 2** | Wednesday, February 10 | Unit 2, Ch 6 to 9   |
+| **Exam 3** | Wednesday, March 3     | Unit 3, Ch 10 to 14 |
+| **Exam 4** | Monday, March 22       | Unit 4, Ch 15 to 17 |
+| **Exam 5** | Friday, April 16       | Unit 5, Ch 18 to 22 |
 
 ## Day by day {#sec-days}
 
@@ -87,16 +85,15 @@ Exam days and presentation sessions are highlighted.
 
 ### Week 1 · Jan 6 to 8 · Unit 1: R and Spatial Data Science
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, January 6]{.sds-class-day} [Class 1]{.sds-class-n}
 
 **In class:** Welcome and course tour (geog215.org, sign-in, specs grading). Activity: "Where is spatial data in your day?" mapping warm-up.
 
 **Read before class:** [Ch 1 Spatial Data Science](chapters/intro-spatial-data-science.qmd) (skim before or after class)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, January 8]{.sds-class-day} [Class 2]{.sds-class-n}
 
 **In class:** Setup clinic: install or update R and RStudio, then start the R Setup exercise together (download, open and knit an .Rmd; check your R version). Discussion: what makes something data science?
@@ -104,12 +101,11 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 2 R, RStudio and R Markdown](chapters/r-rstudio-rmarkdown.qmd)
 
 **Due by 5 pm:** Consent form and course survey (geog215.org)
-
 :::
 
 ### Week 2 · Jan 11 to 15
 
-::: {.sds-class}
+::: sds-class
 [Monday, January 11]{.sds-class-day} [Class 3]{.sds-class-n}
 
 **In class:** Activity: R as a calculator relay; objects and data types card sort. Quick check: everyone can knit.
@@ -117,45 +113,40 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 3 R Basics](chapters/r-basics.qmd)
 
 **Due by 5 pm:** Exercise: [R Setup](chapters/r-rstudio-rmarkdown-exercise.qmd) (Ch 2)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, January 13]{.sds-class-day} [Class 4]{.sds-class-n}
 
 **In class:** Activity: "Find the city" indexing puzzles in pairs (vectors and data frames).
 
 **Read before class:** [Ch 4 Indexing Vectors and Data Frames](chapters/indexing-vectors-data-frames.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, January 15]{.sds-class-day} [Class 5]{.sds-class-n}
 
 **In class:** Discussion: common error messages and how to read them. Exercise help session.
 
 **Due by 5 pm:** Exercise: [R Basics](chapters/r-basics-exercise.qmd) (Ch 3); Exercise: [Indexing](chapters/indexing-vectors-data-frames-exercise.qmd) (Ch 4)
-
 :::
 
 ### Week 3 · Jan 18 to 22 (Mon Jan 18 MLK Day, no class)
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, January 20]{.sds-class-day} [Class 6]{.sds-class-n}
 
 **In class:** Activity: write a function together (live coding); loops vs. vectorized code.
 
 **Read before class:** [Ch 5 Blocks, Loops and Functions](chapters/blocks-loops-functions.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, January 22]{.sds-class-day} [Class 7]{.sds-class-n}
 
 **In class:** Project 1 kickoff: brainstorm questions, browse candidate datasets. Unit 1 review game.
 
 **Due by 5 pm:** Exercise: [Blocks, Loops and Functions](chapters/blocks-loops-functions-exercise.qmd) (Ch 5)
-
 :::
 
 ### Week 4 · Jan 25 to 29 · Unit 2: Into the Tidyverse
@@ -164,19 +155,17 @@ Exam days and presentation sessions are highlighted.
 [Monday, January 25]{.sds-class-day} [Class 8]{.sds-class-n}
 
 **In class:** **EXAM 1** (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, January 27]{.sds-class-day} [Class 9]{.sds-class-n}
 
 **In class:** Activity: filter challenge on NC flights; translate English questions into filter() calls.
 
 **Read before class:** [Ch 6 glimpse, filter and the Pipe](chapters/tidyverse-filter-pipe.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, January 29]{.sds-class-day} [Class 10]{.sds-class-n}
 
 **In class:** Activity: arrange/select/mutate speed round. P1 work time: check your dataset loads.
@@ -184,36 +173,32 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 7 arrange, distinct, select and mutate](chapters/tidyverse-arrange-select-mutate.qmd)
 
 **Due by 5 pm:** Exercise: [Filter and Pipe](chapters/tidyverse-filter-pipe-exercise.qmd) (Ch 6); Exercise: [Arrange, Select, Mutate](chapters/tidyverse-arrange-select-mutate-exercise.qmd) (Ch 7); P1 Milestone 1: question + dataset
-
 :::
 
 ### Week 5 · Feb 1 to 5
 
-::: {.sds-class}
+::: sds-class
 [Monday, February 1]{.sds-class-day} [Class 11]{.sds-class-n}
 
 **In class:** Activity: group_by/summarize "which airport is worst?" debate with evidence.
 
 **Read before class:** [Ch 8 summarize, group_by and drop_na](chapters/tidyverse-summarize-group-by.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, February 3]{.sds-class-day} [Class 12]{.sds-class-n}
 
 **In class:** Activity: graph makeover, critique a bad chart and rebuild it in ggplot2.
 
 **Read before class:** [Ch 9 Graphs with ggplot2](chapters/tidyverse-ggplot.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, February 5]{.sds-class-day} [Class 13]{.sds-class-n}
 
 **In class:** P1 peer review in small groups (draft wrangling + one graph), using the rubric.
 
 **Due by 5 pm:** Exercise: [Summarize and Group](chapters/tidyverse-summarize-group-by-exercise.qmd) (Ch 8); Exercise: [Graphs](chapters/tidyverse-ggplot-exercise.qmd) (Ch 9); P1 Milestone 2: draft for peer review
-
 :::
 
 ### Week 6 · Feb 8 to 12 (Mon Feb 8 Well-Being Day, no class) · Unit 3: Maps and Geographic Data
@@ -224,16 +209,14 @@ Exam days and presentation sessions are highlighted.
 **In class:** **EXAM 2** (30 min, Unit 2, Ch 6 to 9). Then: map critique, what makes a good thematic map?
 
 **Read before class:** [Ch 10 Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, February 12]{.sds-class-day} [Class 15]{.sds-class-n}
 
 **In class:** Activity: tmap studio, recreate a published map with tm_polygons and classification styles.
 
 **Due by 5 pm:** Exercise: [Thematic Maps](chapters/thematic-maps-tmap-exercise.qmd) (Ch 10); PROJECT 1 FINAL due
-
 :::
 
 ### Week 7 · Feb 15 to 19
@@ -242,19 +225,17 @@ Exam days and presentation sessions are highlighted.
 [Monday, February 15]{.sds-class-day} [Class 16]{.sds-class-n}
 
 **In class:** **PRESENTATION SESSION 1** (about a third of the quads): Project 1 lightning talks (3 min each, one graph + one finding).
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, February 17]{.sds-class-day} [Class 17]{.sds-class-n}
 
 **In class:** Activity: points, lines, polygons, rasters sorting game; inspect sf objects. Project 2 kickoff.
 
 **Read before class:** [Ch 11 What Is Geographic Data?](chapters/geographic-information.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, February 19]{.sds-class-day} [Class 18]{.sds-class-n}
 
 **In class:** Activity: "Measure NC" with different CRSs; why do the areas disagree?
@@ -262,12 +243,11 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 12 Location and Coordinate Systems](chapters/location-coordinate-systems.qmd)
 
 **Due by 5 pm:** Exercise: [Geographic Data](chapters/geographic-information-exercise.qmd) (Ch 11); Exercise: [Coordinate Systems](chapters/location-coordinate-systems-exercise.qmd) (Ch 12)
-
 :::
 
 ### Week 8 · Feb 22 to 26
 
-::: {.sds-class}
+::: sds-class
 [Monday, February 22]{.sds-class-day} [Class 19]{.sds-class-n}
 
 **In class:** Activity: Census variable scavenger hunt with load_variables(); MOE discussion.
@@ -275,36 +255,32 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 13 Census Data and APIs](chapters/census-data-apis.qmd)
 
 **Due by 5 pm:** P2 Milestone 1: topic + online data source
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, February 24]{.sds-class-day} [Class 20]{.sds-class-n}
 
 **In class:** Activity: pull a layer from NC OneMap with arcpullr; compare APIs.
 
 **Read before class:** [Ch 14 ArcGIS Data with arcpullr](chapters/arcpullr.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, February 26]{.sds-class-day} [Class 21]{.sds-class-n}
 
 **In class:** P2 work session: get your data downloading and projected. Unit 3 review.
 
 **Due by 5 pm:** Exercise: [Census Data](chapters/census-data-apis-exercise.qmd) (Ch 13); Exercise: [arcpullr](chapters/arcpullr-exercise.qmd) (Ch 14)
-
 :::
 
 ### Week 9 · Mar 1 to 5 · Unit 4 begins
 
-::: {.sds-class}
+::: sds-class
 [Monday, March 1]{.sds-class-day} [Class 22]{.sds-class-n}
 
 **In class:** P2 map critique: gallery of drafts, peer feedback on design and credits.
 
 **Due by 5 pm:** P2 Milestone 2: draft map
-
 :::
 
 ::: {.sds-class .sds-exam}
@@ -313,16 +289,14 @@ Exam days and presentation sessions are highlighted.
 **In class:** **EXAM 3** (30 min, Unit 3, Ch 10 to 14). Then: join puzzles, match tables by key.
 
 **Read before class:** [Ch 15 Joins: Attribute and Spatial](chapters/joins.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, March 5]{.sds-class-day} [Class 24]{.sds-class-n}
 
 **In class:** Activity: spatial join challenge (points in polygons). Discussion: what can go wrong in a join?
 
 **Due by 5 pm:** Exercise: [Joins](chapters/joins-exercise.qmd) (Ch 15); PROJECT 2 FINAL due
-
 :::
 
 ### Spring Break · Mar 8 to 12 · no class
@@ -333,19 +307,17 @@ Exam days and presentation sessions are highlighted.
 [Monday, March 15]{.sds-class-day} [Class 25]{.sds-class-n}
 
 **In class:** **PRESENTATION SESSION 2** (about a third of the quads): Project 2 map gallery walk with short pitches; class vote for best map.
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, March 17]{.sds-class-day} [Class 26]{.sds-class-n}
 
 **In class:** Activity: ESDA detective, summarize, plot and map the same variable; what does each view show?
 
 **Read before class:** [Ch 16 Exploratory Spatial Data Analysis](chapters/esda.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, March 19]{.sds-class-day} [Class 27]{.sds-class-n}
 
 **In class:** Activity: find the mean center and standard distance by hand, then in R. Project 3 kickoff.
@@ -353,7 +325,6 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 17 Spatial Descriptive Statistics](chapters/spatial-statistics.qmd)
 
 **Due by 5 pm:** Exercise: [ESDA](chapters/esda-exercise.qmd) (Ch 16); Exercise: [Spatial Statistics](chapters/spatial-statistics-exercise.qmd) (Ch 17)
-
 :::
 
 ### Week 11 · Mar 22 to 26 (Thu Mar 25 Well-Being Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science
@@ -362,10 +333,9 @@ Exam days and presentation sessions are highlighted.
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
 
 **In class:** **EXAM 4** (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip simulation.
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, March 24]{.sds-class-day} [Class 29]{.sds-class-n}
 
 **In class:** Activity: does income differ by region? Predict, then run ANOVA together.
@@ -373,30 +343,27 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 18 Comparing Groups: p-values and ANOVA](chapters/anova.qmd)
 
 **Due by 5 pm:** Exercise: [ANOVA](chapters/anova-exercise.qmd) (Ch 18); P3 Milestone 1: question + joined dataset
-
 :::
 
 ### Week 12 · Mar 29 to Apr 2
 
-::: {.sds-class}
+::: sds-class
 [Monday, March 29]{.sds-class-day} [Class 30]{.sds-class-n}
 
 **In class:** Activity: regression line guessing game; reading lm() output in groups.
 
 **Read before class:** [Ch 19 Linear Regression](chapters/regression.qmd)
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, March 31]{.sds-class-day} [Class 31]{.sds-class-n}
 
 **In class:** P3 peer review: ESDA draft and interpretation.
 
 **Due by 5 pm:** P3 Milestone 2: ESDA draft
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, April 2]{.sds-class-day} [Class 32]{.sds-class-n}
 
 **In class:** Writing workshop: turn results into claims; revise one P3 paragraph.
@@ -404,12 +371,11 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 20 Writing About Data and Science](chapters/writing-spatial-data-science.qmd)
 
 **Due by 5 pm:** Exercise: [Regression](chapters/regression-exercise.qmd) (Ch 19)
-
 :::
 
 ### Week 13 · Apr 5 to 9
 
-::: {.sds-class}
+::: sds-class
 [Monday, April 5]{.sds-class-day} [Class 33]{.sds-class-n}
 
 **In class:** Activity: who are my neighbors? Build queen vs. rook neighbors on paper, then in spdep.
@@ -417,17 +383,15 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 21 Distance and Neighborhoods](chapters/distance-neighborhoods.qmd)
 
 **Due by 5 pm:** PROJECT 3 FINAL due
-
 :::
 
 ::: {.sds-class .sds-present}
 [Wednesday, April 7]{.sds-class-day} [Class 34]{.sds-class-n}
 
 **In class:** **PRESENTATION SESSION 3** (about a third of the quads): Project 3 talks (3 min each, one map + one statistic).
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, April 9]{.sds-class-day} [Class 35]{.sds-class-n}
 
 **In class:** Activity: is it clustered? Moran's I and hot spots. Project 4 kickoff and team forming.
@@ -435,72 +399,64 @@ Exam days and presentation sessions are highlighted.
 **Read before class:** [Ch 22 Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd)
 
 **Due by 5 pm:** Exercise: [Distance and Neighborhoods](chapters/distance-neighborhoods-exercise.qmd) (Ch 21); Exercise: [Spatial Autocorrelation](chapters/spatial-autocorrelation-exercise.qmd) (Ch 22)
-
 :::
 
 ### Week 14 · Apr 12 to 16 · Unit 6: Next Steps
 
-::: {.sds-class}
+::: sds-class
 [Monday, April 12]{.sds-class-day} [Class 36]{.sds-class-n}
 
 **In class:** P4 proposal conferences in class (instructor circulates). Unit 5 review.
 
 **Due by 5 pm:** P4 Milestone 1: proposal
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, April 14]{.sds-class-day} [Class 37]{.sds-class-n}
 
 **In class:** Activity: dashboard tour, sketch a dashboard for your P4 data.
 
 **Read before class:** [Ch 23 Dashboards](chapters/dashboards.qmd)
-
 :::
 
 ::: {.sds-class .sds-exam}
 [Friday, April 16]{.sds-class-day} [Class 38]{.sds-class-n}
 
 **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: P4 work time.
-
 :::
 
 ### Week 15 · Apr 19 to 23
 
-::: {.sds-class}
+::: sds-class
 [Monday, April 19]{.sds-class-day} [Class 39]{.sds-class-n}
 
 **In class:** P4 work session: analysis help desk.
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Wednesday, April 21]{.sds-class-day} [Class 40]{.sds-class-n}
 
 **In class:** P4 peer review: full draft swap with rubric.
 
 **Due by 5 pm:** P4 Milestone 2: full draft
-
 :::
 
-::: {.sds-class}
+::: sds-class
 [Friday, April 23]{.sds-class-day} [Class 41]{.sds-class-n}
 
 **In class:** Discussion: careers, GIS courses and minors at UNC, where to go next.
 
 **Read before class:** [Ch 24 What's Next](chapters/whats-next.qmd)
-
 :::
 
 ### Week 16 · Apr 26 (last day of classes)
 
-::: {.sds-class}
+::: sds-class
 [Monday, April 26]{.sds-class-day} [Class 42]{.sds-class-n}
 
 **In class:** P4 practice run: rehearse talks in pairs with timing. Course wrap-up and evaluations.
 
 **Due by 5 pm:** P4 Milestone 3: slides for practice run
-
 :::
 
 ### Final exam period · Apr 28 to May 6
@@ -513,15 +469,14 @@ Exam days and presentation sessions are highlighted.
 **In class:** **PRESENTATION SESSION 4** (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.
 
 **Due by 8 am:** PROJECT 4 FINAL report + presentation
-
 :::
 
 ## Exercise due dates {#sec-exercises}
 
 Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens (see the [syllabus](syllabus.qmd#late-work)). Joins gets its extension to the Tuesday after spring break, and ANOVA to the next class day.
 
-| # | Exercise | Chapter | Due (5 pm) | Free extension until (5 pm) |
-|:-:|:--|:--|:--|:--|
+| \# | Exercise | Chapter | Due (5 pm) | Free extension until (5 pm) |
+|:-------------:|:--------------|:--------------|:--------------|:--------------|
 | 1 | [R Setup](chapters/r-rstudio-rmarkdown-exercise.qmd) | Ch 2 | Mon Jan 11 | Fri Jan 15 |
 | 2 | [R Basics](chapters/r-basics-exercise.qmd) | Ch 3 | Fri Jan 15 | Tue Jan 19 |
 | 3 | [Indexing](chapters/indexing-vectors-data-frames-exercise.qmd) | Ch 4 | Fri Jan 15 | Tue Jan 19 |
