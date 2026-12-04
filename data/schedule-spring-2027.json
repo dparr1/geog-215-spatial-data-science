@@ -41,7 +41,7 @@
       "what": "University holiday, no class"
     }
   ],
-  "intro": "How the course runs. Students read the textbook chapters on geog215.org before class and complete about two one-hour chapter exercises per week from Week 2 to Week 13 (20 in all, counting the Chapter 2 R Setup exercise, which is started in class on Fri Jan 8 and due Mon Jan 11). Class meetings are for activities, discussion, peer review and presentations, not lecture. Laptops are needed in class only on Wednesdays, the weekly lab day (plus the Fri Jan 8 setup clinic and the 30-minute Canvas exams). Mondays and Fridays are otherwise screen-free. There are 4 scaffolded projects, 5 thirty-minute exams (one per unit, Units 1 to 5) and 4 presentation sessions, the last in the final exam slot.",
+  "intro": "How the course runs. Students read the textbook chapters on geog215.org before class and complete about two one-hour chapter exercises per week from Week 2 to Week 13 (20 in all, counting the Chapter 2 R Setup exercise, which is started in class on Fri Jan 8 and due Mon Jan 11). Class meetings are for activities, discussion, peer review and presentations, not lecture. Laptops are needed in class only on Wednesdays, the weekly lab day (plus the Fri Jan 8 setup clinic). Mondays and Fridays are screen-free, and the 30-minute exams are on paper. There are 4 scaffolded projects, 5 thirty-minute exams (one per unit, Units 1 to 5) and 4 presentation sessions, the last in the final exam slot.",
   "projects": [
     {
       "project": "P1 Tell a Story with Data",
@@ -182,7 +182,7 @@
         {
           "class": "8",
           "day": "Mon Jan 25",
-          "laptop": "exam",
+          "laptop": "no",
           "in_class": "EXAM 1 (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?",
           "read": "",
           "due": []
@@ -256,7 +256,7 @@
         {
           "class": "15",
           "day": "Fri Feb 12",
-          "laptop": "exam",
+          "laptop": "no",
           "in_class": "EXAM 2 (30 min, Unit 2, Ch 6 to 9). Then: show and tell, same data, different map stories.",
           "read": "",
           "due": [
@@ -338,7 +338,7 @@
         {
           "class": "22",
           "day": "Mon Mar 1",
-          "laptop": "exam",
+          "laptop": "no",
           "in_class": "EXAM 3 (30 min, Unit 3, Ch 10 to 14). Then: P2 draft map swap, written feedback on printed drafts.",
           "read": "",
           "due": [
@@ -408,7 +408,7 @@
         {
           "class": "28",
           "day": "Mon Mar 22",
-          "laptop": "exam",
+          "laptop": "no",
           "in_class": "EXAM 4 (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip experiment with real coins.",
           "read": "",
           "due": []
@@ -517,7 +517,7 @@
         {
           "class": "38",
           "day": "Fri Apr 16",
-          "laptop": "exam",
+          "laptop": "no",
           "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.",
           "read": "",
           "due": []

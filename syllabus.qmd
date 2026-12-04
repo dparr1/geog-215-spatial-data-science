@@ -134,9 +134,9 @@ These are the types of questions you should be able to answer after completing t
 
 ## Computers and software
 
-You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic and the 30-minute exams, which you take on Canvas (laptops close again when you submit). The [Schedule](schedule.qmd) tags every class *Laptop day*, *Laptop for exam only* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
+You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic. The 30-minute exams are on paper. The [Schedule](schedule.qmd) tags every class *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
 
-- **Canvas** ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and exams, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
+- **Canvas** ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and exam scores, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
 - **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
@@ -247,7 +247,7 @@ For an A in the class, you also need all four projects at *Satisfactory* or bett
 
 ### Exams
 
-There are five **exams**, one at the end of each of Units 1 to 5. Each exam takes the first 30 minutes of a class meeting. There is no written final exam; our final exam time is used for Project 4 presentations.
+There are five **exams**, one at the end of each of Units 1 to 5. Each exam is on paper and takes the first 30 minutes of a class meeting. Bring a pen or pencil; no laptops or phones. There is no written final exam; our final exam time is used for Project 4 presentations.
 
 Attendance at exams is mandatory. Exceptions are allowed only for University Approved Absences or allowances from the instructor given *before* the scheduled exam. Students who miss an exam will not receive points for that exam.
 
