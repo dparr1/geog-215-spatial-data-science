@@ -154,7 +154,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, January 22]{.sds-class-day} [Class 7]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Project 1 kickoff: meet your quad, brainstorm questions (browse candidate datasets as homework). Unit 1 review game.
+[Screen-free]{.sds-laptop} **In class:** Project 1 kickoff: meet your quad, brainstorm questions (browse candidate datasets as homework). Learning experiments launch: design your first one. Unit 1 review game.
 
 **Due by 5 pm:** Exercise: [Blocks, Loops and Functions](chapters/blocks-loops-functions-exercise.qmd) (Ch 5)
 
@@ -210,7 +210,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, February 5]{.sds-class-day} [Class 13]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** P1 peer review in small groups with printed drafts (draft wrangling + one graph), using the rubric.
+[Screen-free]{.sds-laptop} **In class:** P1 peer review in small groups with printed drafts (draft wrangling + one graph), using the rubric. Also: learning experiment share (first 8 min).
 
 **Due by 5 pm:** Exercise: [Summarize and Group](chapters/tidyverse-summarize-group-by-exercise.qmd) (Ch 8); Exercise: [Graphs](chapters/tidyverse-ggplot-exercise.qmd) (Ch 9); P1 Milestone 2: draft for peer review
 
@@ -257,7 +257,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, February 19]{.sds-class-day} [Class 18]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Discussion: why did the NC areas disagree? Datums and projections. Pick your P2 topic with your quad.
+[Screen-free]{.sds-laptop} **In class:** Discussion: why did the NC areas disagree? Datums and projections. Pick your P2 topic with your quad. Also: learning experiment share (first 8 min).
 
 **Due by 5 pm:** Exercise: [Geographic Data](chapters/geographic-information-exercise.qmd) (Ch 11); Exercise: [Coordinate Systems](chapters/location-coordinate-systems-exercise.qmd) (Ch 12)
 
@@ -317,7 +317,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, March 5]{.sds-class-day} [Class 24]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Discussion: what can go wrong in a join? Last P2 check on paper.
+[Screen-free]{.sds-laptop} **In class:** Discussion: what can go wrong in a join? Last P2 check on paper. Also: learning experiment share (first 8 min).
 
 **Due by 5 pm:** Exercise: [Joins](chapters/joins-exercise.qmd) (Ch 15); PROJECT 2 FINAL due
 
@@ -346,7 +346,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, March 19]{.sds-class-day} [Class 27]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Activity: find the mean center and standard distance by hand (checked in R on the projector). Project 3 kickoff.
+[Screen-free]{.sds-laptop} **In class:** Activity: find the mean center and standard distance by hand (checked in R on the projector). Project 3 kickoff. Also: learning experiment share (first 8 min).
 
 **Read before class:** [Ch 17 Spatial Descriptive Statistics](chapters/spatial-statistics.qmd)
 
@@ -397,7 +397,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, April 2]{.sds-class-day} [Class 32]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft.
+[Screen-free]{.sds-laptop} **In class:** Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft. Also: learning experiment share (first 8 min).
 
 **Read before class:** [Ch 20 Writing About Data and Science](chapters/writing-spatial-data-science.qmd)
 
@@ -459,7 +459,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Friday, April 16]{.sds-class-day} [Class 38]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.
+[Screen-free]{.sds-laptop} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper. Learning experiment 6 report-back.
 
 :::
 
