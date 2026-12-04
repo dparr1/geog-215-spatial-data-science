@@ -130,6 +130,10 @@ filters:
   # "About N minutes to read" at the top of each numbered chapter, from
   # reading-times.yml (made by scripts/make-reading-times.py).
   - filters/reading-time/reading-time.lua
+  # PDF only: shrinks fixed-size images (mermaid diagrams, width="8in") that
+  # are wider or taller than the page, so they don't run off the edge.
+  - at: post-render
+    path: filters/pdf-fit-images/pdf-fit-images.lua
 
 webr:
   show-startup-message: false
