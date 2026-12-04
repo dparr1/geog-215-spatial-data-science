@@ -4,6 +4,7 @@
     {"day": "Wed Jan 6", "cat": "course", "text": "Sign in to geog215.org", "detail": "Use the access code from the first class. Signing in lets the site save your quiz answers and progress.", "link": "index.html"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Read the syllabus, the course policies, and the AI policy", "detail": "Pay special attention to how grade bundles, tokens, and the late policy work.", "link": "syllabus.html"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Add the course schedule to your calendar", "detail": "Subscribe once and every class, exam, and due date shows up in your own calendar.", "link": "schedule.html#sec-calendar"},
+    {"day": "Wed Jan 6", "cat": "course", "text": "Plan to bring your laptop on Wednesdays only", "detail": "Wednesday is lab day. Mondays and Fridays are screen-free, except the setup clinic on Fri Jan 8 and the 30-minute exams, which you take on Canvas. The Schedule page tags every class Laptop day or Screen-free.", "link": "schedule.html"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Get Poll Everywhere on your phone or laptop", "detail": "Used for attendance, in-class questions, and tokens.", "link": "https://pollev.com/drparr"},
     {"day": "Fri Jan 8", "cat": "setup", "text": "Install or update R and RStudio (Windows: also Rtools)", "detail": "Follow the install guide before class. If you get stuck, bring your laptop to the setup clinic in class on Fri Jan 8 and we'll fix it together.", "link": "install-r.html", "order": 0},
 
@@ -11,7 +12,7 @@
     {"day": "Fri Jan 29", "cat": "quad", "text": "Quad: team contract (Form A) and check-in 1 (Form C)", "detail": "The Facilitator turns these in once for the quad, with Milestone 1."},
     {"day": "Wed Feb 17", "cat": "quad", "text": "Project 1 peer evaluation (Form E)", "detail": "Rate yourself and each quadmate on how well they supported the quad. Confidential: only the instructor sees the ratings.", "time": "5 pm"},
     {"day": "Wed Mar 17", "cat": "quad", "text": "Project 2 peer evaluation (Form E)", "detail": "Rate yourself and each quadmate. Confidential.", "time": "5 pm"},
-    {"day": "Fri Apr 9", "cat": "quad", "text": "Project 3 peer evaluation (Form E)", "detail": "Rate yourself and each quadmate. Confidential.", "time": "5 pm"},
+    {"day": "Mon Apr 12", "cat": "quad", "text": "Project 3 peer evaluation (Form E)", "detail": "Rate yourself and each quadmate. Confidential.", "time": "5 pm"},
     {"day": "Sun Apr 11", "cat": "quad", "text": "If your quad re-formed for Project 4: new team contract (Form A)", "detail": "Only if your quad changed at the Project 4 kickoff."},
     {"day": "Fri Apr 30", "cat": "quad", "text": "Project 4 peer evaluation (Form E)", "detail": "Rate yourself and each quadmate. Confidential. This is the last task of the course.", "time": "11 am"},
 

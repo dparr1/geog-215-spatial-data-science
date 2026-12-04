@@ -29,35 +29,36 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:class-20270106@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270106T143000
 DTEND;TZID=America/New_York:20270106T152000
 SUMMARY:GEOG 215: Ch 1 Spatial Data Science
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Welcome and course tour (geog215.org\, sign-in\, spec
- s grading). Activity: "Where is spatial data in your day?" mapping warm-up
- .\n\nRead before class: Ch 1 Spatial Data Science (skim before or after cl
- ass)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptops optional today. In class: Welcome and course tour (geog
+ 215.org\, sign-in\, specs grading). Activity: "Where is spatial data in yo
+ ur day?" mapping warm-up.\n\nRead before class: Ch 1 Spatial Data Science 
+ (skim before or after class)\n\nFull schedule: https://geog215.org/schedul
+ e.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270108@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270108T143000
 DTEND;TZID=America/New_York:20270108T152000
-SUMMARY:GEOG 215: Ch 2 R\, RStudio and R Markdown
+SUMMARY:GEOG 215: Ch 2 R\, RStudio and R Markdown (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Setup clinic: install or update R and RStudio\, then 
- start the R Setup exercise together (download\, open and knit an .Rmd\; ch
- eck your R version). Discussion: what makes something data science?\n\nRea
- d before class: Ch 2 R\, RStudio and R Markdown\n\nDue today: Consent form
-  and course survey (geog215.org)\n\nFull schedule: https://geog215.org/sch
- edule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Setup clinic: install 
+ or update R and RStudio\, then start the R Setup exercise together (downlo
+ ad\, open and knit an .Rmd\; check your R version). Discussion: what makes
+  something data science?\n\nRead before class: Ch 2 R\, RStudio and R Mark
+ down\n\nDue today: Consent form and course survey (geog215.org)\n\nFull sc
+ hedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-consent-form-and-course-survey-geog215-org-20270108@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270108T163000
 DTEND;TZID=America/New_York:20270108T170000
 SUMMARY:GEOG 215 due 5 pm: Consent form and course survey (geog215.org)
@@ -68,20 +69,20 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270111@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270111T143000
 DTEND;TZID=America/New_York:20270111T152000
 SUMMARY:GEOG 215: Ch 3 R Basics
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: R as a calculator relay\; objects and data 
- types card sort. Quick check: everyone can knit.\n\nRead before class: Ch 
- 3 R Basics\n\nDue today: Ex: R Setup (Ch 2)\n\nFull schedule: https://geog
- 215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: R as a
+  calculator relay at the whiteboard\; objects and data types card sort on 
+ paper.\n\nRead before class: Ch 3 R Basics\n\nDue today: Ex: R Setup (Ch 2
+ )\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-r-setup-ch-2-20270111@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270111T163000
 DTEND;TZID=America/New_York:20270111T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: R Setup (Ch 2)
@@ -93,31 +94,34 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270113@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270113T143000
 DTEND;TZID=America/New_York:20270113T152000
-SUMMARY:GEOG 215: Ch 4 Indexing Vectors and Data Frames
+SUMMARY:GEOG 215: Ch 4 Indexing Vectors and Data Frames (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: "Find the city" indexing puzzles in pairs (
- vectors and data frames).\n\nRead before class: Ch 4 Indexing Vectors and 
- Data Frames\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Quick check: everyone 
+ can knit. Activity: "Find the city" indexing puzzles in pairs (vectors and
+  data frames). Start the R Basics and Indexing exercises.\n\nRead before c
+ lass: Ch 4 Indexing Vectors and Data Frames\n\nFull schedule: https://geog
+ 215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270115@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270115T143000
 DTEND;TZID=America/New_York:20270115T152000
 SUMMARY:GEOG 215: Discussion
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Discussion: common error messages and how to read the
- m. Exercise help session.\n\nDue today: Ex: R Basics (Ch 3)\; Ex: Indexing
-  (Ch 4)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Discussion: comm
+ on error messages and how to read them\; the debugging routine. Exercise Q
+ &A.\n\nDue today: Ex: R Basics (Ch 3)\; Ex: Indexing (Ch 4)\n\nFull schedu
+ le: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-r-basics-ch-3-20270115@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270115T163000
 DTEND;TZID=America/New_York:20270115T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: R Basics (Ch 3)
@@ -129,7 +133,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-indexing-ch-4-20270115@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270115T163000
 DTEND;TZID=America/New_York:20270115T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Indexing (Ch 4)
@@ -141,31 +145,33 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270120@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270120T143000
 DTEND;TZID=America/New_York:20270120T152000
-SUMMARY:GEOG 215: Ch 5 Blocks\, Loops and Functions
+SUMMARY:GEOG 215: Ch 5 Blocks\, Loops and Functions (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: write a function together (live coding)\; l
- oops vs. vectorized code.\n\nRead before class: Ch 5 Blocks\, Loops and Fu
- nctions\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Activity: write a func
+ tion together (live coding)\; loops vs. vectorized code.\n\nRead before cl
+ ass: Ch 5 Blocks\, Loops and Functions\n\nFull schedule: https://geog215.o
+ rg/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270122@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270122T143000
 DTEND;TZID=America/New_York:20270122T152000
 SUMMARY:GEOG 215: Project 1 kickoff
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Project 1 kickoff: brainstorm questions\, browse cand
- idate datasets. Unit 1 review game.\n\nDue today: Ex: Blocks\, Loops and F
- unctions (Ch 5)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Project 1 kickof
+ f: meet your quad\, brainstorm questions (browse candidate datasets as hom
+ ework). Unit 1 review game.\n\nDue today: Ex: Blocks\, Loops and Functions
+  (Ch 5)\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-blocks-loops-and-functions-ch-5-20270122@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270122T163000
 DTEND;TZID=America/New_York:20270122T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Blocks\, Loops and Functions (Ch 5)
@@ -177,45 +183,48 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270125@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270125T143000
 DTEND;TZID=America/New_York:20270125T152000
-SUMMARY:GEOG 215: Exam 1 (first 30 min)
+SUMMARY:GEOG 215: Exam 1 (first 30 min) (bring laptop for exam)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: EXAM 1 (30 min\, Unit 1\, Ch 1 to 5). Then: tidy data
-  discussion\, what is a pipe?\n\nFull schedule: https://geog215.org/schedu
- le.html
+DESCRIPTION:Exam day: bring your laptop for the Canvas exam\; it closes aft
+ erwards. In class: EXAM 1 (30 min\, Unit 1\, Ch 1 to 5). Then: tidy data d
+ iscussion\, what is a pipe?\n\nFull schedule: https://geog215.org/schedule
+ .html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270127@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270127T143000
 DTEND;TZID=America/New_York:20270127T152000
-SUMMARY:GEOG 215: Ch 6 glimpse\, filter and the Pipe
+SUMMARY:GEOG 215: Ch 6 glimpse\, filter and the Pipe (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: filter challenge on NC flights\; translate 
- English questions into filter() calls.\n\nRead before class: Ch 6 glimpse\
- , filter and the Pipe\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Activity: filter chall
+ enge on NC flights\, then the arrange/select/mutate speed round. P1: load 
+ your dataset and run glimpse().\n\nRead before class: Ch 6 glimpse\, filte
+ r and the Pipe\; Ch 7 arrange\, distinct\, select and mutate\n\nFull sched
+ ule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270129@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270129T143000
 DTEND;TZID=America/New_York:20270129T152000
-SUMMARY:GEOG 215: Ch 7 arrange\, distinct\, select and mutate
+SUMMARY:GEOG 215: Activity
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: arrange/select/mutate speed round. P1 work 
- time: check your dataset loads.\n\nRead before class: Ch 7 arrange\, disti
- nct\, select and mutate\n\nDue today: Ex: Filter and Pipe (Ch 6)\; Ex: Arr
- ange\, Select\, Mutate (Ch 7)\; P1 Milestone 1: question + dataset\n\nFull
-  schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: pipe p
+ uzzles on paper\; mutate() or summarize()? P1 Milestone 1 check with your 
+ quad.\n\nDue today: Ex: Filter and Pipe (Ch 6)\; Ex: Arrange\, Select\, Mu
+ tate (Ch 7)\; P1 Milestone 1: question + dataset\n\nFull schedule: https:/
+ /geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-filter-and-pipe-ch-6-20270129@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270129T163000
 DTEND;TZID=America/New_York:20270129T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Filter and Pipe (Ch 6)
@@ -227,7 +236,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-arrange-select-mutate-ch-7-20270129@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270129T163000
 DTEND;TZID=America/New_York:20270129T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Arrange\, Select\, Mutate (Ch 7)
@@ -239,7 +248,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p1-milestone-1-question-dataset-20270129@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270129T163000
 DTEND;TZID=America/New_York:20270129T170000
 SUMMARY:GEOG 215 due 5 pm: P1 Milestone 1: question + dataset
@@ -251,45 +260,48 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270201@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270201T143000
 DTEND;TZID=America/New_York:20270201T152000
 SUMMARY:GEOG 215: Ch 8 summarize\, group_by and drop_na
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: group_by/summarize "which airport is worst?
- " debate with evidence.\n\nRead before class: Ch 8 summarize\, group_by an
- d drop_na\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: "which
+  airport is worst?" debate using a printed group_by/summarize table.\n\nRe
+ ad before class: Ch 8 summarize\, group_by and drop_na\n\nFull schedule: h
+ ttps://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270203@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270203T143000
 DTEND;TZID=America/New_York:20270203T152000
-SUMMARY:GEOG 215: Ch 9 Graphs with ggplot2
+SUMMARY:GEOG 215: Ch 9 Graphs with ggplot2 (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: graph makeover\, critique a bad chart and r
- ebuild it in ggplot2.\n\nRead before class: Ch 9 Graphs with ggplot2\n\nFu
- ll schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Activity: graph makeov
+ er\, critique a bad chart and rebuild it in ggplot2\; rebuild Monday's air
+ port evidence in R.\n\nRead before class: Ch 9 Graphs with ggplot2\n\nFull
+  schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270205@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270205T143000
 DTEND;TZID=America/New_York:20270205T152000
-SUMMARY:GEOG 215: P1 peer review in small groups (draft wrangling + one gra
- ph)\, using the rubric
+SUMMARY:GEOG 215: P1 peer review in small groups with printed drafts (draft
+  wrangling + one graph)\, using the rubric
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P1 peer review in small groups (draft wrangling + one
-  graph)\, using the rubric.\n\nDue today: Ex: Summarize and Group (Ch 8)\;
-  Ex: Graphs (Ch 9)\; P1 Milestone 2: draft for peer review\n\nFull schedul
- e: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: P1 peer review i
+ n small groups with printed drafts (draft wrangling + one graph)\, using t
+ he rubric.\n\nDue today: Ex: Summarize and Group (Ch 8)\; Ex: Graphs (Ch 9
+ )\; P1 Milestone 2: draft for peer review\n\nFull schedule: https://geog21
+ 5.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-summarize-and-group-ch-8-20270205@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270205T163000
 DTEND;TZID=America/New_York:20270205T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Summarize and Group (Ch 8)
@@ -301,7 +313,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-graphs-ch-9-20270205@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270205T163000
 DTEND;TZID=America/New_York:20270205T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Graphs (Ch 9)
@@ -313,7 +325,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p1-milestone-2-draft-for-peer-review-20270205@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270205T163000
 DTEND;TZID=America/New_York:20270205T170000
 SUMMARY:GEOG 215 due 5 pm: P1 Milestone 2: draft for peer review
@@ -325,32 +337,34 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270210@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270210T143000
 DTEND;TZID=America/New_York:20270210T152000
-SUMMARY:GEOG 215: Exam 2 (first 30 min)
+SUMMARY:GEOG 215: Ch 10 Thematic Maps with tmap (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: EXAM 2 (30 min\, Unit 2\, Ch 6 to 9). Then: map criti
- que\, what makes a good thematic map?\n\nRead before class: Ch 10 Thematic
+DESCRIPTION:Laptop day: bring your laptop. In class: Map critique\, what ma
+ kes a good thematic map? Then tmap studio: recreate a published map with t
+ m_polygons and classification styles.\n\nRead before class: Ch 10 Thematic
   Maps with tmap\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270212@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270212T143000
 DTEND;TZID=America/New_York:20270212T152000
-SUMMARY:GEOG 215: Activity
+SUMMARY:GEOG 215: Exam 2 (first 30 min) (bring laptop for exam)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: tmap studio\, recreate a published map with
-  tm_polygons and classification styles.\n\nDue today: Ex: Thematic Maps (C
+DESCRIPTION:Exam day: bring your laptop for the Canvas exam\; it closes aft
+ erwards. In class: EXAM 2 (30 min\, Unit 2\, Ch 6 to 9). Then: show and te
+ ll\, same data\, different map stories.\n\nDue today: Ex: Thematic Maps (C
  h 10)\; PROJECT 1 FINAL due\n\nFull schedule: https://geog215.org/schedule
  .html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-thematic-maps-ch-10-20270212@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270212T163000
 DTEND;TZID=America/New_York:20270212T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Thematic Maps (Ch 10)
@@ -362,7 +376,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-1-final-due-20270212@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270212T163000
 DTEND;TZID=America/New_York:20270212T170000
 SUMMARY:GEOG 215 due 5 pm: PROJECT 1 FINAL
@@ -374,45 +388,47 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270215@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270215T143000
 DTEND;TZID=America/New_York:20270215T152000
 SUMMARY:GEOG 215: Presentation Session 1
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: PRESENTATION SESSION 1 (about a third of the quads): 
- Project 1 lightning talks (3 min each\, one graph + one finding).\n\nFull 
- schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: PRESENTATION SES
+ SION 1 (about a third of the quads): Project 1 lightning talks (3 min each
+ \, one graph + one finding).\n\nFull schedule: https://geog215.org/schedul
+ e.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270217@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270217T143000
 DTEND;TZID=America/New_York:20270217T152000
-SUMMARY:GEOG 215: Ch 11 What Is Geographic Data?
+SUMMARY:GEOG 215: Ch 11 What Is Geographic Data? (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: points\, lines\, polygons\, rasters sorting
-  game\; inspect sf objects. Project 2 kickoff.\n\nRead before class: Ch 11
-  What Is Geographic Data?\n\nFull schedule: https://geog215.org/schedule.h
- tml
+DESCRIPTION:Laptop day: bring your laptop. In class: Activity: points\, lin
+ es\, polygons\, rasters sorting game\; inspect sf objects\; "Measure NC" w
+ ith different CRSs. Project 2 kickoff.\n\nRead before class: Ch 11 What Is
+  Geographic Data?\; Ch 12 Location and Coordinate Systems\n\nFull schedule
+ : https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270219@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270219T143000
 DTEND;TZID=America/New_York:20270219T152000
-SUMMARY:GEOG 215: Ch 12 Location and Coordinate Systems
+SUMMARY:GEOG 215: Discussion
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: "Measure NC" with different CRSs\; why do t
- he areas disagree?\n\nRead before class: Ch 12 Location and Coordinate Sys
- tems\n\nDue today: Ex: Geographic Data (Ch 11)\; Ex: Coordinate Systems (C
- h 12)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Discussion: why 
+ did the NC areas disagree? Datums and projections. Pick your P2 topic with
+  your quad.\n\nDue today: Ex: Geographic Data (Ch 11)\; Ex: Coordinate Sys
+ tems (Ch 12)\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-geographic-data-ch-11-20270219@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270219T163000
 DTEND;TZID=America/New_York:20270219T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Geographic Data (Ch 11)
@@ -424,7 +440,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-coordinate-systems-ch-12-20270219@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270219T163000
 DTEND;TZID=America/New_York:20270219T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Coordinate Systems (Ch 12)
@@ -436,20 +452,21 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270222@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270222T143000
 DTEND;TZID=America/New_York:20270222T152000
 SUMMARY:GEOG 215: Ch 13 Census Data and APIs
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: Census variable scavenger hunt with load_va
- riables()\; MOE discussion.\n\nRead before class: Ch 13 Census Data and AP
- Is\n\nDue today: P2 Milestone 1: topic + online data source\n\nFull schedu
- le: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: Census
+  variable scavenger hunt from a printed variable list\; MOE discussion.\n\
+ nRead before class: Ch 13 Census Data and APIs\n\nDue today: P2 Milestone 
+ 1: topic + online data source\n\nFull schedule: https://geog215.org/schedu
+ le.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p2-milestone-1-topic-online-data-source-20270222@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270222T163000
 DTEND;TZID=America/New_York:20270222T170000
 SUMMARY:GEOG 215 due 5 pm: P2 Milestone 1: topic + online data source
@@ -461,31 +478,33 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270224@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270224T143000
 DTEND;TZID=America/New_York:20270224T152000
-SUMMARY:GEOG 215: Ch 14 ArcGIS Data with arcpullr
+SUMMARY:GEOG 215: Ch 14 ArcGIS Data with arcpullr (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: pull a layer from NC OneMap with arcpullr\;
-  compare APIs.\n\nRead before class: Ch 14 ArcGIS Data with arcpullr\n\nFu
- ll schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Pull a Census variable
+  with tidycensus and a layer from NC OneMap with arcpullr. P2 work: get yo
+ ur data into R and projected.\n\nRead before class: Ch 14 ArcGIS Data with
+  arcpullr\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270226@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270226T143000
 DTEND;TZID=America/New_York:20270226T152000
-SUMMARY:GEOG 215: P2 work session
+SUMMARY:GEOG 215: Compare APIs (Census vs ArcGIS REST)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P2 work session: get your data downloading and projec
- ted. Unit 3 review.\n\nDue today: Ex: Census Data (Ch 13)\; Ex: arcpullr (
- Ch 14)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Compare APIs (Ce
+ nsus vs ArcGIS REST). Unit 3 review.\n\nDue today: Ex: Census Data (Ch 13)
+ \; Ex: arcpullr (Ch 14)\n\nFull schedule: https://geog215.org/schedule.htm
+ l
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-census-data-ch-13-20270226@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270226T163000
 DTEND;TZID=America/New_York:20270226T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Census Data (Ch 13)
@@ -497,7 +516,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-arcpullr-ch-14-20270226@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270226T163000
 DTEND;TZID=America/New_York:20270226T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: arcpullr (Ch 14)
@@ -509,19 +528,20 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270301@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270301T143000
 DTEND;TZID=America/New_York:20270301T152000
-SUMMARY:GEOG 215: P2 map critique
+SUMMARY:GEOG 215: Exam 3 (first 30 min) (bring laptop for exam)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P2 map critique: gallery of drafts\, peer feedback on
-  design and credits.\n\nDue today: P2 Milestone 2: draft map\n\nFull sched
- ule: https://geog215.org/schedule.html
+DESCRIPTION:Exam day: bring your laptop for the Canvas exam\; it closes aft
+ erwards. In class: EXAM 3 (30 min\, Unit 3\, Ch 10 to 14). Then: P2 draft 
+ map swap\, written feedback on printed drafts.\n\nDue today: P2 Milestone 
+ 2: draft map\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p2-milestone-2-draft-map-20270301@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270301T163000
 DTEND;TZID=America/New_York:20270301T170000
 SUMMARY:GEOG 215 due 5 pm: P2 Milestone 2: draft map
@@ -533,31 +553,33 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270303@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270303T143000
 DTEND;TZID=America/New_York:20270303T152000
-SUMMARY:GEOG 215: Exam 3 (first 30 min)
+SUMMARY:GEOG 215: Ch 15 Joins: Attribute and Spatial (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: EXAM 3 (30 min\, Unit 3\, Ch 10 to 14). Then: join pu
- zzles\, match tables by key.\n\nRead before class: Ch 15 Joins: Attribute 
- and Spatial\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Join puzzles (match ta
+ bles by key)\, then the spatial join challenge (points in polygons). Revis
+ e your P2 map.\n\nRead before class: Ch 15 Joins: Attribute and Spatial\n\
+ nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270305@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270305T143000
 DTEND;TZID=America/New_York:20270305T152000
-SUMMARY:GEOG 215: Activity
+SUMMARY:GEOG 215: Discussion
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: spatial join challenge (points in polygons)
- . Discussion: what can go wrong in a join?\n\nDue today: Ex: Joins (Ch 15)
- \; PROJECT 2 FINAL due\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Discussion: what
+  can go wrong in a join? Last P2 check on paper.\n\nDue today: Ex: Joins (
+ Ch 15)\; PROJECT 2 FINAL due\n\nFull schedule: https://geog215.org/schedul
+ e.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-joins-ch-15-20270305@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270305T163000
 DTEND;TZID=America/New_York:20270305T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Joins (Ch 15)
@@ -569,7 +591,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-2-final-due-20270305@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270305T163000
 DTEND;TZID=America/New_York:20270305T170000
 SUMMARY:GEOG 215 due 5 pm: PROJECT 2 FINAL
@@ -581,45 +603,47 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270315@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270315T143000
 DTEND;TZID=America/New_York:20270315T152000
 SUMMARY:GEOG 215: Presentation Session 2
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: PRESENTATION SESSION 2 (about a third of the quads): 
- Project 2 map gallery walk with short pitches\; class vote for best map.\n
- \nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: PRESENTATION SES
+ SION 2 (about a third of the quads): Project 2 map gallery walk with short
+  pitches\; class vote for best map.\n\nFull schedule: https://geog215.org/
+ schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270317@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270317T143000
 DTEND;TZID=America/New_York:20270317T152000
-SUMMARY:GEOG 215: Ch 16 Exploratory Spatial Data Analysis
+SUMMARY:GEOG 215: Ch 16 Exploratory Spatial Data Analysis (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: ESDA detective\, summarize\, plot and map t
- he same variable\; what does each view show?\n\nRead before class: Ch 16 E
- xploratory Spatial Data Analysis\n\nFull schedule: https://geog215.org/sch
- edule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Activity: ESDA detecti
+ ve\, summarize\, plot and map the same variable\; what does each view show
+ ?\n\nRead before class: Ch 16 Exploratory Spatial Data Analysis\n\nFull sc
+ hedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270319@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270319T143000
 DTEND;TZID=America/New_York:20270319T152000
 SUMMARY:GEOG 215: Ch 17 Spatial Descriptive Statistics
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: find the mean center and standard distance 
- by hand\, then in R. Project 3 kickoff.\n\nRead before class: Ch 17 Spatia
- l Descriptive Statistics\n\nDue today: Ex: ESDA (Ch 16)\; Ex: Spatial Stat
- istics (Ch 17)\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: find t
+ he mean center and standard distance by hand (checked in R on the projecto
+ r). Project 3 kickoff.\n\nRead before class: Ch 17 Spatial Descriptive Sta
+ tistics\n\nDue today: Ex: ESDA (Ch 16)\; Ex: Spatial Statistics (Ch 17)\n\
+ nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-esda-ch-16-20270319@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270319T163000
 DTEND;TZID=America/New_York:20270319T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: ESDA (Ch 16)
@@ -631,7 +655,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-spatial-statistics-ch-17-20270319@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270319T163000
 DTEND;TZID=America/New_York:20270319T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Spatial Statistics (Ch 17)
@@ -643,32 +667,34 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270322@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270322T143000
 DTEND;TZID=America/New_York:20270322T152000
-SUMMARY:GEOG 215: Exam 4 (first 30 min)
+SUMMARY:GEOG 215: Exam 4 (first 30 min) (bring laptop for exam)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: EXAM 4 (30 min\, Unit 4\, Ch 15 to 17). Then: what is
-  a p-value? Coin-flip simulation.\n\nFull schedule: https://geog215.org/sc
- hedule.html
+DESCRIPTION:Exam day: bring your laptop for the Canvas exam\; it closes aft
+ erwards. In class: EXAM 4 (30 min\, Unit 4\, Ch 15 to 17). Then: what is a
+  p-value? Coin-flip experiment with real coins.\n\nFull schedule: https://
+ geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270324@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270324T143000
 DTEND;TZID=America/New_York:20270324T152000
-SUMMARY:GEOG 215: Ch 18 Comparing Groups: p-values and ANOVA
+SUMMARY:GEOG 215: Ch 18 Comparing Groups: p-values and ANOVA (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: does income differ by region? Predict\, the
- n run ANOVA together.\n\nRead before class: Ch 18 Comparing Groups: p-valu
- es and ANOVA\n\nDue today: Ex: ANOVA (Ch 18)\; P3 Milestone 1: question + 
- joined dataset\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Simulate Monday's coin
+  flips in R. Activity: does income differ by region? Predict\, then run AN
+ OVA together.\n\nRead before class: Ch 18 Comparing Groups: p-values and A
+ NOVA\n\nDue today: Ex: ANOVA (Ch 18)\; P3 Milestone 1: question + joined d
+ ataset\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-anova-ch-18-20270324@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270324T163000
 DTEND;TZID=America/New_York:20270324T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: ANOVA (Ch 18)
@@ -680,7 +706,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p3-milestone-1-question-joined-dataset-20270324@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270324T163000
 DTEND;TZID=America/New_York:20270324T170000
 SUMMARY:GEOG 215 due 5 pm: P3 Milestone 1: question + joined dataset
@@ -692,31 +718,33 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270329@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270329T143000
 DTEND;TZID=America/New_York:20270329T152000
 SUMMARY:GEOG 215: Ch 19 Linear Regression
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: regression line guessing game\; reading lm(
- ) output in groups.\n\nRead before class: Ch 19 Linear Regression\n\nFull 
- schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: regres
+ sion line guessing game\; reading printed lm() output in groups.\n\nRead b
+ efore class: Ch 19 Linear Regression\n\nFull schedule: https://geog215.org
+ /schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270331@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270331T143000
 DTEND;TZID=America/New_York:20270331T152000
-SUMMARY:GEOG 215: P3 peer review
+SUMMARY:GEOG 215: P3 peer review (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P3 peer review: ESDA draft and interpretation.\n\nDue
-  today: P3 Milestone 2: ESDA draft\n\nFull schedule: https://geog215.org/s
- chedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: P3 peer review: ESDA d
+ raft and interpretation. Can your partner knit your .Rmd?\n\nDue today: P3
+  Milestone 2: ESDA draft\n\nFull schedule: https://geog215.org/schedule.ht
+ ml
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p3-milestone-2-esda-draft-20270331@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270331T163000
 DTEND;TZID=America/New_York:20270331T170000
 SUMMARY:GEOG 215 due 5 pm: P3 Milestone 2: ESDA draft
@@ -728,20 +756,21 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270402@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270402T143000
 DTEND;TZID=America/New_York:20270402T152000
 SUMMARY:GEOG 215: Ch 20 Writing About Data and Science
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Writing workshop: turn results into claims\; revise o
- ne P3 paragraph.\n\nRead before class: Ch 20 Writing About Data and Scienc
- e\n\nDue today: Ex: Regression (Ch 19)\n\nFull schedule: https://geog215.o
- rg/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Writing workshop
+ : turn results into claims\; revise one paragraph of your printed P3 draft
+ .\n\nRead before class: Ch 20 Writing About Data and Science\n\nDue today:
+  Ex: Regression (Ch 19)\n\nFull schedule: https://geog215.org/schedule.htm
+ l
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-regression-ch-19-20270402@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270402T163000
 DTEND;TZID=America/New_York:20270402T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Regression (Ch 19)
@@ -753,20 +782,21 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270405@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270405T143000
 DTEND;TZID=America/New_York:20270405T152000
 SUMMARY:GEOG 215: Ch 21 Distance and Neighborhoods
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: who are my neighbors? Build queen vs. rook 
- neighbors on paper\, then in spdep.\n\nRead before class: Ch 21 Distance a
- nd Neighborhoods\n\nDue today: PROJECT 3 FINAL due\n\nFull schedule: https
- ://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Activity: who ar
+ e my neighbors? Build queen vs. rook neighbors on paper\; spdep demo on th
+ e projector.\n\nRead before class: Ch 21 Distance and Neighborhoods\n\nDue
+  today: PROJECT 3 FINAL due\n\nFull schedule: https://geog215.org/schedule
+ .html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-3-final-due-20270405@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270405T163000
 DTEND;TZID=America/New_York:20270405T170000
 SUMMARY:GEOG 215 due 5 pm: PROJECT 3 FINAL
@@ -778,33 +808,35 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270407@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270407T143000
 DTEND;TZID=America/New_York:20270407T152000
-SUMMARY:GEOG 215: Presentation Session 3
+SUMMARY:GEOG 215: Ch 22 Spatial Clustering and Spatial Autocorrelation (bri
+ ng laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: PRESENTATION SESSION 3 (about a third of the quads): 
- Project 3 talks (3 min each\, one map + one statistic).\n\nFull schedule: 
- https://geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Neighbors in spdep\; i
+ s it clustered? Moran's I and hot spots. Project 4 kickoff and team formin
+ g.\n\nRead before class: Ch 22 Spatial Clustering and Spatial Autocorrelat
+ ion\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270409@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270409T143000
 DTEND;TZID=America/New_York:20270409T152000
-SUMMARY:GEOG 215: Ch 22 Spatial Clustering and Spatial Autocorrelation
+SUMMARY:GEOG 215: Presentation Session 3
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: is it clustered? Moran's I and hot spots. P
- roject 4 kickoff and team forming.\n\nRead before class: Ch 22 Spatial Clu
- stering and Spatial Autocorrelation\n\nDue today: Ex: Distance and Neighbo
- rhoods (Ch 21)\; Ex: Spatial Autocorrelation (Ch 22)\n\nFull schedule: htt
- ps://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: PRESENTATION SES
+ SION 3 (about a third of the quads): Project 3 talks (3 min each\, one map
+  + one statistic).\n\nDue today: Ex: Distance and Neighborhoods (Ch 21)\; 
+ Ex: Spatial Autocorrelation (Ch 22)\n\nFull schedule: https://geog215.org/
+ schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-distance-and-neighborhoods-ch-21-20270409@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270409T163000
 DTEND;TZID=America/New_York:20270409T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Distance and Neighborhoods (Ch 21)
@@ -816,7 +848,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-spatial-autocorrelation-ch-22-20270409@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270409T163000
 DTEND;TZID=America/New_York:20270409T170000
 SUMMARY:GEOG 215 due 5 pm: Exercise: Spatial Autocorrelation (Ch 22)
@@ -828,19 +860,19 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270412@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270412T143000
 DTEND;TZID=America/New_York:20270412T152000
 SUMMARY:GEOG 215: P4 proposal conferences in class (instructor circulates)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P4 proposal conferences in class (instructor circulat
- es). Unit 5 review.\n\nDue today: P4 Milestone 1: proposal\n\nFull schedul
- e: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: P4 proposal conf
+ erences in class (instructor circulates). Unit 5 review.\n\nDue today: P4 
+ Milestone 1: proposal\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p4-milestone-1-proposal-20270412@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270412T163000
 DTEND;TZID=America/New_York:20270412T170000
 SUMMARY:GEOG 215 due 5 pm: P4 Milestone 1: proposal
@@ -852,53 +884,58 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270414@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270414T143000
 DTEND;TZID=America/New_York:20270414T152000
-SUMMARY:GEOG 215: Ch 23 Dashboards
+SUMMARY:GEOG 215: Ch 23 Dashboards (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Activity: dashboard tour\, sketch a dashboard for you
- r P4 data.\n\nRead before class: Ch 23 Dashboards\n\nFull schedule: https:
- //geog215.org/schedule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: Dashboard tour\, then 
+ build a dashboard for your P4 data from the Ch 23 example.\n\nRead before 
+ class: Ch 23 Dashboards\n\nFull schedule: https://geog215.org/schedule.htm
+ l
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270416@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270416T143000
 DTEND;TZID=America/New_York:20270416T152000
-SUMMARY:GEOG 215: Exam 5 (first 30 min)
+SUMMARY:GEOG 215: Exam 5 (first 30 min) (bring laptop for exam)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: EXAM 5 (30 min\, Unit 5\, Ch 18 to 22). Then: P4 work
-  time.\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Exam day: bring your laptop for the Canvas exam\; it closes aft
+ erwards. In class: EXAM 5 (30 min\, Unit 5\, Ch 18 to 22). Then: sketch yo
+ ur P4 dashboard or figures on paper.\n\nFull schedule: https://geog215.org
+ /schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270419@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270419T143000
 DTEND;TZID=America/New_York:20270419T152000
-SUMMARY:GEOG 215: P4 work session
+SUMMARY:GEOG 215: Ch 24 What's Next
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P4 work session: analysis help desk.\n\nFull schedule
- : https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: Discussion: care
+ ers\, GIS courses and minors at UNC\, where to go next. Post your biggest 
+ P4 blocker.\n\nRead before class: Ch 24 What's Next\n\nFull schedule: http
+ s://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270421@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270421T143000
 DTEND;TZID=America/New_York:20270421T152000
-SUMMARY:GEOG 215: P4 peer review
+SUMMARY:GEOG 215: P4 work session (bring laptop)
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P4 peer review: full draft swap with rubric.\n\nDue t
- oday: P4 Milestone 2: full draft\n\nFull schedule: https://geog215.org/sch
- edule.html
+DESCRIPTION:Laptop day: bring your laptop. In class: P4 work session: analy
+ sis help desk\, before the full draft is due.\n\nDue today: P4 Milestone 2
+ : full draft\n\nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p4-milestone-2-full-draft-20270421@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270421T163000
 DTEND;TZID=America/New_York:20270421T170000
 SUMMARY:GEOG 215 due 5 pm: P4 Milestone 2: full draft
@@ -910,31 +947,32 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270423@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270423T143000
 DTEND;TZID=America/New_York:20270423T152000
-SUMMARY:GEOG 215: Ch 24 What's Next
+SUMMARY:GEOG 215: P4 peer review
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: Discussion: careers\, GIS courses and minors at UNC\,
-  where to go next.\n\nRead before class: Ch 24 What's Next\n\nFull schedul
- e: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: P4 peer review: 
+ printed full draft swap with rubric. Learning experiments look-back.\n\nFu
+ ll schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270426@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270426T143000
 DTEND;TZID=America/New_York:20270426T152000
 SUMMARY:GEOG 215: P4 practice run
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: P4 practice run: rehearse talks in pairs with timing.
-  Course wrap-up and evaluations.\n\nDue today: P4 Milestone 3: slides for 
- practice run\n\nFull schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: P4 practice run:
+  rehearse talks in quads with timing\, from printed slides. Course wrap-up
+  and evaluations.\n\nDue today: P4 Milestone 3: slides for practice run\n\
+ nFull schedule: https://geog215.org/schedule.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p4-milestone-3-slides-for-practice-run-20270426@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270426T163000
 DTEND;TZID=America/New_York:20270426T170000
 SUMMARY:GEOG 215 due 5 pm: P4 Milestone 3: slides for practice run
@@ -946,20 +984,21 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270428@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270428T080000
 DTEND;TZID=America/New_York:20270428T110000
 SUMMARY:GEOG 215: Final exam slot\, Project 4 presentations
 LOCATION:Greenlaw Hall 101
-DESCRIPTION:In class: PRESENTATION SESSION 4 (every quad): Project 4 final 
- presentations (5 min each plus about 1 min of questions). No written final
-  exam.\n\nDue at the start: PROJECT 4 FINAL report + presentation\n\nFull 
- schedule: https://geog215.org/schedule.html
+DESCRIPTION:Screen-free class: no laptop needed. In class: PRESENTATION SES
+ SION 4 (every quad): Project 4 final presentations (5 min each plus about 
+ 1 min of questions). No written final exam.\n\nDue at the start: PROJECT 4
+  FINAL report + presentation\n\nFull schedule: https://geog215.org/schedul
+ e.html
 URL:https://geog215.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-4-final-report-presentation-20270428@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;TZID=America/New_York:20270428T073000
 DTEND;TZID=America/New_York:20270428T080000
 SUMMARY:GEOG 215 due 8 am: PROJECT 4 FINAL report + presentation
@@ -971,7 +1010,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270118@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:GEOG 215: Martin Luther King Jr. Day\, no class
@@ -981,7 +1020,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270208@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;VALUE=DATE:20270208
 DTEND;VALUE=DATE:20270209
 SUMMARY:GEOG 215: Well-Being Day\, no class
@@ -991,7 +1030,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270308@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;VALUE=DATE:20270308
 DTEND;VALUE=DATE:20270313
 SUMMARY:GEOG 215: Spring break\, no class
@@ -1001,7 +1040,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270325@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
 SUMMARY:GEOG 215: Well-Being Day\, no classes at UNC
@@ -1011,7 +1050,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270326@geog215.org
-DTSTAMP:20261201T215103Z
+DTSTAMP:20261204T013733Z
 DTSTART;VALUE=DATE:20270326
 DTEND;VALUE=DATE:20270327
 SUMMARY:GEOG 215: University holiday\, no class

@@ -22,3 +22,8 @@
   .sds-class-day, .sds-class-n { display: inline; }
   .sds-class-n::before { content: " · "; }
 }
+
+/* Wednesday laptop day (Spring 2027): Screen-free / Laptop day tag on each class card */
+.sds-laptop { display: inline-block; font-size: 0.78em; font-weight: 700; padding: 0.05em 0.5em; margin-right: 0.4em;
+  border-radius: 0.3em; border: 1px solid #4f5b66; color: #4f5b66; background: transparent; }
+.sds-laptop-yes { border-color: #13294B; background: #13294B; color: #fff; }

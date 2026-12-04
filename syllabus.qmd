@@ -60,8 +60,8 @@ The course has six units. Each unit goes with a part of the [textbook](preface.q
 | Unit | In the textbook | Exams and projects |
 |:-----------------------|:-----------------------|:-----------------------|
 | **1. R and Spatial Data Science** | Chapters 1 to 5: [What is Spatial Data Science?](chapters/intro-spatial-data-science.qmd), [R, RStudio, and R Markdown](chapters/r-rstudio-rmarkdown.qmd), [R Basics](chapters/r-basics.qmd), [Indexing Vectors and Data Frames](chapters/indexing-vectors-data-frames.qmd), [Blocks, Loops, and Functions](chapters/blocks-loops-functions.qmd) | Exam 1: Monday, January 25 |
-| **2. Into the Tidyverse** | Chapters 6 to 9: [glimpse, filter, and the Pipe](chapters/tidyverse-filter-pipe.qmd), [arrange, distinct, select, and mutate](chapters/tidyverse-arrange-select-mutate.qmd), [summarize, group_by, and drop_na](chapters/tidyverse-summarize-group-by.qmd), [Graphs with ggplot2](chapters/tidyverse-ggplot.qmd) | Exam 2: Wednesday, February 10<br>Project 1: Tell a Story with Data (Units 1 and 2) |
-| **3. Maps and Geographic Data** | Chapters 10 to 14: [Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd), [What Is Geographic Data?](chapters/geographic-information.qmd), [Location and Coordinate Systems](chapters/location-coordinate-systems.qmd), [Census Data and APIs](chapters/census-data-apis.qmd), [ArcGIS Data with arcpullr](chapters/arcpullr.qmd) | Exam 3: Wednesday, March 3<br>Project 2: Map Contest with Online Data |
+| **2. Into the Tidyverse** | Chapters 6 to 9: [glimpse, filter, and the Pipe](chapters/tidyverse-filter-pipe.qmd), [arrange, distinct, select, and mutate](chapters/tidyverse-arrange-select-mutate.qmd), [summarize, group_by, and drop_na](chapters/tidyverse-summarize-group-by.qmd), [Graphs with ggplot2](chapters/tidyverse-ggplot.qmd) | Exam 2: Friday, February 12<br>Project 1: Tell a Story with Data (Units 1 and 2) |
+| **3. Maps and Geographic Data** | Chapters 10 to 14: [Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd), [What Is Geographic Data?](chapters/geographic-information.qmd), [Location and Coordinate Systems](chapters/location-coordinate-systems.qmd), [Census Data and APIs](chapters/census-data-apis.qmd), [ArcGIS Data with arcpullr](chapters/arcpullr.qmd) | Exam 3: Monday, March 1<br>Project 2: Map Contest with Online Data |
 | **4. Spatial Analysis** | Chapters 15 to 17: [Joins: Attribute and Spatial](chapters/joins.qmd), [Exploratory Spatial Data Analysis](chapters/esda.qmd), [Spatial Descriptive Statistics](chapters/spatial-statistics.qmd) | Exam 4: Monday, March 22<br>Project 3: Spatial Analysis of a Place |
 | **5. Statistics and Science** | Chapters 18 to 22: [Comparing Groups: p-values and ANOVA](chapters/anova.qmd), [Linear Regression](chapters/regression.qmd), [Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd), [Distance and Neighborhoods](chapters/distance-neighborhoods.qmd), [Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd) | Exam 5: Friday, April 16 |
 | **6. Next Steps** | Chapters 23 and 24: [Interactive Map Dashboards](chapters/dashboards.qmd), [What's Next in Spatial Data Science](chapters/whats-next.qmd) | Project 4: Spatial Data Science Project (Units 5 and 6) |
@@ -76,14 +76,14 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | Monday, January 18 | Martin Luther King, Jr. Day holiday, no class |
 | **Monday, January 25** | **Exam 1 in class** |
 | Monday, February 8 | Well-Being Day, no class |
-| **Wednesday, February 10** | **Exam 2 in class** |
+| **Friday, February 12** | **Exam 2 in class** |
 | **Monday, February 15** | **Project 1 presentations in class (Session 1)** |
-| **Wednesday, March 3** | **Exam 3 in class** |
+| **Monday, March 1** | **Exam 3 in class** |
 | Monday, March 8 to Friday, March 12 | Spring Break, no class |
 | **Monday, March 15** | **Project 2 presentations in class (Session 2)** |
 | **Monday, March 22** | **Exam 4 in class** |
 | Friday, March 26 | University holiday, no class |
-| **Wednesday, April 7** | **Project 3 presentations in class (Session 3)** |
+| **Friday, April 9** | **Project 3 presentations in class (Session 3)** |
 | **Friday, April 16** | **Exam 5 in class** |
 | Monday, April 26 | Last day of class |
 | **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
@@ -134,7 +134,7 @@ These are the types of questions you should be able to answer after completing t
 
 ## Computers and software
 
-You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Bring your computer to class charged and ready for in-class activities and exercises.**
+You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic and the 30-minute exams, which you take on Canvas (laptops close again when you submit). The [Schedule](schedule.qmd) tags every class *Laptop day*, *Laptop for exam only* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
 
 - **Canvas** ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and exams, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
 - **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
@@ -164,7 +164,7 @@ This class is built around 4 core principles (see below). To honor those princip
 
 - **Arrive Prepared to Build:** Because our sessions focus on active inquiry rather than passive lectures, complete the readings and pre-class preparation before walking in. Coming ready lets us spend our time exploring *why* things work and supporting one another.
 
-- **Honor "Screens-Down" Time:** Understanding technology includes knowing when to step away from it. During conceptual discussions, problem-framing, and peer critiques, laptops close and phones go away so we can think clearly and connect face-to-face.
+- **Honor "Screens-Down" Time:** Understanding technology includes knowing when to step away from it. Mondays and Fridays are screen-free: during conceptual discussions, problem-framing, and peer critiques, laptops close and phones go away so we can think clearly and connect face-to-face. Wednesdays are for building in code together.
 
 - **Lift Up Your Peers:** Treat your classmates as collaborators, not competitors. Talk through bugs together, share discoveries out loud, and invest in helping the people around you succeed.
 
