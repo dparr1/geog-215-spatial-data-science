@@ -141,7 +141,7 @@ You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a m
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
 - [**Gradescope**](https://www.gradescope.com/) (optional; [Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): uploading in-class assignments and quizzes.
-- [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens.
+- [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens on Wednesdays (laptop days).
 - **Pen and pencil:** bring something to write with!
 
 The course [textbook](preface.qmd) is on this site, and other readings are posted on Canvas.
@@ -268,7 +268,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 - Being in the course: every student starts with 1 token.
 - Turning in Exercises three or more days early.
 - Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
-- Coming to class and using Poll Everywhere to answer questions and participate.
+- Coming to class and participating: exit tickets on Mondays and Fridays, and Poll Everywhere on Wednesdays.
 - At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
 
 **Use tokens to:**
@@ -300,7 +300,7 @@ If you have negative tokens at the end of the semester, the assignments that use
 
 ## Attendance
 
-Attendance is taken in class with Poll Everywhere, in-class assignments, or exit tickets. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page. The class works best when students are here!
+Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere, in-class assignments, or exit tickets on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page. The class works best when students are here!
 
 If you miss class for any reason, you are still responsible for what was covered. **Students are responsible for learning the material covered in class sessions**, including lecture material, discussions, assessments, and assignment requirements. If you miss a class, reach out to your classmates for details on what you missed.
 
