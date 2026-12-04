@@ -122,8 +122,7 @@ w(f"This is the day-by-day plan for GEOG 215 in {d['term']}. We meet "
   "Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.\n")
 w("**Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. "
   "Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the "
-  "setup clinic on Fri Jan 8, and the 30-minute exams, which are taken on Canvas with laptops closed "
-  "again afterwards). Each class below is tagged *Laptop day*, *Laptop for exam only* or *Screen-free*. "
+  "setup clinic on Fri Jan 8). The 30-minute exams are on paper. Each class below is tagged *Laptop day* or *Screen-free*. "
   "If you have an accommodation for using a laptop in class, it applies every day.\n")
 w("Dates can change. Changes are announced in class and on Canvas, and this page "
   "and the calendar below are updated to match.\n")
