@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for schedule.qmd and calendar/geog215-spring-2027.ics. Mirrors the Spring 2027 schedule Google Doc (Drive is the master copy). After editing, run: python3 scripts/make-schedule.py",
+  "_note": "Source of truth for schedule.qmd and calendar/geog215-spring-2027.ics. Mirrors the Spring 2027 schedule Google Doc (Drive is the master copy). After editing, run: python3 scripts/make-schedule.py \"laptop\": yes on Wednesday lab days (and the Fri Jan 8 setup clinic), no on screen-free days, optional on day one.",
   "term": "Spring 2027",
   "year": 2027,
   "meets": {
@@ -41,7 +41,7 @@
       "what": "University holiday, no class"
     }
   ],
-  "intro": "How the course runs. Students read the textbook chapters on geog215.org before class and complete about two one-hour chapter exercises per week from Week 2 to Week 13 (20 in all, counting the Chapter 2 R Setup exercise, which is started in class on Fri Jan 8 and due Mon Jan 11). Class meetings are for activities, discussion, peer review and presentations, not lecture. There are 4 scaffolded projects, 5 thirty-minute exams (one per unit, Units 1 to 5) and 4 presentation sessions, the last in the final exam slot.",
+  "intro": "How the course runs. Students read the textbook chapters on geog215.org before class and complete about two one-hour chapter exercises per week from Week 2 to Week 13 (20 in all, counting the Chapter 2 R Setup exercise, which is started in class on Fri Jan 8 and due Mon Jan 11). Class meetings are for activities, discussion, peer review and presentations, not lecture. Laptops are needed in class only on Wednesdays, the weekly lab day (plus the Fri Jan 8 setup clinic). Mondays and Fridays are screen-free. There are 4 scaffolded projects, 5 thirty-minute exams (one per unit, Units 1 to 5) and 4 presentation sessions, the last in the final exam slot.",
   "projects": [
     {
       "project": "P1 Tell a Story with Data",
@@ -59,12 +59,12 @@
       "project": "P3 Spatial Analysis of a Place",
       "draws_on": "Unit 4 (joins, ESDA, spatial descriptive statistics)",
       "milestones": "Kickoff Fri Mar 19 · M1 question + joined data Wed Mar 24 · M2 ESDA draft Wed Mar 31 · Final Mon Apr 5",
-      "presentation": "Session 3: Wed Apr 7"
+      "presentation": "Session 3: Fri Apr 9"
     },
     {
       "project": "P4 Spatial Data Science Project",
       "draws_on": "Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards)",
-      "milestones": "Kickoff Fri Apr 9 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
+      "milestones": "Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
       "presentation": "Session 4: final exam slot"
     }
   ],
@@ -76,12 +76,12 @@
     },
     {
       "exam": "Exam 2",
-      "day": "Wed Feb 10",
+      "day": "Fri Feb 12",
       "covers": "Unit 2, Ch 6 to 9"
     },
     {
       "exam": "Exam 3",
-      "day": "Wed Mar 3",
+      "day": "Mon Mar 1",
       "covers": "Unit 3, Ch 10 to 14"
     },
     {
@@ -102,6 +102,7 @@
         {
           "class": "1",
           "day": "Wed Jan 6",
+          "laptop": "optional",
           "in_class": "Welcome and course tour (geog215.org, sign-in, specs grading). Activity: \"Where is spatial data in your day?\" mapping warm-up.",
           "read": "Ch 1 Spatial Data Science (skim before or after class)",
           "due": []
@@ -109,6 +110,7 @@
         {
           "class": "2",
           "day": "Fri Jan 8",
+          "laptop": "yes",
           "in_class": "Setup clinic: install or update R and RStudio, then start the R Setup exercise together (download, open and knit an .Rmd; check your R version). Discussion: what makes something data science?",
           "read": "Ch 2 R, RStudio and R Markdown",
           "due": [
@@ -123,7 +125,8 @@
         {
           "class": "3",
           "day": "Mon Jan 11",
-          "in_class": "Activity: R as a calculator relay; objects and data types card sort. Quick check: everyone can knit.",
+          "laptop": "no",
+          "in_class": "Activity: R as a calculator relay at the whiteboard; objects and data types card sort on paper.",
           "read": "Ch 3 R Basics",
           "due": [
             "Ex: R Setup (Ch 2)"
@@ -132,14 +135,16 @@
         {
           "class": "4",
           "day": "Wed Jan 13",
-          "in_class": "Activity: \"Find the city\" indexing puzzles in pairs (vectors and data frames).",
+          "laptop": "yes",
+          "in_class": "Quick check: everyone can knit. Activity: \"Find the city\" indexing puzzles in pairs (vectors and data frames). Start the R Basics and Indexing exercises.",
           "read": "Ch 4 Indexing Vectors and Data Frames",
           "due": []
         },
         {
           "class": "5",
           "day": "Fri Jan 15",
-          "in_class": "Discussion: common error messages and how to read them. Exercise help session.",
+          "laptop": "no",
+          "in_class": "Discussion: common error messages and how to read them; the debugging routine. Exercise Q&A.",
           "read": "",
           "due": [
             "Ex: R Basics (Ch 3)",
@@ -154,6 +159,7 @@
         {
           "class": "6",
           "day": "Wed Jan 20",
+          "laptop": "yes",
           "in_class": "Activity: write a function together (live coding); loops vs. vectorized code.",
           "read": "Ch 5 Blocks, Loops and Functions",
           "due": []
@@ -161,7 +167,8 @@
         {
           "class": "7",
           "day": "Fri Jan 22",
-          "in_class": "Project 1 kickoff: brainstorm questions, browse candidate datasets. Unit 1 review game.",
+          "laptop": "no",
+          "in_class": "Project 1 kickoff: meet your quad, brainstorm questions (browse candidate datasets as homework). Unit 1 review game.",
           "read": "",
           "due": [
             "Ex: Blocks, Loops and Functions (Ch 5)"
@@ -175,6 +182,7 @@
         {
           "class": "8",
           "day": "Mon Jan 25",
+          "laptop": "no",
           "in_class": "EXAM 1 (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?",
           "read": "",
           "due": []
@@ -182,15 +190,17 @@
         {
           "class": "9",
           "day": "Wed Jan 27",
-          "in_class": "Activity: filter challenge on NC flights; translate English questions into filter() calls.",
-          "read": "Ch 6 glimpse, filter and the Pipe",
+          "laptop": "yes",
+          "in_class": "Activity: filter challenge on NC flights, then the arrange/select/mutate speed round. P1: load your dataset and run glimpse().",
+          "read": "Ch 6 glimpse, filter and the Pipe; Ch 7 arrange, distinct, select and mutate",
           "due": []
         },
         {
           "class": "10",
           "day": "Fri Jan 29",
-          "in_class": "Activity: arrange/select/mutate speed round. P1 work time: check your dataset loads.",
-          "read": "Ch 7 arrange, distinct, select and mutate",
+          "laptop": "no",
+          "in_class": "Activity: pipe puzzles on paper; mutate() or summarize()? P1 Milestone 1 check with your quad.",
+          "read": "",
           "due": [
             "Ex: Filter and Pipe (Ch 6)",
             "Ex: Arrange, Select, Mutate (Ch 7)",
@@ -205,21 +215,24 @@
         {
           "class": "11",
           "day": "Mon Feb 1",
-          "in_class": "Activity: group_by/summarize \"which airport is worst?\" debate with evidence.",
+          "laptop": "no",
+          "in_class": "Activity: \"which airport is worst?\" debate using a printed group_by/summarize table.",
           "read": "Ch 8 summarize, group_by and drop_na",
           "due": []
         },
         {
           "class": "12",
           "day": "Wed Feb 3",
-          "in_class": "Activity: graph makeover, critique a bad chart and rebuild it in ggplot2.",
+          "laptop": "yes",
+          "in_class": "Activity: graph makeover, critique a bad chart and rebuild it in ggplot2; rebuild Monday's airport evidence in R.",
           "read": "Ch 9 Graphs with ggplot2",
           "due": []
         },
         {
           "class": "13",
           "day": "Fri Feb 5",
-          "in_class": "P1 peer review in small groups (draft wrangling + one graph), using the rubric.",
+          "laptop": "no",
+          "in_class": "P1 peer review in small groups with printed drafts (draft wrangling + one graph), using the rubric.",
           "read": "",
           "due": [
             "Ex: Summarize and Group (Ch 8)",
@@ -235,14 +248,16 @@
         {
           "class": "14",
           "day": "Wed Feb 10",
-          "in_class": "EXAM 2 (30 min, Unit 2, Ch 6 to 9). Then: map critique, what makes a good thematic map?",
+          "laptop": "yes",
+          "in_class": "Map critique, what makes a good thematic map? Then tmap studio: recreate a published map with tm_polygons and classification styles.",
           "read": "Ch 10 Thematic Maps with tmap",
           "due": []
         },
         {
           "class": "15",
           "day": "Fri Feb 12",
-          "in_class": "Activity: tmap studio, recreate a published map with tm_polygons and classification styles.",
+          "laptop": "no",
+          "in_class": "EXAM 2 (30 min, Unit 2, Ch 6 to 9). Then: show and tell, same data, different map stories.",
           "read": "",
           "due": [
             "Ex: Thematic Maps (Ch 10)",
@@ -257,6 +272,7 @@
         {
           "class": "16",
           "day": "Mon Feb 15",
+          "laptop": "no",
           "in_class": "PRESENTATION SESSION 1 (about a third of the quads): Project 1 lightning talks (3 min each, one graph + one finding).",
           "read": "",
           "due": []
@@ -264,15 +280,17 @@
         {
           "class": "17",
           "day": "Wed Feb 17",
-          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects. Project 2 kickoff.",
-          "read": "Ch 11 What Is Geographic Data?",
+          "laptop": "yes",
+          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects; \"Measure NC\" with different CRSs. Project 2 kickoff.",
+          "read": "Ch 11 What Is Geographic Data?; Ch 12 Location and Coordinate Systems",
           "due": []
         },
         {
           "class": "18",
           "day": "Fri Feb 19",
-          "in_class": "Activity: \"Measure NC\" with different CRSs; why do the areas disagree?",
-          "read": "Ch 12 Location and Coordinate Systems",
+          "laptop": "no",
+          "in_class": "Discussion: why did the NC areas disagree? Datums and projections. Pick your P2 topic with your quad.",
+          "read": "",
           "due": [
             "Ex: Geographic Data (Ch 11)",
             "Ex: Coordinate Systems (Ch 12)"
@@ -286,7 +304,8 @@
         {
           "class": "19",
           "day": "Mon Feb 22",
-          "in_class": "Activity: Census variable scavenger hunt with load_variables(); MOE discussion.",
+          "laptop": "no",
+          "in_class": "Activity: Census variable scavenger hunt from a printed variable list; MOE discussion.",
           "read": "Ch 13 Census Data and APIs",
           "due": [
             "P2 Milestone 1: topic + online data source"
@@ -295,14 +314,16 @@
         {
           "class": "20",
           "day": "Wed Feb 24",
-          "in_class": "Activity: pull a layer from NC OneMap with arcpullr; compare APIs.",
+          "laptop": "yes",
+          "in_class": "Pull a Census variable with tidycensus and a layer from NC OneMap with arcpullr. P2 work: get your data into R and projected.",
           "read": "Ch 14 ArcGIS Data with arcpullr",
           "due": []
         },
         {
           "class": "21",
           "day": "Fri Feb 26",
-          "in_class": "P2 work session: get your data downloading and projected. Unit 3 review.",
+          "laptop": "no",
+          "in_class": "Compare APIs (Census vs ArcGIS REST). Unit 3 review.",
           "read": "",
           "due": [
             "Ex: Census Data (Ch 13)",
@@ -317,7 +338,8 @@
         {
           "class": "22",
           "day": "Mon Mar 1",
-          "in_class": "P2 map critique: gallery of drafts, peer feedback on design and credits.",
+          "laptop": "no",
+          "in_class": "EXAM 3 (30 min, Unit 3, Ch 10 to 14). Then: P2 draft map swap, written feedback on printed drafts.",
           "read": "",
           "due": [
             "P2 Milestone 2: draft map"
@@ -326,14 +348,16 @@
         {
           "class": "23",
           "day": "Wed Mar 3",
-          "in_class": "EXAM 3 (30 min, Unit 3, Ch 10 to 14). Then: join puzzles, match tables by key.",
+          "laptop": "yes",
+          "in_class": "Join puzzles (match tables by key), then the spatial join challenge (points in polygons). Revise your P2 map.",
           "read": "Ch 15 Joins: Attribute and Spatial",
           "due": []
         },
         {
           "class": "24",
           "day": "Fri Mar 5",
-          "in_class": "Activity: spatial join challenge (points in polygons). Discussion: what can go wrong in a join?",
+          "laptop": "no",
+          "in_class": "Discussion: what can go wrong in a join? Last P2 check on paper.",
           "read": "",
           "due": [
             "Ex: Joins (Ch 15)",
@@ -352,6 +376,7 @@
         {
           "class": "25",
           "day": "Mon Mar 15",
+          "laptop": "no",
           "in_class": "PRESENTATION SESSION 2 (about a third of the quads): Project 2 map gallery walk with short pitches; class vote for best map.",
           "read": "",
           "due": []
@@ -359,6 +384,7 @@
         {
           "class": "26",
           "day": "Wed Mar 17",
+          "laptop": "yes",
           "in_class": "Activity: ESDA detective, summarize, plot and map the same variable; what does each view show?",
           "read": "Ch 16 Exploratory Spatial Data Analysis",
           "due": []
@@ -366,7 +392,8 @@
         {
           "class": "27",
           "day": "Fri Mar 19",
-          "in_class": "Activity: find the mean center and standard distance by hand, then in R. Project 3 kickoff.",
+          "laptop": "no",
+          "in_class": "Activity: find the mean center and standard distance by hand (checked in R on the projector). Project 3 kickoff.",
           "read": "Ch 17 Spatial Descriptive Statistics",
           "due": [
             "Ex: ESDA (Ch 16)",
@@ -381,14 +408,16 @@
         {
           "class": "28",
           "day": "Mon Mar 22",
-          "in_class": "EXAM 4 (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip simulation.",
+          "laptop": "no",
+          "in_class": "EXAM 4 (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip experiment with real coins.",
           "read": "",
           "due": []
         },
         {
           "class": "29",
           "day": "Wed Mar 24",
-          "in_class": "Activity: does income differ by region? Predict, then run ANOVA together.",
+          "laptop": "yes",
+          "in_class": "Simulate Monday's coin flips in R. Activity: does income differ by region? Predict, then run ANOVA together.",
           "read": "Ch 18 Comparing Groups: p-values and ANOVA",
           "due": [
             "Ex: ANOVA (Ch 18)",
@@ -403,14 +432,16 @@
         {
           "class": "30",
           "day": "Mon Mar 29",
-          "in_class": "Activity: regression line guessing game; reading lm() output in groups.",
+          "laptop": "no",
+          "in_class": "Activity: regression line guessing game; reading printed lm() output in groups.",
           "read": "Ch 19 Linear Regression",
           "due": []
         },
         {
           "class": "31",
           "day": "Wed Mar 31",
-          "in_class": "P3 peer review: ESDA draft and interpretation.",
+          "laptop": "yes",
+          "in_class": "P3 peer review: ESDA draft and interpretation. Can your partner knit your .Rmd?",
           "read": "",
           "due": [
             "P3 Milestone 2: ESDA draft"
@@ -419,7 +450,8 @@
         {
           "class": "32",
           "day": "Fri Apr 2",
-          "in_class": "Writing workshop: turn results into claims; revise one P3 paragraph.",
+          "laptop": "no",
+          "in_class": "Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft.",
           "read": "Ch 20 Writing About Data and Science",
           "due": [
             "Ex: Regression (Ch 19)"
@@ -433,7 +465,8 @@
         {
           "class": "33",
           "day": "Mon Apr 5",
-          "in_class": "Activity: who are my neighbors? Build queen vs. rook neighbors on paper, then in spdep.",
+          "laptop": "no",
+          "in_class": "Activity: who are my neighbors? Build queen vs. rook neighbors on paper; spdep demo on the projector.",
           "read": "Ch 21 Distance and Neighborhoods",
           "due": [
             "PROJECT 3 FINAL due"
@@ -442,15 +475,17 @@
         {
           "class": "34",
           "day": "Wed Apr 7",
-          "in_class": "PRESENTATION SESSION 3 (about a third of the quads): Project 3 talks (3 min each, one map + one statistic).",
-          "read": "",
+          "laptop": "yes",
+          "in_class": "Neighbors in spdep; is it clustered? Moran's I and hot spots. Project 4 kickoff and team forming.",
+          "read": "Ch 22 Spatial Clustering and Spatial Autocorrelation",
           "due": []
         },
         {
           "class": "35",
           "day": "Fri Apr 9",
-          "in_class": "Activity: is it clustered? Moran's I and hot spots. Project 4 kickoff and team forming.",
-          "read": "Ch 22 Spatial Clustering and Spatial Autocorrelation",
+          "laptop": "no",
+          "in_class": "PRESENTATION SESSION 3 (about a third of the quads): Project 3 talks (3 min each, one map + one statistic).",
+          "read": "",
           "due": [
             "Ex: Distance and Neighborhoods (Ch 21)",
             "Ex: Spatial Autocorrelation (Ch 22)"
@@ -464,6 +499,7 @@
         {
           "class": "36",
           "day": "Mon Apr 12",
+          "laptop": "no",
           "in_class": "P4 proposal conferences in class (instructor circulates). Unit 5 review.",
           "read": "",
           "due": [
@@ -473,14 +509,16 @@
         {
           "class": "37",
           "day": "Wed Apr 14",
-          "in_class": "Activity: dashboard tour, sketch a dashboard for your P4 data.",
+          "laptop": "yes",
+          "in_class": "Dashboard tour, then build a dashboard for your P4 data from the Ch 23 example.",
           "read": "Ch 23 Dashboards",
           "due": []
         },
         {
           "class": "38",
           "day": "Fri Apr 16",
-          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: P4 work time.",
+          "laptop": "no",
+          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.",
           "read": "",
           "due": []
         }
@@ -492,14 +530,16 @@
         {
           "class": "39",
           "day": "Mon Apr 19",
-          "in_class": "P4 work session: analysis help desk.",
-          "read": "",
+          "laptop": "no",
+          "in_class": "Discussion: careers, GIS courses and minors at UNC, where to go next. Post your biggest P4 blocker.",
+          "read": "Ch 24 What's Next",
           "due": []
         },
         {
           "class": "40",
           "day": "Wed Apr 21",
-          "in_class": "P4 peer review: full draft swap with rubric.",
+          "laptop": "yes",
+          "in_class": "P4 work session: analysis help desk, before the full draft is due.",
           "read": "",
           "due": [
             "P4 Milestone 2: full draft"
@@ -508,8 +548,9 @@
         {
           "class": "41",
           "day": "Fri Apr 23",
-          "in_class": "Discussion: careers, GIS courses and minors at UNC, where to go next.",
-          "read": "Ch 24 What's Next",
+          "laptop": "no",
+          "in_class": "P4 peer review: printed full draft swap with rubric. Learning experiments look-back.",
+          "read": "",
           "due": []
         }
       ]
@@ -520,7 +561,8 @@
         {
           "class": "42",
           "day": "Mon Apr 26",
-          "in_class": "P4 practice run: rehearse talks in pairs with timing. Course wrap-up and evaluations.",
+          "laptop": "no",
+          "in_class": "P4 practice run: rehearse talks in quads with timing, from printed slides. Course wrap-up and evaluations.",
           "read": "",
           "due": [
             "P4 Milestone 3: slides for practice run"
@@ -538,6 +580,7 @@
         {
           "class": "",
           "day": "Wed Apr 28, 8-11 am",
+          "laptop": "no",
           "in_class": "PRESENTATION SESSION 4 (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.",
           "read": "",
           "due": [
