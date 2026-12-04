@@ -93,6 +93,22 @@ Each chapter is followed by a **chapter quiz** page. Readers also get:
   students and see progress by student, page, self-check, code cell and chapter quiz. It is copied
   only into the geog215.org build, never the public copy.
 
+- **Embedding pages in Canvas.** Add `?embed=1` to any page's address and it shows only the page
+  itself: no top menu, sidebar, table of contents or footer (`assets/embed.html`). Links to other book
+  pages keep `?embed=1`, links to other sites open in a new tab, and an "Open in new tab" button gives
+  the full page. It works on both copies. In a Canvas page, open the HTML Editor and paste, for example:
+
+  ```html
+  <iframe src="https://daveparr.com/intro-spatial-data-science/chapters/r-basics.html?embed=1"
+          title="R Basics" width="100%" height="800" style="border: 0;"></iframe>
+  ```
+
+  Use the daveparr.com copy when students should read without signing in (no quizzes). A geog215.org
+  page asks students to sign in inside the frame with the emailed code (the email link opens a new
+  tab instead). Browsers that block storage in frames (Chrome with third-party cookies blocked, some
+  privacy settings) can't keep them signed in there, so the gate offers "Open this page in a new
+  tab". Neither repository sets `X-Frame-Options` or a `frame-ancestors` rule, so Canvas can frame both.
+
 See `supabase/README.md` for the one-time setup, the admin page and troubleshooting, and
 `quizzes/README.md` for how to write a quiz bank.
 

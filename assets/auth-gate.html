@@ -430,6 +430,7 @@
           <a href="/privacy.html">privacy policy</a>.</p>
       </div>`;
     document.body.appendChild(gate);
+    if (window.SDS_FRAMED && !canStore()) addFramedStorageNote(gate);
 
     $("sds-email-step").addEventListener("submit", onSendCode);
     $("sds-code-step").addEventListener("submit", onEnterCode);
@@ -438,6 +439,36 @@
     $("sds-demo-step").addEventListener("submit", onEnterDemoCode);
     $("sds-demo-open").addEventListener("click", () => { say(""); showStep("demo"); });
     $("sds-demo-back").addEventListener("click", () => { say(""); showStep("email"); });
+  }
+
+  // Inside Canvas the page is a "third-party" frame. Some browsers (Chrome
+  // with third-party cookies blocked, some privacy settings and extensions)
+  // don't let such a frame save anything, so a student would have to sign in
+  // again on every page. Offer the same page in its own tab instead.
+  function canStore() {
+    try {
+      localStorage.setItem("sds-storage-test", "1");
+      localStorage.removeItem("sds-storage-test");
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function addFramedStorageNote(gate) {
+    const full = new URL(location.href);
+    full.searchParams.delete("embed");
+    const note = document.createElement("p");
+    note.className = "sds-msg sds-error";
+    note.style.marginBottom = "12px";
+    note.append("This browser won't keep you signed in inside Canvas. ");
+    const a = document.createElement("a");
+    a.href = full.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Open this page in a new tab";
+    note.append(a, " to sign in and read it there.");
+    gate.querySelector(".sds-card h1").after(note);
   }
 
   function showStep(step) {
@@ -659,12 +690,16 @@
     pendingEmail = email;
     // In the home-screen app the email link opens the web browser, which
     // signs in there instead of here, so ask for the code.
+    // The same goes for a page shown inside Canvas (assets/embed.html): the
+    // link would sign the student in on a new tab, not in the frame.
     const inApp = window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
+      window.navigator.standalone === true || window.SDS_FRAMED === true;
     $("sds-code-intro").textContent =
       "If " + email + " is on the class list, we've emailed it a sign-in code. " +
       (inApp
-        ? "Type the code below. (The link in the email opens your web browser, not this app.)"
+        ? (window.SDS_FRAMED
+          ? "Type the code below. (The link in the email opens a new tab, not this page in Canvas.)"
+          : "Type the code below. (The link in the email opens your web browser, not this app.)")
         : "Enter the code below, or open the link in the email.");
     $("sds-code").value = "";
     showStep("code");
