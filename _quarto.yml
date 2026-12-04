@@ -79,6 +79,8 @@ format:
     # Applies the saved font and text size before the page draws.
     include-in-header:
       - assets/reader-settings-head.html
+      # Embed mode for Canvas: ?embed=1 hides the menus, sidebar and footer.
+      - assets/embed.html
     include-after-body:
       - include/webex.js
       # Highlights the current page in the top menu.

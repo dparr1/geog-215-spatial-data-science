@@ -495,7 +495,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Monday, April 26]{.sds-class-day} [Class 42]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** P4 practice run: rehearse talks in quads with timing, from printed slides. Course wrap-up and evaluations.
+[Screen-free]{.sds-laptop} **In class:** P4 practice run: rehearse talks in quads with timing, from printed slides. Course wrap-up. Course evaluations are done outside class.
 
 **Due by 5 pm:** P4 Milestone 3: slides for practice run
 
