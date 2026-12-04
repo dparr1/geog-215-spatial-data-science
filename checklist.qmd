@@ -251,7 +251,7 @@ No class and nothing due. Rest, or get ahead on reading.
 
 ```{=html}
 <ul class="ck-list" data-week="week-16" data-start="2027-04-26" data-end="2027-04-26">
-<li class="ck-item ck-course" data-id="42db83dc16" data-cat="course" data-date="2027-04-26"><input type="checkbox" id="ck-42db83dc16" aria-labelledby="ck-42db83dc16-t"><div class="ck-body"><span class="ck-when">Mon Apr 26</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-42db83dc16-t">Fill out the course evaluation</span><span class="ck-detail">Last day of classes. Your feedback shapes the next version of this course.</span></div></li>
+<li class="ck-item ck-course" data-id="42db83dc16" data-cat="course" data-date="2027-04-26"><input type="checkbox" id="ck-42db83dc16" aria-labelledby="ck-42db83dc16-t"><div class="ck-body"><span class="ck-when">Mon Apr 26</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-42db83dc16-t">Fill out the course evaluation</span><span class="ck-detail">Do it outside class (it isn&#x27;t done during class time); watch for the reminder email with the link and the incentive. Your feedback shapes the next version of this course.</span></div></li>
 <li class="ck-item ck-project" data-id="8153951fd8" data-cat="project" data-date="2027-04-26"><input type="checkbox" id="ck-8153951fd8" aria-labelledby="ck-8153951fd8-t"><div class="ck-body"><span class="ck-when">Mon Apr 26 · 5 pm</span> <span class="ck-tag">Project</span><span class="ck-text" id="ck-8153951fd8-t">Project 4, Milestone 3: slides for practice run</span><span class="ck-detail">See the project sheet for what to turn in.</span></div></li>
 </ul>
 ```
