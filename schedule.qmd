@@ -11,7 +11,7 @@
 
 This is the day-by-day plan for GEOG 215 in Spring 2027. We meet **Mondays, Wednesdays, and Fridays, 2:30 pm to 3:20 pm, in Greenlaw Hall 101**. Read each chapter *before* the class it is listed for: class time is for activities, discussion, peer review, and presentations, not lecture. Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.
 
-**Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the setup clinic on Fri Jan 8). Each class below is tagged *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day.
+**Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the setup clinic on Fri Jan 8, and the 30-minute exams, which are taken on Canvas with laptops closed again afterwards). Each class below is tagged *Laptop day*, *Laptop for exam only* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day.
 
 Dates can change. Changes are announced in class and on Canvas, and this page and the calendar below are updated to match.
 
@@ -165,7 +165,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Monday, January 25]{.sds-class-day} [Class 8]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 1** (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?
+[Laptop for exam only]{.sds-laptop .sds-laptop-yes} **In class:** **EXAM 1** (30 min, Unit 1, Ch 1 to 5). Then: tidy data discussion, what is a pipe?
 
 :::
 
@@ -230,7 +230,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Friday, February 12]{.sds-class-day} [Class 15]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 2** (30 min, Unit 2, Ch 6 to 9). Then: show and tell, same data, different map stories.
+[Laptop for exam only]{.sds-laptop .sds-laptop-yes} **In class:** **EXAM 2** (30 min, Unit 2, Ch 6 to 9). Then: show and tell, same data, different map stories.
 
 **Due by 5 pm:** Exercise: [Thematic Maps](chapters/thematic-maps-tmap-exercise.qmd) (Ch 10); PROJECT 1 FINAL due
 
@@ -299,7 +299,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Monday, March 1]{.sds-class-day} [Class 22]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 3** (30 min, Unit 3, Ch 10 to 14). Then: P2 draft map swap, written feedback on printed drafts.
+[Laptop for exam only]{.sds-laptop .sds-laptop-yes} **In class:** **EXAM 3** (30 min, Unit 3, Ch 10 to 14). Then: P2 draft map swap, written feedback on printed drafts.
 
 **Due by 5 pm:** P2 Milestone 2: draft map
 
@@ -359,7 +359,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 4** (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip experiment with real coins.
+[Laptop for exam only]{.sds-laptop .sds-laptop-yes} **In class:** **EXAM 4** (30 min, Unit 4, Ch 15 to 17). Then: what is a p-value? Coin-flip experiment with real coins.
 
 :::
 
@@ -459,7 +459,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Friday, April 16]{.sds-class-day} [Class 38]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.
+[Laptop for exam only]{.sds-laptop .sds-laptop-yes} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.
 
 :::
 

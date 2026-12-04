@@ -122,7 +122,8 @@ w(f"This is the day-by-day plan for GEOG 215 in {d['term']}. We meet "
   "Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.\n")
 w("**Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. "
   "Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the "
-  "setup clinic on Fri Jan 8). Each class below is tagged *Laptop day* or *Screen-free*. "
+  "setup clinic on Fri Jan 8, and the 30-minute exams, which are taken on Canvas with laptops closed "
+  "again afterwards). Each class below is tagged *Laptop day*, *Laptop for exam only* or *Screen-free*. "
   "If you have an accommodation for using a laptop in class, it applies every day.\n")
 w("Dates can change. Changes are announced in class and on Canvas, and this page "
   "and the calendar below are updated to match.\n")
@@ -213,6 +214,7 @@ for wk in d["weeks"]:
         lap = c.get("laptop", "no")
         badge = ("[Laptop day]{.sds-laptop .sds-laptop-yes}" if lap == "yes"
                  else "[Laptop optional]{.sds-laptop .sds-laptop-yes}" if lap == "optional"
+                 else "[Laptop for exam only]{.sds-laptop .sds-laptop-yes}" if lap == "exam"
                  else "[Screen-free]{.sds-laptop}")
         w(f"{badge} **In class:** {inc}\n")
         if c["read"]:
@@ -315,6 +317,7 @@ for wk in d["weeks"]:
         lap = c.get("laptop", "no")
         desc = [("Laptop day: bring your laptop. " if lap == "yes" else
                  "Laptops optional today. " if lap == "optional" else
+                 "Exam day: bring your laptop for the Canvas exam; it closes afterwards. " if lap == "exam" else
                  "Screen-free class: no laptop needed. ") + f"In class: {c['in_class']}"]
         if c["read"]:
             desc.append(f"Read before class: {c['read']}")
@@ -326,6 +329,8 @@ for wk in d["weeks"]:
                    if is_final else short_summary(c))
         if lap == "yes":
             summary += " (bring laptop)"
+        elif lap == "exam":
+            summary += " (bring laptop for exam)"
         event(f"class-{day:%Y%m%d}", summary, "DTSTART;" + local(day, s),
               "DTEND;" + local(day, e), "\n\n".join(desc), meets["location"])
 
