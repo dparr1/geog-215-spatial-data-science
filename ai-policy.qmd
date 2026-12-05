@@ -186,7 +186,6 @@ In the interest of transparency, I want to clearly communicate how I use GenAI t
 - I will never use AI tools to grade your work or assess your performance.
 - I will never use AI tools to generate personalized feedback on your assignments or participation.
 - I will not rely on AI-based plagiarism detection tools as my only way of evaluating academic integrity.
-- I will never use AI tools to design the text or media in my course slides, unless it is directly related to a class topic (for example, in a class about GenAI, I might include AI-generated images in my slides for you to critique).
 
 ### How I will use GenAI
 
@@ -194,8 +193,9 @@ I may use GenAI tools to support course design and content development in these 
 
 - **Brainstorming and ideation.** I sometimes use GenAI to generate several ideas for learning activities, rubrics, and assignments, so I can create more effective learning experiences. I always critically evaluate the ideas, then use my expertise and my knowledge of the class to decide whether any are worth using. For example, I might ask Claude for ideas on redesigning an activity to better align with Universal Design for Learning principles, then use what it produces to spark my own thinking about the redesign.
 - **Improving accessibility.** I often use GenAI to write alt text for the images in my slides, so screen readers can read them. I sometimes ask GenAI for feedback on making my course materials or assignments more accessible when I'm struggling to figure out how.
-- **Getting feedback on assignments and course materials.** I occasionally use GenAI to explore ways to strengthen my assignments and their instructions, to improve the learning experience and reduce barriers to understanding.
-- **Writing and editing.** I sometimes use GenAI to refine the text in my syllabi and assignment directions for clarity and precision. I always write the first draft myself, then I might ask Claude for 5 to 10 revised versions, which I use as inspiration for the final text. I never copy and paste text directly from a GenAI tool into course materials.
+- **Getting feedback on assignments and course materials.** I sometimes use GenAI to explore ways to strengthen my assignments and their instructions, to improve the learning experience and reduce barriers to understanding.
+- **Writing and editing.** I sometimes use GenAI to refine the text in my syllabi and assignment directions for clarity and precision, and I sometimes use GenAI to convert content between one type (slide decks) and another (book chapters) but only when the original source is my work. I don't use GenAI to create new material from scratch. I alone am responsible for the quality and content of the work. I almost always use GenAI to help with proofreading and consistency.
+- **Organizing Content and Structure**. I sometimes use GenAI to suggest arrangements in content and structure, and to organize class materials (due dates, schedules, etc) for consistency.
 - **Generating text and media for critique.** I may use GenAI to generate text or media for the sole purpose of being critically evaluated and critiqued in a class activity or assignment.
 
 When GenAI has played a substantial role in designing course materials or developing content, I will clearly disclose it (for example, "This rubric was made with the assistance of Claude Haiku 4.5").
@@ -204,6 +204,6 @@ When GenAI has played a substantial role in designing course materials or develo
 
 My goal in using AI is to improve your learning experience. Any use of GenAI is in service of better course design, clearer communication, and more thoughtful assignments. I will never use it as a substitute for my direct engagement with your learning.
 
----
+------------------------------------------------------------------------
 
 *Adapted from the AI syllabus policy statement by [Dr. Torrey Trust](http://www.torreytrust.com), shared under a [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license. Changes: edited for this course, the web, and UNC-Chapel Hill campus resources.*
