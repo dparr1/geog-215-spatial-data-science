@@ -25,5 +25,11 @@ First Edition
 \newpage
 
 % --- 3. Table of Contents ---
+% Lists parts, chapters and their sections (## headings) only: third-level
+% subsections (### headings) are left out (tocdepth 1). The old depth is put
+% back afterwards so nothing else that reads tocdepth (PDF bookmarks) changes.
+\edef\geogsavedtocdepth{\the\value{tocdepth}}
+\setcounter{tocdepth}{1}
 \tableofcontents
+\setcounter{tocdepth}{\geogsavedtocdepth}
 \newpage
