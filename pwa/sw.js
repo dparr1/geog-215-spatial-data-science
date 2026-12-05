@@ -16,7 +16,7 @@
     Supabase `push` Edge Function) are shown by the "push" handler at the
     bottom. Students turn them on with "Notifications" (assets/notifications.html).
 */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "geog215-" + VERSION;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icon-192.png"];
