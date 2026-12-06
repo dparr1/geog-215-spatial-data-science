@@ -9,6 +9,8 @@
 -->
 ```
 
+Employers are not looking for people who just know how to use AI. In a 2026 survey of 2,500 U.S. employers who make hiring decisions, 68% rated critical thinking as very important in new hires, while only 30% said the same about the ability to use AI tools, which ranked last of the eight skills in the survey. Critical thinking was also the skill employers had the most trouble finding: 48% said it is difficult or very difficult to find in entry-level workers [@marken2026]. I believe that as a student, you can't just know how to use AI. You need to be better than AI. Employers already know how to write prompts. They are looking for people who can evaluate work efficiently: people who can look at an analysis, a map, or a block of code and quickly tell whether it is right, and why. The goal of this class is to make that happen.
+
 This page explains how you may, and may not, use generative AI (GenAI) tools such as ChatGPT, Claude, Gemini, or Copilot in GEOG 215. The second half explains how I use GenAI in this course.
 
 ## GenAI use in this class
