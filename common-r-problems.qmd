@@ -1,0 +1,908 @@
+---
+engine: markdown
+---
+
+# Common Problems Coding in R {.unnumbered}
+
+<!-- Appendix. Code here is static (engine: markdown), so this page has no
+_freeze entry and needs no R to render. Error messages were checked against
+R 4.3, dplyr 1.1, readr 2.1, sf 1.0, and ggplot2 3.4 (Dec 2026); newer
+versions may word them slightly differently. -->
+
+Everyone who writes code gets errors, every day. Experienced programmers aren't the people who make fewer mistakes; they are the people who recognize them faster. This appendix collects the problems that students in this class run into most often. Each one shows code that **doesn't work**, the error or surprise it causes, code that **does work**, and an explanation of what went wrong, so the next time you see the same message you'll know where to look.
+
+The examples use the North Carolina counties data that comes with the sf package, the same data used in Chapters 16 and 17:
+
+``` r
+library(tidyverse)
+library(sf)
+nc <- st_read(system.file("shape/nc.shp", package = "sf"))
+```
+
+Error messages change a little between versions of R and its packages, so yours may be worded slightly differently from the ones here. Look for the key phrase.
+
+## How to read an error message {#sec-crp-reading-errors}
+
+An error message has up to three parts. Read all three before you change anything.
+
+```
+Error in `filter()`:
+ℹ In argument: `NAME = "Orange"`.
+Caused by error:
+! We detected a named input.
+```
+
+1.  **Where:** `Error in filter()` names the function that stopped. When you knit, the message also names the chunk and its line numbers, such as `Quitting from lines 42-47 [map-income]`.
+2.  **What:** the text after the colon, or after `!`, says what went wrong.
+3.  **Hints:** lines that start with `ℹ` or `x` often suggest the fix. Tidyverse packages are especially good at this.
+
+**Warnings** are different from errors. A warning (`Warning message:`) means R finished the job but something looked odd. Don't ignore warnings: many of the problems below give a wrong answer with only a warning, or with no message at all.
+
+If you can't work out an error, copy the key phrase of the message (leave out your own file and object names) and search for it. Then ask for help with the code, the full error message, and what you expected to happen.
+
+## Quick lookup {#sec-crp-lookup}
+
+Find the message you got, then go to its section.
+
+| If you see... | Go to |
+|:--------------|:------|
+| `does not exist in current working directory` | [File not found when knitting](#sec-crp-file-not-found) |
+| `'\U' used without hex digits` | [Backslashes in Windows paths](#sec-crp-backslash) |
+| `object 'x' not found` while knitting | [Code that only ran in the Console](#sec-crp-console-only) |
+| `trying to use CRAN without setting a mirror` | [install.packages() in a .Rmd file](#sec-crp-install) |
+| `could not find function` | [Forgot to load the package](#sec-crp-library), [Capital letters](#sec-crp-case) |
+| `there is no package called` | [Package not installed](#sec-crp-not-installed) |
+| `unexpected end of input`, or a `+` in the Console | [Missing bracket or quote](#sec-crp-unclosed) |
+| `unexpected symbol` | [Missing comma](#sec-crp-comma) |
+| `unexpected input` | [Curly quotes](#sec-crp-smart-quotes), [Names that start with a number](#sec-crp-names) |
+| `unexpected '|>'` | [Pipe at the start of a line](#sec-crp-pipe-start) |
+| `requires a function call as RHS` | [Pipe without parentheses](#sec-crp-pipe-parens) |
+| `object '.' not found` | [The `.` placeholder with `|>`](#sec-crp-placeholder) |
+| `We detected a named input` | [`=` instead of `==`](#sec-crp-equals) |
+| A filter returns 0 rows | [Quoted column names](#sec-crp-quoted-columns), [Text must match exactly](#sec-crp-exact-match) |
+| `object 'bir74' not found` | [Misspelled column name](#sec-crp-column-name) |
+| `Column 'x' doesn't exist` after a `mutate()` | [Forgot to save the result](#sec-crp-not-saved) |
+| `'list' object cannot be coerced to type 'double'` | [The wrong `filter()`](#sec-crp-stats-filter) |
+| An answer of `NA` | [Missing values](#sec-crp-na), [Numbers stored as text](#sec-crp-text-numbers) |
+| `Can't join ... due to incompatible types` | [Join keys of different types](#sec-crp-join-types) |
+| `y should not have class sf` | [Joining two sf objects](#sec-crp-join-sf) |
+| A map that won't draw after a join | [Join in the wrong order](#sec-crp-join-order) |
+| `Did you use %>% or |> instead of +?` | [Pipes in a ggplot](#sec-crp-ggplot-pipe) |
+| `Cannot use + with a single argument` | [`+` at the start of a line](#sec-crp-ggplot-plus) |
+| `st_crs(x) == st_crs(y) is not TRUE` | [Layers in different CRSs](#sec-crp-crs-mismatch) |
+| `replacing crs does not reproject data` | [st_crs() instead of st_transform()](#sec-crp-set-crs) |
+| Messages that start with `[v3->v4]` | [Old tmap code](#sec-crp-tmap-v3) |
+| `figure margins too large` | [Plots pane too small](#sec-crp-margins) |
+
+: Error messages and where to find them in this appendix. {#tbl-crp-lookup}
+
+## Files, knitting, and packages {#sec-crp-files}
+
+### File not found when knitting {#sec-crp-file-not-found}
+
+The code works when you type it in the Console, but knitting fails.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+# In geog215/exercises/ch13-census-exercise.Rmd
+income <- read_csv("data/nc_county_income.csv")
+#> Error: 'data/nc_county_income.csv' does not exist in current working
+#> directory ('C:/Users/yourname/Documents/geog215/exercises').
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+library(here)
+income <- read_csv(here("data", "nc_county_income.csv"))
+```
+:::
+
+**What went wrong.** A relative path like `data/nc_county_income.csv` starts from the **working directory**. In the Console, with the `geog215` project open, that is the `geog215` folder. When you knit, it is the folder the `.Rmd` file is in, here `exercises/`, which has no `data` folder inside it. The error message tells you which folder R was looking in. `here()` builds the path from the top of your R Project, so it is the same in the Console and when knitting. The [File Management](file-management.qmd#sec-fm-rmd-vs-project) appendix explains working directories and here in detail.
+
+### Backslashes in Windows paths {#sec-crp-backslash}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+counties <- st_read("C:\Users\yourname\Documents\geog215\data\nc_counties.gpkg")
+#> Error: '\U' used without hex digits in character string (<input>:1:22)
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+counties <- st_read(here("data", "nc_counties.gpkg"))
+
+# or, if you must use a full path, with forward slashes
+counties <- st_read("C:/Users/yourname/Documents/geog215/data/nc_counties.gpkg")
+```
+:::
+
+**What went wrong.** Inside text in R, a backslash starts a special code: `\n` is a new line and `\t` is a tab. `\U` starts a Unicode character code, and `Users` isn't one, so R stops. Windows File Explorer copies paths with backslashes, but R accepts forward slashes on every system. Better still, use `here()`, which works on Windows and Mac and on anyone else's computer.
+
+### Code that only ran in the Console {#sec-crp-console-only}
+
+The chunk runs when you click its green arrow, but knitting fails.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+# Typed in the Console earlier, but not in the .Rmd:
+#   orange <- nc |> filter(NAME == "Orange")
+
+# In the .Rmd:
+orange |> st_area()
+#> Error: object 'orange' not found
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+# In the .Rmd, in a chunk above the one that uses it:
+orange <- nc |> filter(NAME == "Orange")
+
+orange |> st_area()
+```
+:::
+
+**What went wrong.** Knitting starts a brand-new R session that knows nothing about what you typed in the Console or ran earlier. Every object the document uses has to be made by code *in the document*, above the place it is used. To catch this before you turn in a file, choose **Session \> Restart R** and then run all chunks (**Run \> Run All**) or knit. Turn off **Restore .RData into workspace at startup** in **Tools \> Global Options**, so old objects don't hide the problem.
+
+### install.packages() in a .Rmd file {#sec-crp-install}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+```` markdown
+```{r}
+install.packages("tidycensus")
+library(tidycensus)
+```
+````
+
+```
+Error in contrib.url(repos, "source"):
+! trying to use CRAN without setting a mirror
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+In the **Console**, once:
+
+``` r
+install.packages("tidycensus")
+```
+
+In the `.Rmd`:
+
+```` markdown
+```{r}
+library(tidycensus)
+```
+````
+:::
+
+**What went wrong.** Installing a package is a one-time setup step for your computer, like installing an app. Loading it with `library()` is something every document has to do, each time it runs. When you knit, R doesn't know which download site (mirror) to use, so `install.packages()` stops. Even when it does work, it reinstalls the package every time you knit. Install packages in the Console, and keep only `library()` calls in your document.
+
+### Forgot to load the package {#sec-crp-library}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+income <- read_csv(here("data", "nc_county_income.csv"))
+#> Error in read_csv(...): could not find function "read_csv"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+library(tidyverse)   # read_csv() comes from readr, part of the tidyverse
+library(here)
+
+income <- read_csv(here("data", "nc_county_income.csv"))
+```
+:::
+
+**What went wrong.** `read_csv()` belongs to the readr package, which `library(tidyverse)` loads. Every package has to be loaded with `library()` in every document, in a chunk near the top, before you use its functions. If it worked in the Console, you probably loaded the package there earlier, and the document doesn't know that.
+
+### Package not installed {#sec-crp-not-installed}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+library(tmap)
+#> Error in library(tmap): there is no package called 'tmap'
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+# In the Console, once:
+install.packages("tmap")
+
+# Then, in your document:
+library(tmap)
+```
+:::
+
+**What went wrong.** The package isn't installed on this computer yet. Install it once in the Console. You also have to reinstall your packages after you install a new version of R (see [Installing and Updating R](install-r.qmd)), because each version of R keeps its own package library. Also check the spelling: `library(Tmap)` gives the same error.
+
+## Syntax: brackets, commas, quotes, and names {#sec-crp-syntax}
+
+### Missing bracket or quote {#sec-crp-unclosed}
+
+In the Console, R shows a `+` instead of `>` and waits. When you knit, the file fails.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+births <- c(1091, 487, 3188
+#> +
+#> Error: unexpected end of input
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+births <- c(1091, 487, 3188)
+```
+:::
+
+**What went wrong.** Every `(`, `[`, `{`, and `"` needs a partner to close it. If one is missing, R thinks the command isn't finished and waits for more (the `+` prompt in the Console). Press **Esc** to get back to the `>` prompt, then fix the line. RStudio highlights the matching bracket when you put your cursor next to one, and **Code \> Reformat Code** (Ctrl+Shift+A; Cmd+Shift+A on a Mac) makes a missing bracket easier to see in long code.
+
+### Missing comma {#sec-crp-comma}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+mean(nc$BIR74 na.rm = TRUE)
+#> Error: unexpected symbol in "mean(nc$BIR74 na.rm"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+mean(nc$BIR74, na.rm = TRUE)
+```
+:::
+
+**What went wrong.** Arguments to a function are separated by commas. Without one, R sees two names next to each other and doesn't know what to do with the second. "Unexpected symbol" almost always means a missing comma, or a missing operator such as `+` or `|>`, just before the place the error points to.
+
+### Curly quotes {#sec-crp-smart-quotes}
+
+Code copied from a Word document, a Google Doc, a slide, or an email won't run, even though it looks right.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+orange <- nc |> filter(NAME == “Orange”)
+#> Error: unexpected input in "orange <- nc |> filter(NAME == “"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+orange <- nc |> filter(NAME == "Orange")
+```
+:::
+
+**What went wrong.** Word processors replace straight quotes `"` and `'` with curly "smart" quotes `“ ”` and `‘ ’`. They look almost the same, but R only understands straight quotes. Retype the quotes in RStudio, or use **Edit \> Replace and Find** to swap them all. The same thing can happen to dashes: a long dash `–` is not a minus sign `-`.
+
+### Capital letters {#sec-crp-case}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+Library(tidyverse)
+#> Error in Library(tidyverse): could not find function "Library"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+library(tidyverse)
+```
+:::
+
+**What went wrong.** R is case-sensitive: `library`, `Library`, and `LIBRARY` are three different names, and only the first is a function. The same goes for your objects and columns: `NC`, `Nc`, and `nc` are different objects, and in the nc data the column is `BIR74`, not `bir74` (see [Misspelled column name](#sec-crp-column-name)). Phones and word processors often capitalize the first word of a line, which is another reason not to copy code through them.
+
+### Names with spaces or that start with a number {#sec-crp-names}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+2020_pop <- 10439388
+#> Error: unexpected input in "2020_"
+
+nc pop <- 10439388
+#> Error: unexpected symbol in "nc pop"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+pop_2020 <- 10439388
+nc_pop   <- 10439388
+```
+:::
+
+**What went wrong.** An object name has to start with a letter (or a dot), and can contain only letters, numbers, dots, and underscores. No spaces. This course uses **snake_case**: lowercase words joined by underscores, such as `pop_2020` or `median_income`. If a data file you read has column names with spaces or numbers at the start, such as `2020 Population`, you have to wrap them in backticks, `` `2020 Population` ``, every time you use them. It's easier to rename them once with `` rename(pop_2020 = `2020 Population`) ``.
+
+## Pipes {#sec-crp-pipes}
+
+This course uses the **native pipe**, `|>`. You will see the older **magrittr pipe**, `%>%`, in many examples online. They do almost the same thing, and both need the tidyverse loaded only for `%>%` (it comes from the magrittr package that tidyverse loads; `|>` is built into R).
+
+### Pipe at the start of a line {#sec-crp-pipe-start}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+big_counties <- nc
+  |> filter(AREA > 0.2)
+  |> select(NAME, AREA)
+#> Error: unexpected '|>' in "  |>"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+big_counties <- nc |>
+  filter(AREA > 0.2) |>
+  select(NAME, AREA)
+```
+:::
+
+**What went wrong.** R runs a line as soon as it looks finished. `big_counties <- nc` is a finished command, so R runs it, and then the next line starts with a pipe that has nothing to its left. Put the pipe at the **end** of each line, so R knows the command continues on the next line. The same rule applies to `%>%` and to the `+` between ggplot layers (see [`+` at the start of a line](#sec-crp-ggplot-plus)).
+
+### Pipe without parentheses {#sec-crp-pipe-parens}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc |> head
+#> Error: The pipe operator requires a function call as RHS (<input>:1:7)
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc |> head()
+```
+:::
+
+**What went wrong.** The native pipe needs a function *call* on its right-hand side (RHS), with parentheses, even when there is nothing to put inside them. The magrittr pipe lets you write `nc %>% head`, which is one reason older examples leave them off. Always include the parentheses; they work with both pipes.
+
+### The `.` placeholder with `|>` {#sec-crp-placeholder}
+
+Some functions, such as `lm()`, don't take the data as their first argument, so you have to say where the piped data should go.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc |> lm(BIR74 ~ AREA, data = .)
+#> Error: object '.' not found
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc |> lm(BIR74 ~ AREA, data = _)
+```
+:::
+
+**What went wrong.** The magrittr pipe `%>%` uses a dot, `.`, to mark where the data goes. The native pipe `|>` uses an underscore, `_`, instead, and it has to be given by name, as in `data = _`. Code copied from an example that uses `%>%` and `.` needs both changed. With the native pipe, `.` is just an ordinary (and missing) object name.
+
+## Data wrangling with dplyr {#sec-crp-dplyr}
+
+### `=` instead of `==` {#sec-crp-equals}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+orange <- nc |> filter(NAME = "Orange")
+#> Error in `filter()`:
+#> ! We detected a named input.
+#> ℹ This usually means that you've used `=` instead of `==`.
+#> ℹ Did you mean `NAME == "Orange"`?
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+orange <- nc |> filter(NAME == "Orange")
+```
+:::
+
+**What went wrong.** A single `=` *gives* a value: it sets an argument, as in `na.rm = TRUE`, or names a new column in `mutate()`. A double `==` *asks a question*: is the left side equal to the right side? `filter()` keeps the rows where the answer is `TRUE`, so it needs `==` (or another comparison: `!=`, `>`, `<`, `>=`, `<=`, `%in%`).
+
+### Quoted column names {#sec-crp-quoted-columns}
+
+This one gives no error at all, which makes it hard to spot.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+orange <- nc |> filter("NAME" == "Orange")
+nrow(orange)
+#> [1] 0
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+orange <- nc |> filter(NAME == "Orange")
+nrow(orange)
+#> [1] 1
+```
+:::
+
+**What went wrong.** Inside dplyr functions, a column name goes in **without** quotes. With quotes, `"NAME"` is just the four letters N-A-M-E, and the text `"NAME"` is never equal to the text `"Orange"`, so no rows are kept. Put quotes around *values* that are text (`"Orange"`), and leave them off *column names* (`NAME`). If a step gives you an empty result, check with `nrow()` or by looking at the data in the Environment pane.
+
+### Text must match exactly {#sec-crp-exact-match}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc |> filter(NAME == "orange") |> nrow()
+#> [1] 0
+
+nc |> filter(NAME == "Orange County") |> nrow()
+#> [1] 0
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+# Look at the real values first
+nc |> pull(NAME) |> head()
+#> [1] "Ashe"        "Alleghany"   "Surry"       "Currituck"   "Northampton"
+#> [6] "Hertford"
+
+nc |> filter(NAME == "Orange") |> nrow()
+#> [1] 1
+```
+:::
+
+**What went wrong.** Text comparisons are exact: capital letters, spaces, and extra words all count. The nc data stores county names as `"Orange"`, but Census data from tidycensus stores them as `"Orange County, North Carolina"`. Look at a few values with `head()`, `pull()`, or `distinct()` before you filter on text. `str_detect(NAME, "Orange")` matches part of a name if you need it.
+
+### Misspelled column name {#sec-crp-column-name}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc |> summarize(mean_births = mean(bir74))
+#> Error in `summarize()`:
+#> ℹ In argument: `mean_births = mean(bir74)`.
+#> Caused by error:
+#> ! object 'bir74' not found
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+names(nc)
+#>  [1] "AREA"      "PERIMETER" "CNTY_"     "CNTY_ID"   "NAME"      "FIPS"
+#>  [7] "FIPSNO"    "CRESS_ID"  "BIR74"     "SID74"     "NWBIR74"   "BIR79"
+#> [13] "SID79"     "NWBIR79"   "geometry"
+
+nc |> summarize(mean_births = mean(BIR74))
+```
+:::
+
+**What went wrong.** Inside dplyr functions, "object not found" usually means a column name is misspelled or has the wrong capital letters. Check the exact names with `names()` or `glimpse()`. Beware of the `$` version, which fails silently: `nc$bir74` returns `NULL` instead of an error, and `mean(nc$bir74)` returns `NA` with only a warning.
+
+### Forgot to save the result {#sec-crp-not-saved}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc |> mutate(birth_density = BIR74 / AREA)
+
+nc |> select(NAME, birth_density)
+#> Error in `select()`:
+#> ! Can't subset columns that don't exist.
+#> ✖ Column `birth_density` doesn't exist.
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc <- nc |> mutate(birth_density = BIR74 / AREA)
+
+nc |> select(NAME, birth_density)
+```
+:::
+
+**What went wrong.** dplyr functions never change your data in place. They return a new, changed copy and print it, and the copy is thrown away unless you save it with `<-`. Save it either over the old object, as here, or under a new name (`nc_density <- nc |> mutate(...)`). A new name is safer while you are still experimenting, because you can rerun the step without changing your starting data.
+
+### The wrong `filter()` {#sec-crp-stats-filter}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+library(sf)   # but not library(tidyverse)
+nc |> filter(BIR74 > 1000)
+#> Error in data.matrix(data):
+#>   'list' object cannot be coerced to type 'double'
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+library(tidyverse)
+library(sf)
+nc |> filter(BIR74 > 1000)
+```
+:::
+
+**What went wrong.** Base R already has a function called `filter()`, in the stats package, which does something completely different (it smooths time series). If dplyr isn't loaded, R uses that one, and its error message makes no sense for what you meant to do. When an error comes from a function you didn't expect, such as `data.matrix()` here, check that you loaded the package you meant to use. When you load the tidyverse, the message `dplyr::filter() masks stats::filter()` is telling you that dplyr's version now wins. `select()` has a similar clash with the MASS and raster packages; write `dplyr::select()` if you load those.
+
+### Missing values {#sec-crp-na}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+income <- c(61500, NA, 74200, 58300)
+mean(income)
+#> [1] NA
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+mean(income, na.rm = TRUE)
+#> [1] 64666.67
+
+sum(is.na(income))   # how many are missing?
+#> [1] 1
+```
+:::
+
+**What went wrong.** `NA` means "not available": a missing value. R won't guess what it is, so any calculation that includes an `NA` gives `NA`. Add `na.rm = TRUE` ("remove NAs") to `mean()`, `sum()`, `median()`, `sd()`, `min()`, and `max()`. But first count the missing values and ask *why* they are missing. Census estimates, for example, are often missing for areas with very few people, and dropping them can change your conclusions.
+
+### Numbers stored as text {#sec-crp-text-numbers}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+income <- c("61,500", "74,200", "58,300")
+mean(income)
+#> [1] NA
+#> Warning message:
+#> In mean.default(income): argument is not numeric or logical: returning NA
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+income <- parse_number(c("61,500", "74,200", "58,300"))
+mean(income)
+#> [1] 64666.67
+```
+:::
+
+**What went wrong.** The quotes, and the commas inside them, make these text (character) values, and you can't take the mean of text. This happens a lot when a spreadsheet has commas, dollar signs, `%` signs, or notes like `"N/A"` in a number column, because then `read_csv()` reads the whole column as text. Look at the column types with `glimpse()`: `<chr>` means text and `<dbl>` means numbers. readr's `parse_number()` strips commas and symbols; `as.numeric()` works for clean text such as `"61500"`.
+
+## Joins {#sec-crp-joins}
+
+### Join keys of different types {#sec-crp-join-types}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+# income$FIPS was read as a number: 37001, 37003, ...
+nc_income <- left_join(nc, income, by = "FIPS")
+#> Error in `left_join()`:
+#> ! Can't join `x$FIPS` with `y$FIPS` due to incompatible types.
+#> ℹ `x$FIPS` is a <character>.
+#> ℹ `y$FIPS` is a <double>.
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+income <- read_csv(here("data", "nc_county_income.csv"),
+                   col_types = cols(FIPS = col_character()))
+
+nc_income <- left_join(nc, income, by = "FIPS")
+```
+:::
+
+**What went wrong.** A join matches rows by comparing the key column in both tables, and the two columns have to be the same type. FIPS codes and GEOIDs *look* like numbers, but they are really ID codes, and they belong in text columns. Read as numbers, codes that start with 0 lose it: Alabama's state FIPS `"01"` becomes `1`, and Autauga County's `"01001"` becomes `1001`, which then matches nothing. Read ID columns as text, as above. If the zeros are already gone, put them back with `str_pad(as.character(FIPS), width = 5, pad = "0")`.
+
+### Joining two sf objects {#sec-crp-join-sf}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+counties_with_tracts <- left_join(counties, tracts, by = "COUNTYFP")
+#> Error: y should not have class sf; for spatial joins, use st_join
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+# To match on a shared ID column, drop the second geometry first:
+tracts_table <- tracts |> st_drop_geometry()
+counties_with_tracts <- left_join(counties, tracts_table, by = "COUNTYFP")
+
+# To match by location instead, use a spatial join:
+tracts_with_county <- st_join(tracts, counties)
+```
+:::
+
+**What went wrong.** An attribute join with `left_join()` can keep only one geometry column, so the second table has to be a plain table, not an sf object. Drop its geometry with `st_drop_geometry()`. If you meant to match features by where they are, rather than by an ID, you want a spatial join, `st_join()` (Chapter 15).
+
+### Join in the wrong order {#sec-crp-join-order}
+
+The join runs, but then the map won't draw, or `st_transform()` fails.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+nc_income <- left_join(income, nc, by = "FIPS")
+class(nc_income)
+#> [1] "tbl_df"     "tbl"        "data.frame"
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc_income <- left_join(nc, income, by = "FIPS")
+class(nc_income)
+#> [1] "sf"         "data.frame"
+```
+:::
+
+**What went wrong.** The result of a join keeps the type of the **first** (left) table. If the left table is a plain table, the result is a plain table that happens to have a `geometry` column, and sf and tmap no longer treat it as spatial data. Put the sf object first. If you can't, turn the result back into sf with `st_as_sf(nc_income)`. Putting the sf object first also keeps every county on the map, even ones with no income value.
+
+## Graphs with ggplot2 {#sec-crp-ggplot}
+
+### Pipes in a ggplot {#sec-crp-ggplot-pipe}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+ggplot(nc, aes(x = AREA, y = BIR74)) |>
+  geom_point()
+#> Error in `geom_point()`:
+#> ! `mapping` must be created by `aes()`.
+#> ℹ Did you use `%>%` or `|>` instead of `+`?
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+ggplot(nc, aes(x = AREA, y = BIR74)) +
+  geom_point()
+
+# Piping the data *into* ggplot() is fine:
+nc |>
+  filter(BIR74 > 1000) |>
+  ggplot(aes(x = AREA, y = BIR74)) +
+  geom_point()
+```
+:::
+
+**What went wrong.** ggplot2 builds a graph in layers that are **added** together with `+`. The pipe passes data from one step to the next, and `geom_point()` doesn't take a graph as its input. Use pipes up to and including `ggplot()`, and `+` after it. tmap works the same way: `tm_shape(nc) + tm_polygons()`.
+
+### `+` at the start of a line {#sec-crp-ggplot-plus}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+ggplot(nc, aes(x = AREA, y = BIR74))
+  + geom_point()
+#> Error:
+#> ! Cannot use `+` with a single argument.
+#> ℹ Did you accidentally put `+` on a new line?
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+ggplot(nc, aes(x = AREA, y = BIR74)) +
+  geom_point()
+```
+:::
+
+**What went wrong.** This is the same problem as [a pipe at the start of a line](#sec-crp-pipe-start). R runs the first line on its own, so it draws an empty plot, and then `+ geom_point()` has nothing to add to. End each line with `+`.
+
+## Spatial data with sf and tmap {#sec-crp-spatial}
+
+### Layers in different coordinate reference systems {#sec-crp-crs-mismatch}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+st_crs(nc)$epsg        # NAD27, longitude and latitude
+#> [1] 4267
+st_crs(hospitals)$epsg # NC State Plane, in meters
+#> [1] 32119
+
+hospitals_in_county <- st_join(hospitals, nc)
+#> Error in st_geos_binop("intersects", x, y, ...):
+#>   st_crs(x) == st_crs(y) is not TRUE
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc <- nc |> st_transform(32119)
+
+hospitals_in_county <- st_join(hospitals, nc)
+```
+:::
+
+**What went wrong.** Spatial operations, such as `st_join()`, `st_intersection()`, `st_within()`, and `st_distance()`, compare coordinates, and coordinates only mean the same thing when both layers use the same coordinate reference system (CRS). sf checks and stops you. Transform one layer to match the other with `st_transform()`. In this course, transform North Carolina data to NC State Plane, EPSG:32119, before any spatial work (Chapter 12). tmap reprojects layers for display, so a map can look fine even when the layers don't match; the problem only shows up when you do analysis.
+
+### st_crs() instead of st_transform() {#sec-crp-set-crs}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+st_crs(nc) <- 32119
+#> Warning message:
+#> st_crs<- : replacing crs does not reproject data; use st_transform for that
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+nc <- nc |> st_transform(32119)
+```
+:::
+
+**What went wrong.** `st_crs<-` (and `st_set_crs()`) only changes the *label* that says which CRS the coordinates are in. It doesn't change the coordinates. The nc coordinates are still longitudes and latitudes, around -79 and 36, but now they are labeled as meters, so the counties end up in the wrong place, and every area and distance is nonsense. `st_transform()` actually converts the coordinates. Use `st_crs() <-` only to fix a layer that has *no* CRS, or the wrong label, when you know which CRS its coordinates are really in.
+
+### Old tmap code {#sec-crp-tmap-v3}
+
+Code copied from an older tutorial runs, but prints a series of messages that start with `[v3->v4]`, and the map may not look the way you asked.
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work (tmap 3 style)
+
+``` r
+tm_shape(nc) +
+  tm_polygons(col = "BIR74", style = "jenks", n = 5,
+              palette = "Blues", title = "Births, 1974") +
+  tm_layout(title = "Births in North Carolina counties")
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works (tmap 4 style, used in this course)
+
+``` r
+tm_shape(nc) +
+  tm_polygons(fill = "BIR74",
+              fill.scale = tm_scale_intervals(n = 5, style = "jenks",
+                                              values = "brewer.blues"),
+              fill.legend = tm_legend(title = "Births, 1974")) +
+  tm_title("Births in North Carolina counties") +
+  tm_credits("Author: Your Name\nData Source: sf package (NC SIDS data)",
+             position = c("left", "bottom"))
+```
+:::
+
+**What went wrong.** tmap version 4, which this course uses, changed how you ask for colors and classes. The color of a polygon is now `fill`, not `col` (`col` is the border color). The classification goes in `fill.scale` with `tm_scale_intervals()`, the legend settings in `fill.legend` with `tm_legend()`, and the map title in `tm_title()`. tmap 4 tries to translate old code and tells you what it changed with `[v3->v4]` messages. Read them: they say what to write instead. Much code online, and the answers from some AI tools, still uses tmap 3 style. Chapter 10 has the full tmap 4 syntax.
+
+### Plots pane too small {#sec-crp-margins}
+
+::: {.callout-warning appearance="simple" icon="false"}
+## Doesn't work
+
+``` r
+plot(nc)
+#> Error in plot.new(): figure margins too large
+```
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Works
+
+``` r
+# Make the Plots pane bigger (drag its edge, or click Zoom), then
+plot(nc)
+
+# or plot one column at a time
+plot(nc["BIR74"])
+```
+:::
+
+**What went wrong.** Nothing is wrong with your code. The Plots pane in RStudio is too small to fit the plot and its margins. `plot()` on an sf object draws a small map for every column, which needs a lot of room. Drag the pane's edge to make it bigger, click **Zoom** to open the plot in its own window, or plot a single column. The error never happens when you knit, because the knitted document sets its own figure size.
+
+## When you're still stuck {#sec-crp-stuck}
+
+1.  **Restart and rerun.** Choose **Session \> Restart R**, then run your chunks from the top, one at a time. The first chunk that fails is where the problem is, even if the error message appears later.
+2.  **Make it smaller.** Delete or comment out lines until the error goes away. The last line you removed is the problem.
+3.  **Check what you have.** Before a step that fails, look at its input: `glimpse(x)`, `class(x)`, `names(x)`, `nrow(x)`, `st_crs(x)`. Most errors come from data that isn't what you think it is.
+4.  **Read the help page.** `?st_join` shows a function's arguments and examples at the bottom.
+5.  **Ask.** Bring your `.Rmd` file to office hours, or post the code, the full error message, and what you expected to happen. "It doesn't work" is hard to help with; "`left_join()` says `incompatible types`, and here is my code" is easy.

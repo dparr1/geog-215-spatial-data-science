@@ -1,0 +1,389 @@
+---
+engine: markdown
+---
+
+# File Management with R and RStudio {.unnumbered}
+
+<!-- Appendix. Code here is static (engine: markdown), so this page has no
+_freeze entry and needs no R to render. Windows/Mac examples sit in tabsets
+(group="os"), which print one after the other in the PDF. -->
+
+::: {.callout-note appearance="simple"}
+## In this appendix
+
+You will learn how to:
+
+1.  Read a file path on Windows and on a Mac, and tell an absolute path from a relative one.
+2.  Choose where to keep your course folder, and organize the files inside it.
+3.  Explain the difference between an R Markdown file and an R Project, and why you want both.
+4.  Predict which folder R is working in when you run code in the Console, run a chunk, or knit.
+5.  Use relative paths and the here package so your files knit on any computer.
+:::
+
+Most of the errors students hit in the first weeks of this class are not coding errors. R can't find a data file, a file knits on one computer and not another, or an assignment is saved somewhere nobody can find it. All of these are **file management** problems, and they are easy to prevent once you know how R looks for files. This appendix explains how, with examples for both Windows and macOS. It expands on "Keep all course files in one folder" in Chapter 2 (@sec-scripts-and-rmarkdown).
+
+## Files, folders, and paths {#sec-fm-paths}
+
+Every file on your computer lives in a folder, and that folder lives in another folder, all the way up to the top of the drive. A **file path** is the list of folders you pass through to reach the file, written as one line of text. R finds every file you read and write by its path.
+
+Windows and macOS write paths a little differently (@tbl-fm-path-parts).
+
+| Part of a path | Windows | macOS |
+|:---------------|:--------|:------|
+| Top of the drive | `C:\` | `/` |
+| Separator between folders | `\` (backslash) | `/` (forward slash) |
+| Your home folder | `C:\Users\yourname` | `/Users/yourname` |
+| Your Documents folder | `C:\Users\yourname\Documents` | `/Users/yourname/Documents` |
+| Where `~` points in R | Your **Documents** folder | Your **home** folder |
+| Capital letters | Ignored (`Data` and `data` are the same) | Usually ignored, but don't count on it |
+
+: The parts of a file path on Windows and macOS. Replace `yourname` with the name of your account on the computer. {#tbl-fm-path-parts}
+
+### Write paths with forward slashes, even on Windows
+
+R treats the backslash `\` as a special character inside text (it starts codes such as `\n` for a new line), so a path copied straight from Windows File Explorer fails in R. Use forward slashes instead. R understands them on every operating system.
+
+``` r
+# Fails on Windows: R reads "\U" as the start of a special code
+read_csv("C:\Users\yourname\Documents\geog215\data\nc_counties.csv")
+
+# Works on Windows, macOS, and Linux
+read_csv("C:/Users/yourname/Documents/geog215/data/nc_counties.csv")
+```
+
+Better still, don't type a full path like this at all. The next two ideas explain why.
+
+### Absolute and relative paths
+
+An **absolute path** starts from the top of the drive (`C:/` or `/`) and spells out every folder. It always points to the same place, but only on *your* computer. Your instructor's computer has no `C:/Users/yourname` folder, so code with your absolute paths in it breaks as soon as anyone else knits it.
+
+A **relative path** starts from the folder R is currently working in, called the **working directory**. If R is working in your `geog215` folder, the relative path `data/nc_counties.csv` means "the `data` folder inside here, then the file `nc_counties.csv`." Two dots, `..`, mean "go up one folder," so `../data/nc_counties.csv` means "go up one folder, then into `data`."
+
+Relative paths work on any computer that has the same folder layout. That is the whole trick of reproducible file management: **keep the same folder layout, and use relative paths inside it.**
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Your working directory is `geog215/exercises`. Which file does `../data/roads.gpkg` point to? Which does `data/roads.gpkg` point to, and does that file exist in the layout in @sec-fm-layout?
+:::
+
+## Where to keep your course folder {#sec-fm-where}
+
+Make one folder for this class, called `geog215`, and put it somewhere that is backed up, easy to find, and always on your computer. Your **Documents** folder is the best choice on both systems.
+
+::: {.panel-tabset group="os"}
+## Windows
+
+Put the folder at
+
+```
+C:\Users\yourname\Documents\geog215
+```
+
+Watch out for these places:
+
+- **Downloads.** Files you download from Canvas or geog215.org land here. Move them into `geog215` before you open them in RStudio. If you open a file straight from Downloads, R works in Downloads and can't find your data.
+- **Inside a zip file.** Windows lets you open a `.zip` file like a folder, but anything you open from inside it is a temporary read-only copy. Right-click the zip file, choose **Extract All...**, and extract it into `geog215` first.
+- **OneDrive.** On many computers, Windows syncs the Documents folder to OneDrive, and the path becomes something like `C:\Users\yourname\OneDrive\Documents\geog215` (or a folder whose name starts with `OneDrive -`). That is fine, and it backs up your work, but a file that is "online-only" can't be read by R. Right-click the `geog215` folder and choose **Always keep on this device**. Also, in R the `~` shortcut points to whichever folder Windows calls Documents, so check it with `path.expand("~")` in the Console.
+- **Desktop.** It works, but it fills up fast, and it is often synced to OneDrive too.
+
+**Show file extensions.** Windows hides the end of file names by default, so `lab01.Rmd` and `lab01.html` both look like `lab01`. In File Explorer, choose **View \> Show \> File name extensions** (Windows 11), or tick **File name extensions** on the **View** tab (Windows 10).
+
+**Copy a path.** Right-click a file or folder in File Explorer and choose **Copy as path** (or select it and press Ctrl+Shift+C). Remember to change the backslashes to forward slashes before you use it in R.
+
+## Mac
+
+Put the folder at
+
+```
+/Users/yourname/Documents/geog215
+```
+
+In Finder, this is **Documents \> geog215**. In R, you can also write it as `~/Documents/geog215`, because `~` means your home folder.
+
+Watch out for these places:
+
+- **Downloads.** Files you download from Canvas or geog215.org land here. Move them into `geog215` before you open them in RStudio. If you open a file straight from Downloads, R works in Downloads and can't find your data.
+- **Zip files.** Double-clicking a `.zip` file in Finder unzips it into a new folder next to it, usually in Downloads. Move the unzipped files into `geog215`.
+- **iCloud Drive.** If **Desktop & Documents Folders** is turned on in iCloud Drive settings, your Documents folder is synced to iCloud. That is fine, and it backs up your work, but macOS may remove the local copy of files you haven't used in a while to save space. R can't read a file that is only in the cloud. Turn off **Optimize Mac Storage** in the iCloud Drive settings, or right-click the `geog215` folder and choose **Keep Downloaded**.
+- **Desktop.** It works, but it fills up fast, and it is synced to iCloud along with Documents.
+
+**Show file extensions.** Finder hides some file name endings. Choose **Finder \> Settings \> Advanced** and tick **Show all filename extensions**.
+
+**Copy a path.** Right-click a file or folder in Finder, hold down the Option key, and choose **Copy "filename" as Pathname** (or select it and press Option+Command+C).
+:::
+
+## Organizing your course folder {#sec-fm-layout}
+
+Inside `geog215`, give every kind of file its own subfolder, and keep the R Project file (`geog215.Rproj`, explained in @sec-fm-rmd-vs-project) at the top. Here is a layout that works well for this class.
+
+::: {.panel-tabset group="os"}
+## Windows
+
+```
+C:\Users\yourname\Documents\geog215\
+├── geog215.Rproj
+├── data\
+│   ├── nc_counties.gpkg
+│   ├── nc_county_income.csv
+│   └── orange_tracts.gpkg
+├── exercises\
+│   ├── ch03-r-basics-exercise.Rmd
+│   ├── ch03-r-basics-exercise.html
+│   ├── ch10-thematic-maps-tmap-exercise.Rmd
+│   └── ch10-thematic-maps-tmap-exercise.html
+├── projects\
+│   ├── project1\
+│   │   ├── project1.Rmd
+│   │   ├── project1.html
+│   │   └── figures\
+│   │       └── median_income_map.png
+│   └── project2\
+│       └── project2.Rmd
+├── notes\
+│   └── ch12-coordinate-systems-notes.Rmd
+└── output\
+    └── nc_income_map.png
+```
+
+The same files, as full paths in File Explorer:
+
+```
+C:\Users\yourname\Documents\geog215\geog215.Rproj
+C:\Users\yourname\Documents\geog215\data\nc_counties.gpkg
+C:\Users\yourname\Documents\geog215\exercises\ch03-r-basics-exercise.Rmd
+C:\Users\yourname\Documents\geog215\projects\project1\project1.Rmd
+```
+
+## Mac
+
+```
+/Users/yourname/Documents/geog215/
+├── geog215.Rproj
+├── data/
+│   ├── nc_counties.gpkg
+│   ├── nc_county_income.csv
+│   └── orange_tracts.gpkg
+├── exercises/
+│   ├── ch03-r-basics-exercise.Rmd
+│   ├── ch03-r-basics-exercise.html
+│   ├── ch10-thematic-maps-tmap-exercise.Rmd
+│   └── ch10-thematic-maps-tmap-exercise.html
+├── projects/
+│   ├── project1/
+│   │   ├── project1.Rmd
+│   │   ├── project1.html
+│   │   └── figures/
+│   │       └── median_income_map.png
+│   └── project2/
+│       └── project2.Rmd
+├── notes/
+│   └── ch12-coordinate-systems-notes.Rmd
+└── output/
+    └── nc_income_map.png
+```
+
+The same files, as full paths in Finder (Option+Command+C):
+
+```
+/Users/yourname/Documents/geog215/geog215.Rproj
+/Users/yourname/Documents/geog215/data/nc_counties.gpkg
+/Users/yourname/Documents/geog215/exercises/ch03-r-basics-exercise.Rmd
+/Users/yourname/Documents/geog215/projects/project1/project1.Rmd
+```
+:::
+
+Notice that everything *inside* `geog215` is identical on the two systems. Only the part before `geog215` differs. That is why code that uses paths relative to `geog215` runs on both: `data/nc_counties.gpkg` means the same file on Windows and on a Mac.
+
+What goes in each folder:
+
+| Folder | What goes in it |
+|:-------|:----------------|
+| `data/` | Data you download or are given: `.csv`, `.gpkg`, `.shp` (with all of its sidecar files), `.xlsx`. Treat these as read-only and never edit them by hand. |
+| `exercises/` | Chapter exercise `.Rmd` files and the `.html` files they knit to. (Chapter 2 calls this folder `labs`. Any name is fine; just pick one and stick with it.) |
+| `projects/` | One subfolder per project, holding its `.Rmd`, the knitted report, and its figures. |
+| `notes/` | Your own notes and practice files. |
+| `output/` | Maps, figures, and tables that your code writes out. You can delete everything here and remake it by knitting again. |
+
+: What goes in each folder of the course folder. {#tbl-fm-folders}
+
+::: {.callout-important appearance="simple"}
+## Keep shapefiles together
+
+A shapefile is not one file. `counties.shp` needs `counties.shx`, `counties.dbf`, and `counties.prj` (and sometimes more) beside it, with the same name. Always move, copy, and unzip them as a group. If you can, save spatial data as a single GeoPackage (`.gpkg`) file instead, with `st_write(counties, "data/counties.gpkg")`.
+:::
+
+### Naming files
+
+Good file names save you from a surprising number of errors.
+
+- **No spaces or special characters.** Use lowercase letters, numbers, hyphens, and underscores: `nc-income-map.png`, not `NC Income Map (final!!).png`. Spaces make paths harder to type, and characters such as `#`, `&`, `?`, and `'` can break code and web links.
+- **Start with a number that sorts.** `ch03`, `ch10`, and `ch12` sort in chapter order; `ch3`, `ch10`, and `ch12` don't, because computers sort `ch10` before `ch3`. Write dates as year-month-day, `2027-01-15`, so they sort by date.
+- **Say what is inside.** `orange_tracts_income_2023.csv` beats `data2.csv`.
+- **Never use `final`.** There is always a `final2`. If you want to keep old versions, add a date.
+- **Watch for duplicates from your browser.** Downloading a file twice gives you `exercise (1).Rmd`. Delete the old copy or rename the new one, so you know which one you are editing.
+
+## R Markdown files and R Projects {#sec-fm-rmd-vs-project}
+
+Students often ask whether they should use "an Rmd or a project." The answer is both, because they do different jobs. An R Markdown file is a **document**: the thing you write and turn in. An R Project is a **folder setting**: it tells RStudio which folder you are working in.
+
+### What is an R Markdown file?
+
+An **R Markdown** file (`.Rmd`) holds formatted text, code chunks, and a YAML header, and knits to a finished report (see Chapter 2, @sec-scripts-and-rmarkdown). Each assignment in this class is one `.Rmd` file. You turn in the `.Rmd` and the `.html` it knits to.
+
+### What is an R Project?
+
+An **R Project** is a folder that RStudio treats as the home base for a piece of work. Making one puts a small file ending in `.Rproj` in the folder, such as `geog215.Rproj`. You never edit that file; you open it. When you open a project, RStudio:
+
+- starts a fresh R session whose working directory is the project folder,
+- shows the project folder in the **Files** pane,
+- reopens the files you had open the last time you worked on the project, and
+- shows the project's name in the top-right corner of the window.
+
+The `.Rproj` file also marks the top of the project folder, which is how the **here** package finds it (@sec-fm-here).
+
+### Comparing the two
+
+| | R Markdown file | R Project |
+|:--|:-----------------|:----------|
+| File | `exercise.Rmd` | `geog215.Rproj` |
+| What it is | A document: text, code, and output | A setting that marks a folder as your workspace |
+| You edit it? | Yes, all the time | No, you just open it |
+| How many? | One per assignment, note, or report | One for the class (optionally one per project) |
+| Sets the working directory to | The `.Rmd` file's own folder, **when you knit or run a chunk** | The project folder, **in the Console** |
+| You turn it in? | Yes, with its knitted `.html` | No |
+
+: R Markdown files compared with R Projects. {#tbl-fm-rmd-vs-proj}
+
+The row about the working directory is the one that causes trouble, so it gets its own section.
+
+### Where is R working? {#sec-fm-working-directory}
+
+The **working directory** is the folder R starts from when it follows a relative path. You can see it at any time by typing this in the Console:
+
+``` r
+getwd()
+#> [1] "C:/Users/yourname/Documents/geog215"      (Windows)
+#> [1] "/Users/yourname/Documents/geog215"        (Mac)
+```
+
+The catch is that R can be working in *different folders at the same time*, depending on how you run your code (@tbl-fm-wd).
+
+| How you run the code | Working directory, with the `geog215` project open | Working directory, with no project open |
+|:---------------------|:------------------------|:------------------------|
+| Typing in the **Console** | The project folder, `geog215/` | Your home folder (`~`), or wherever you last used `setwd()` |
+| Clicking a chunk's green **Run** arrow | The `.Rmd` file's folder, such as `geog215/exercises/` | The `.Rmd` file's folder |
+| Clicking **Knit** | The `.Rmd` file's folder | The `.Rmd` file's folder |
+
+: Which folder R is working in. This assumes RStudio's default setting, in Tools > Global Options > R Markdown > Basic, "Evaluate chunks in directory: Document." {#tbl-fm-wd}
+
+So suppose `exercises/ch10-thematic-maps-tmap-exercise.Rmd` contains this chunk:
+
+``` r
+income <- read_csv("data/nc_county_income.csv")
+```
+
+You type the same line in the Console, and it works, because the Console is working in `geog215/`, which has a `data` folder. You click **Knit**, and it fails:
+
+```
+Error: 'data/nc_county_income.csv' does not exist in current working directory
+('C:/Users/yourname/Documents/geog215/exercises').
+```
+
+When knitting, R works in `exercises/`, and there is no `data` folder inside `exercises/`. The path is right for one working directory and wrong for the other. There are three ways to fix this, from simplest to best.
+
+1.  **Keep the data next to the `.Rmd`.** Put the `.Rmd` and its data in the same folder and use just the file name, `read_csv("nc_county_income.csv")`. This always works when you knit, but your data ends up copied in many folders.
+2.  **Go up a folder with `..`.** Use `read_csv("../data/nc_county_income.csv")`. This works when you knit or run a chunk, but not when you type it in the Console.
+3.  **Use `here()`.** Use `read_csv(here("data", "nc_county_income.csv"))`. This works everywhere, as the next section shows. **This is what we recommend.**
+
+### Paths that always work: the here package {#sec-fm-here}
+
+The **here** package builds paths that start from the top of your project, no matter where R is working. It looks upward from the working directory until it finds the folder holding a `.Rproj` file, and starts every path from there. Install it once, in the Console:
+
+``` r
+install.packages("here")
+```
+
+Then use it in your `.Rmd`:
+
+``` r
+library(tidyverse)
+library(sf)
+library(here)
+
+income   <- read_csv(here("data", "nc_county_income.csv"))
+counties <- st_read(here("data", "nc_counties.gpkg"))
+```
+
+When `library(here)` runs, it prints the folder it found, such as `here() starts at C:/Users/yourname/Documents/geog215`. Check that this is your course folder. Each piece of the path goes in as a separate piece of text, and here joins them with the right separator, so the same code runs on Windows and on a Mac, in the Console, a chunk, or a knit. It also works for saving files:
+
+``` r
+tmap_save(income_map, here("output", "nc_income_map.png"))
+```
+
+::: {.callout-tip appearance="simple"}
+## If here() finds the wrong folder
+
+here needs the `.Rproj` file to find the top of your project. If you didn't make a project, it falls back to the working directory, which may not be what you want. Make the project (next section), and if a `.Rmd` is open in another session, restart R with **Session \> Restart R** so here looks again.
+:::
+
+### Making the course project {#sec-fm-make-project}
+
+Make the project once, at the start of the semester, in the folder you already have:
+
+1.  In RStudio, choose **File \> New Project...**.
+2.  Choose **Existing Directory**.
+3.  Click **Browse...**, find your `geog215` folder, and click **Open** (Windows) or **Choose** (Mac).
+4.  Click **Create Project**.
+
+RStudio restarts, and `geog215.Rproj` appears in the folder. From then on, **start every work session by opening the project**: double-click `geog215.Rproj` in File Explorer or Finder, or choose it from the project menu in the top-right corner of RStudio, or from **File \> Recent Projects**. Then open your `.Rmd` from the **Files** pane.
+
+::: {.callout-warning appearance="simple"}
+## Opening a .Rmd file directly skips the project
+
+If you double-click a `.Rmd` file to open it, RStudio may open with no project, and the Console works in your home folder. Look at the top-right corner of RStudio. If it says **Project: (None)**, open `geog215.Rproj` first.
+:::
+
+### Two settings to change once
+
+By default, RStudio saves everything in your workspace when you quit and loads it again next time. That hides mistakes: your code seems to work because an object you made last week is still in memory, but it fails when you knit, because knitting starts from an empty session. Turn this off:
+
+1.  Choose **Tools \> Global Options... \> General \> Basic**.
+2.  Untick **Restore .RData into workspace at startup**.
+3.  Set **Save workspace to .RData on exit** to **Never**.
+
+Then, before you turn anything in, choose **Session \> Restart R** (Ctrl+Shift+F10 on Windows, Cmd+Shift+F10 on a Mac) and knit. If it knits from a fresh session, it will knit for your instructor too.
+
+### Why not setwd()?
+
+You may see code online that starts with `setwd()`:
+
+``` r
+setwd("C:/Users/someone/Desktop/R stuff/homework 3")
+```
+
+Avoid it. The path only exists on that person's computer, so the file breaks for everyone else. And inside an R Markdown file, a `setwd()` only lasts until the end of its chunk; knitr changes back to the `.Rmd` file's folder for the next chunk and warns you that it did. An R Project and `here()` do the same job without either problem.
+
+### Should a project have its own R Project?
+
+One project for the whole class is enough for this course. For a large piece of work, such as a final project you plan to keep or share, you can make a separate R Project for its folder (`projects/project1/project1.Rproj`) with its own `data/` and `output/` folders inside. Then the whole folder is self-contained: zip it, and anyone can open it and knit it. Be aware that this puts one project inside another, and here stops at the *first* `.Rproj` it finds on its way up. When you knit `projects/project1/project1.Rmd`, `here("data")` points to `projects/project1/data`, not to `geog215/data`, so keep that project's data inside its own folder. If that is confusing, stick with one project for the class.
+
+## Backing up your work {#sec-fm-backup}
+
+Your course folder is the only copy of a semester's work, so back it up.
+
+- **A synced cloud folder** (OneDrive, Google Drive, Dropbox, or iCloud Drive) backs up every change. Set the folder to stay on your computer, as described in @sec-fm-where, and close RStudio before you work on another computer, so the two copies don't conflict.
+- **Never keep the only copy on a USB drive.** They get lost, and R runs slowly from them.
+- **Canvas is not a backup.** Turned-in files are a snapshot, not your working folder.
+
+## Checklist {#sec-fm-checklist}
+
+- [ ] There is one `geog215` folder, in Documents, set to stay on this computer.
+- [ ] File extensions are visible in File Explorer or Finder.
+- [ ] The folder has `data/`, `exercises/`, `projects/`, `notes/`, and `output/` subfolders.
+- [ ] `geog215.Rproj` is at the top of the folder, and you open it to start each session.
+- [ ] RStudio no longer saves or restores `.RData`.
+- [ ] Your code reads and writes files with `here()`, with no `setwd()` and no `C:/Users/...` paths.
+- [ ] Each file knits after **Session \> Restart R**.
+
+If something still goes wrong, the [Common Problems Coding in R](common-r-problems.qmd) appendix shows the most frequent file and path errors, and how to fix them.

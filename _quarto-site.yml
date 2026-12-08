@@ -120,6 +120,10 @@ book:
   appendices:
     # Installing and updating R, RStudio, and Rtools.
     - install-r.qmd
+    # Organizing files and folders; R Markdown files vs R Projects.
+    - file-management.qmd
+    # Wrong code, fixed code, and why, for frequent errors.
+    - common-r-problems.qmd
     # Lists and links every chapter exercise (made by
     # scripts/make-exercises-index.py).
     - all-exercises.qmd
