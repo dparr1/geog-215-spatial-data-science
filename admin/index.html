@@ -142,6 +142,7 @@
   .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
   .empty { padding: 18px; text-align: center; color: var(--muted); }
 
+  tr.muted td { color: var(--muted); }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
@@ -309,6 +310,7 @@
 
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="students" aria-selected="true">Students</button>
+      <button role="tab" data-tab="consent" aria-selected="false">Consent<span class="count" id="consent-count" hidden></span></button>
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
       <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
       <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
@@ -801,6 +803,58 @@
       </div>
     </div>
 
+    <!-- Consent (course data consent; section 14 of setup.sql) -->
+    <div class="panel" data-panel="consent" hidden>
+      <p class="hint">The first time a student signs in to the textbook, and again whenever the privacy policy
+        version below changes, the site shows a summary of what it stores and a link to the privacy page. They either
+        agree, or choose the PDF textbook on Canvas instead. Nothing about a student's use of the site is recorded
+        until they agree to the current version. This is consent for running the course site only, not research
+        consent.</p>
+      <p class="msg" id="consent-msg"></p>
+      <div id="consent-body">
+        <div class="toolbar">
+          <div>
+            <label for="consent-version">Privacy policy version students agree to</label>
+            <input id="consent-version" maxlength="20" spellcheck="false" style="width:8em" placeholder="e.g. 1.5">
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="consent-version-save"
+              title="Asks every student in this course to agree again on their next page">Save and ask everyone again</button>
+          </div>
+        </div>
+        <p class="hint">Change the version only after you change the privacy page (and the version shown on it). Every
+          student is then asked again, and their activity isn't recorded until they agree. Leave it empty to turn the
+          consent step off.</p>
+        <div class="stats" id="consent-stats"></div>
+        <div class="toolbar">
+          <div>
+            <label for="consent-status">Status</label>
+            <select id="consent-status">
+              <option value="">Everyone</option>
+              <option value="agreed">Agreed to the current version</option>
+              <option value="older">Agreed to an older version</option>
+              <option value="declined">Chose the PDF</option>
+              <option value="none">No answer yet</option>
+            </select>
+          </div>
+          <div>
+            <label for="consent-note">Group</label>
+            <select id="consent-note"><option value="">All</option></select>
+          </div>
+          <div>
+            <button class="btn secondary" type="button" id="consent-csv"
+              title="Download each student's latest consent choice, and every earlier one, as a CSV file">Export to CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Email</th><th>Group</th><th>Choice</th><th>Version</th><th>When</th><th>Earlier choices</th></tr></thead>
+            <tbody id="consent-body-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Videos (YouTube viewing; section 13 of setup.sql) -->
     <div class="panel" data-panel="videos" hidden>
       <div class="toolbar">
@@ -907,6 +961,9 @@
     // Videos tab: one row per video (admin_videos) and per student and video
     // (admin_video_views).
     videos: [], videoViews: [], videosError: "",
+    // Consent tab: one row per enrollment (admin_consents) and the version
+    // the course asks for (admin_consent_version).
+    consents: [], consentVersion: null, consentError: "",
   };
   let pendingEmail = "";
 
@@ -1050,7 +1107,7 @@
     loadDemo();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
-        videos, videoViews] = await Promise.all([
+        videos, videoViews, consents, consentVersion] = await Promise.all([
         rpc("admin_roster", scopeArgs()),
         rpc("admin_activity", scopeArgs({ p_limit: 500 })),
         rpc("admin_pages", scopeArgs()),
@@ -1069,6 +1126,9 @@
         // Videos need section 13 of setup.sql (same idea).
         rpc("admin_videos", scopeArgs()).catch((e) => ({ error: e.message })),
         rpc("admin_video_views", scopeArgs({ p_limit: 50000 })).catch(() => []),
+        // Consent needs section 14 of setup.sql (same idea).
+        rpc("admin_consents", scopeArgs()).catch((e) => ({ error: e.message })),
+        rpc("admin_consent_version", { p_course: scope.course || null }).catch(() => null),
       ]);
       state.roster = roster || [];
       state.activity = activity || [];
@@ -1087,6 +1147,9 @@
       state.videosError = videos && videos.error ? videos.error : "";
       state.videos = Array.isArray(videos) ? videos : [];
       state.videoViews = Array.isArray(videoViews) ? videoViews : [];
+      state.consentError = consents && consents.error ? consents.error : "";
+      state.consents = Array.isArray(consents) ? consents : [];
+      state.consentVersion = consentVersion || null;
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
@@ -1134,6 +1197,7 @@
     renderPolls();
     renderPush();
     renderVideos();
+    renderConsent();
     if (state.pollView === "results" && state.poll) openPollResults(state.poll.id);
   }
 
@@ -1247,6 +1311,7 @@
     fillSelect($("scores-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     fillSelect($("weekly-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     fillSelect($("videos-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    fillSelect($("consent-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     $("note-options").innerHTML = notes.map((n) => `<option value="${esc(n)}">`).join("");
     const students = state.roster.map((s) => [s.code, s.student_name + " (" + (s.email || s.code) + ")" +
       (scope.term ? "" : " · " + s.term)]);
@@ -2459,6 +2524,116 @@
       ? "No students match." : "No videos played yet."}</td></tr>`;
   }
 
+  // ---- Consent -----------------------------------------------------------------
+  // Each student's latest choice on the sign-in consent step (setup.sql
+  // section 14), against the version the course asks for now.
+  function consentKey(r) {
+    if (r.agreed === true) return r.version === r.current_version ? "agreed" : "older";
+    if (r.agreed === false) return r.version === r.current_version ? "declined" : "older-declined";
+    return "none";
+  }
+  const CONSENT_LABEL = {
+    agreed: '<span class="badge ok">Agreed</span>',
+    older: '<span class="badge warn">Agreed to an older version</span>',
+    declined: '<span class="badge danger">Chose the PDF</span>',
+    "older-declined": '<span class="badge neutral">Chose the PDF (older version)</span>',
+    none: '<span class="badge neutral">No answer yet</span>',
+  };
+  const consentText = (h) => (h.agreed ? "Agreed" : "Chose the PDF") + " to v" + h.version + " on " + localStamp(h.at);
+
+  function consentRows() {
+    const status = $("consent-status").value, note = $("consent-note").value;
+    return state.consents.filter((r) => (!note || r.note === note) &&
+      (!status || consentKey(r) === status || (status === "older" && consentKey(r) === "older-declined")));
+  }
+
+  function renderConsent() {
+    const version = state.consentVersion;
+    if (document.activeElement !== $("consent-version")) $("consent-version").value = version || "";
+    if (state.consentError) {
+      $("consent-body").hidden = true;
+      consentMsg("Consent isn't set up yet: run section 14 of supabase/setup.sql in the Supabase SQL Editor (" +
+        state.consentError + ").", true);
+      $("consent-count").hidden = true;
+      return;
+    }
+    $("consent-body").hidden = false;
+    if (!$("consent-msg").classList.contains("keep")) consentMsg(version ? "" :
+      "The consent step is off for this course: students go straight in, and their activity is recorded.");
+    const active = state.consents.filter((r) => r.active);
+    const n = (k) => active.filter((r) => consentKey(r) === k).length;
+    const waiting = active.length - n("agreed");
+    $("consent-count").textContent = waiting;
+    $("consent-count").hidden = !version || !waiting;
+    $("consent-stats").innerHTML = [
+      [n("agreed"), "Agreed to v" + (version || "–")],
+      [n("older") + n("older-declined"), "Answered an older version"],
+      [n("declined"), "Chose the PDF"],
+      [n("none"), "No answer yet"],
+    ].map(([v, l]) => `<div class="stat"><div class="n">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
+    const rows = consentRows().map((r) => {
+      const earlier = (r.history || []).slice(1);
+      return `<tr${r.active ? "" : ' class="muted"'}>
+        <td>${esc(r.student_name)}${scope.term ? "" : " · " + esc(r.term)}${r.active ? "" : ' <span class="badge danger">Locked out</span>'}</td>
+        <td>${esc(r.email || "")}</td><td>${esc(r.note || "")}</td>
+        <td data-sort="${esc(consentKey(r))}">${CONSENT_LABEL[consentKey(r)]}${r.signed_in || r.agreed != null ? "" : " <span class=\"hint\">(not signed in yet)</span>"}</td>
+        <td>${r.version ? "v" + esc(r.version) : "–"}</td>
+        <td>${r.decided_at ? when(r.decided_at) : "–"}</td>
+        <td>${earlier.length ? `<span title="${esc(earlier.map(consentText).join("\n"))}">${earlier.length}</span>` : "–"}</td>
+      </tr>`;
+    }).join("");
+    $("consent-body-rows").innerHTML = rows ||
+      `<tr><td colspan="7" class="empty">${state.consents.length ? "No students match." : "No students on the roster."}</td></tr>`;
+  }
+
+  function consentMsg(text, isError) {
+    $("consent-msg").className = "msg" + (isError ? " error" : "");
+    $("consent-msg").textContent = text || "";
+  }
+
+  async function saveConsentVersion() {
+    const v = $("consent-version").value.trim();
+    if (v === (state.consentVersion || "")) { consentMsg("That's already the version."); return; }
+    const ask = v
+      ? "Ask every student in " + scope.course.toUpperCase() + " to agree to privacy policy version " + v +
+        " on their next page? Their activity won't be recorded until they agree."
+      : "Turn the consent step off for " + scope.course.toUpperCase() + "? Students will go straight in and be recorded.";
+    if (!confirm(ask)) return;
+    $("consent-version-save").disabled = true;
+    try {
+      state.consentVersion = await rpc("admin_set_consent_version", { p_course: scope.course, p_version: v });
+      consentMsg(v ? "Saved. Students will be asked to agree to version " + v + "." : "The consent step is off.");
+      $("consent-msg").classList.add("keep");
+      renderConsent();
+      $("consent-msg").classList.remove("keep");
+    } catch (e) {
+      consentMsg(e.message, true);
+    }
+    $("consent-version-save").disabled = false;
+  }
+
+  function exportConsentCsv() {
+    const rows = consentRows();
+    if (!rows.length) { banner("No students to export.", true); return; }
+    const head = ["Name", "Email", "Group", "Term", "Active", "Current version", "Choice", "Version", "When",
+      "Earlier choices"];
+    const choice = { agreed: "Agreed", older: "Agreed (older version)", declined: "Chose the PDF",
+      "older-declined": "Chose the PDF (older version)", none: "No answer yet" };
+    const lines = rows.map((r) => [r.student_name, r.email || "", r.note || "", r.term, r.active ? "Yes" : "No",
+      r.current_version || "", choice[consentKey(r)], r.version || "", r.decided_at ? localStamp(r.decided_at) : "",
+      (r.history || []).slice(1).map(consentText).join("; ")]);
+    const csv = "\ufeff" + [head, ...lines].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, scope.term, "consent"].filter(Boolean).join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
   function exportVideosCsv() {
     const pairs = videoPairs();
     if (!pairs.length) { banner("No video viewing to export.", true); return; }
@@ -3220,6 +3395,9 @@
     $("code-student").addEventListener("input", () => { renderCode(); loadCodeFor(); });
     ["videos-video", "videos-student", "videos-note"].forEach((id) => $(id).addEventListener("input", renderVideos));
     $("videos-csv").addEventListener("click", exportVideosCsv);
+    ["consent-status", "consent-note"].forEach((id) => $(id).addEventListener("input", renderConsent));
+    $("consent-csv").addEventListener("click", exportConsentCsv);
+    $("consent-version-save").addEventListener("click", saveConsentVersion);
     $("videos-body").addEventListener("click", (event) => {
       const btn = event.target.closest("button[data-video]");
       if (!btn) return;

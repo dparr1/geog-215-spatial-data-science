@@ -24,6 +24,15 @@
   front door, not encryption: the page text is still in the HTML that is
   downloaded.
 
+  Consent: the first time a student signs in, and again whenever the
+  privacy policy's version changes, they see a short summary of what the site
+  stores (CONSENT_SUMMARY below) and a link to the privacy page, and either
+  agree or choose the PDF textbook on Canvas instead. The choice is saved by
+  record_consent() (supabase/setup.sql section 14), which also stops the
+  database from recording anything for a student who hasn't agreed. The
+  version they must agree to is courses.consent_version, set on the admin
+  page's Consent tab. Keep CONSENT_SUMMARY in step with privacy.qmd.
+
   Class demo: when the instructor turns it on (admin page, Class demo tab),
   anyone with the demo code can read the book without an account, by typing
   the code under "Have a class demo code?" or opening /preface.html#demo=CODE.
@@ -66,6 +75,22 @@
   }
   #sds-gate .sds-msg { min-height: 1.2em; margin: 12px 0 0; font-size: 0.9rem; }
   #sds-gate .sds-msg.sds-error { color: #b42318; }
+
+  /* Consent step: a wider card that scrolls on small screens. */
+  #sds-gate .sds-card.sds-wide { max-width: 560px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  #sds-gate h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  #sds-gate h2:focus { outline: none; }
+  #sds-gate ul.sds-summary { margin: 0 0 14px; padding-left: 1.2em; font-size: 0.92rem; color: #1f2933; }
+  #sds-gate ul.sds-summary li { margin-bottom: 6px; }
+  #sds-gate .sds-changed {
+    padding: 8px 10px; border-radius: 6px; background: #FDF3DC; border: 1px solid #C99700; color: #13294B;
+  }
+  #sds-gate label.sds-check {
+    display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px;
+    font-size: 0.92rem; font-weight: 600; color: #1f2933; cursor: pointer;
+  }
+  #sds-gate label.sds-check input { width: auto; margin: 3px 0 0; flex: none; transform: scale(1.25); }
+  #sds-gate .sds-card a { color: #2C5080; }
 
   #sds-gate .sds-privacy {
     margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #e4e7eb;
@@ -129,6 +154,22 @@
   const SUPABASE_KEY = "sb_publishable_HIAkOd2ci4DGcgGMRMj-vQ_Ttu6WFqb";
   // This site's course code (public.courses in supabase/setup.sql).
   const SDS_COURSE = "geog215";
+  // Course PDF for students who don't agree (Canvas). Keep in step with
+  // privacy.qmd's "Your choices and rights".
+  const PDF_PLACE = "the PDF textbook on the course Canvas site";
+  // Short version of privacy.qmd shown on the consent step. Keep in step with
+  // that page; change the version on the admin page when you change it.
+  const CONSENT_SUMMARY = [
+    "<strong>Who you are:</strong> your name, email, course, term and section, from the class roster.",
+    "<strong>How you use the textbook:</strong> pages you open, your answers to practice questions and " +
+      "chapter quizzes, R code you run, which parts of the videos you play, questions you ask, " +
+      "poll and survey answers, and notifications if you turn them on.",
+    "<strong>Never your grades.</strong> Practice points don't count toward your grade.",
+    "<strong>Who sees it:</strong> only your instructor, and the companies that run the site. " +
+      "Classmates see your weekly quiz points on the leaderboard as \u201cClassmate\u201d unless you choose to show your name.",
+    "<strong>How long:</strong> deleted no later than 12 months after the semester ends. " +
+      "Never sold, used for advertising, or used for research without a separate research consent form.",
+  ];
 
   let sb = null;
   let pendingEmail = "";
@@ -423,6 +464,33 @@
           <button type="submit">Continue</button>
         </form>
 
+        <form id="sds-consent-step" hidden>
+          <h2 id="sds-consent-title" tabindex="-1">Before you start: your information</h2>
+          <p class="sds-changed" id="sds-consent-changed" hidden></p>
+          <p>To run the textbook for your class, this site stores:</p>
+          <ul class="sds-summary">${CONSENT_SUMMARY.map((t) => "<li>" + t + "</li>").join("")}</ul>
+          <p>Read the full <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>
+            (<span class="sds-consent-version"></span>) for every detail, including the
+            companies involved and how to see or delete your information.</p>
+          <p><strong>Saying no won't affect your grade.</strong> You can read the same chapters in
+            ${PDF_PLACE}, which saves nothing about you.</p>
+          <label class="sds-check"><input type="checkbox" id="sds-consent-box">
+            <span>I have read this and agree to the site storing my information as the privacy
+              policy (<span class="sds-consent-version"></span>) describes.</span></label>
+          <button type="submit" id="sds-consent-agree" disabled>Agree and continue</button>
+          <button type="button" class="sds-link" id="sds-consent-decline">No thanks, I'll use the PDF on Canvas</button>
+          <button type="button" class="sds-link" id="sds-consent-signout">Sign out</button>
+        </form>
+
+        <form id="sds-declined-step" hidden>
+          <h2>You chose the PDF textbook</h2>
+          <p>Nothing more is stored about you on this site, and your choice doesn't affect your
+            grade. You can read the same chapters in ${PDF_PLACE}.</p>
+          <p>Changed your mind? You can agree at any time and use the site.</p>
+          <button type="submit">Review the agreement again</button>
+          <button type="button" class="sds-link" id="sds-declined-signout">Sign out</button>
+        </form>
+
         <p class="sds-msg" id="sds-msg" role="status"></p>
 
         <p class="sds-privacy">Signing in stores your name, email, and textbook
@@ -439,6 +507,17 @@
     $("sds-demo-step").addEventListener("submit", onEnterDemoCode);
     $("sds-demo-open").addEventListener("click", () => { say(""); showStep("demo"); });
     $("sds-demo-back").addEventListener("click", () => { say(""); showStep("email"); });
+    $("sds-consent-box").addEventListener("change", () => {
+      $("sds-consent-agree").disabled = !$("sds-consent-box").checked;
+    });
+    $("sds-consent-step").addEventListener("submit", (event) => { event.preventDefault(); onConsent(true); });
+    $("sds-consent-decline").addEventListener("click", () => onConsent(false));
+    $("sds-declined-step").addEventListener("submit", (event) => { event.preventDefault(); askConsent(consent); });
+    ["sds-consent-signout", "sds-declined-signout"].forEach((id) => $(id).addEventListener("click", async () => {
+      storeConsent(false);
+      await sb.auth.signOut();
+      location.reload();
+    }));
   }
 
   // Inside Canvas the page is a "third-party" frame. Some browsers (Chrome
@@ -473,9 +552,13 @@
 
   function showStep(step) {
     $("sds-gate").hidden = false;
-    ["email", "code", "link", "demo"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
-    const focus = { email: "sds-email", code: "sds-code", demo: "sds-demo-code" }[step];
+    ["email", "code", "link", "demo", "consent", "declined"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
+    const consentStep = step === "consent" || step === "declined";
+    document.querySelector("#sds-gate .sds-card").classList.toggle("sds-wide", consentStep);
+    document.querySelector("#sds-gate .sds-privacy").hidden = consentStep;   // the step says it all
+    const focus = { email: "sds-email", code: "sds-code", demo: "sds-demo-code", consent: "sds-consent-title" }[step];
     if (focus) $(focus).focus();
+    if (consentStep) document.querySelector("#sds-gate .sds-card").scrollTop = 0;
   }
 
   function say(text, isError) {
@@ -486,6 +569,8 @@
 
   function busy(on) {
     $("sds-gate").querySelectorAll("button, input").forEach((el) => (el.disabled = on));
+    // The Agree button stays off until the box is ticked.
+    if (!on && $("sds-consent-box")) $("sds-consent-agree").disabled = !$("sds-consent-box").checked;
   }
 
   function displayName(user) {
@@ -514,10 +599,11 @@
       /failed to fetch|network|load failed/i.test((e && e.message) || "");
   }
 
-  // True if the page was opened offline by a student signed in here.
+  // True if the page was opened offline by a student signed in here (who
+  // has agreed to the privacy policy on this device; see storeConsent()).
   function unlockOffline() {
     const user = storedUser();
-    if (!user) return false;
+    if (!user || !storedConsent()) return false;
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
     if (!$("sds-corner")) {
@@ -547,6 +633,7 @@
       btn.type = "button";
       btn.textContent = "Sign out (" + displayName(user) + ")";
       btn.addEventListener("click", async () => {
+        storeConsent(false);
         await sb.auth.signOut();
         location.reload();
       });
@@ -562,6 +649,91 @@
       ({ error }) => { if (error) console.warn("Progress not saved:", error.message); },
       () => {}
     );
+  }
+
+  // ---- Consent (see the comment at the top) ------------------------------
+  // my_consent() says whether this student still has to agree, and to which
+  // version. Agreeing lets them in; declining keeps the page locked and points
+  // them to the PDF. This browser remembers that they agreed, only so a saved
+  // page can open offline.
+  const CONSENT_KEY = "sds-consent:" + SDS_COURSE;
+  let consent = null;       // my_consent() row
+  let consentUser = null;   // the user waiting to be let in
+
+  function storedConsent() {
+    try { return localStorage.getItem(CONSENT_KEY) === "agreed"; } catch (_) { return false; }
+  }
+  function storeConsent(agreed) {
+    try {
+      if (agreed) localStorage.setItem(CONSENT_KEY, "agreed"); else localStorage.removeItem(CONSENT_KEY);
+    } catch (_) { /* only offline reading needs it */ }
+  }
+
+  // Let the user in, or ask for consent first. If the check itself fails
+  // (for example, before section 14 of setup.sql has been run) the page
+  // opens anyway: the database still won't record anything without consent.
+  async function admitWithConsent(user) {
+    let row = null;
+    try {
+      const { data, error } = await sb.rpc("my_consent", { p_course: SDS_COURSE });
+      if (error) throw error;
+      row = Array.isArray(data) ? data[0] : data;
+    } catch (e) {
+      console.warn("Couldn't check consent:", e.message);
+      unlock(user);
+      return;
+    }
+    if (!row || !row.needed) {
+      if (row && row.agreed) storeConsent(true);
+      unlock(user);
+      return;
+    }
+    storeConsent(false);
+    consent = row;
+    consentUser = user;
+    // Declined this same version before: remind them, don't ask again.
+    if (row.agreed === false && row.choice_version === row.version) {
+      showStep("declined");
+    } else {
+      askConsent(row);
+    }
+  }
+
+  function askConsent(row) {
+    document.querySelectorAll("#sds-gate .sds-consent-version").forEach((el) => (el.textContent = "version " + row.version));
+    const changed = $("sds-consent-changed");
+    changed.hidden = !(row.agreed && row.choice_version && row.choice_version !== row.version);
+    changed.textContent = changed.hidden ? "" :
+      "The privacy policy has changed since you agreed to version " + row.choice_version +
+      ". Please read it again and choose below.";
+    $("sds-consent-box").checked = false;
+    say("");
+    showStep("consent");
+    busy(false);
+  }
+
+  async function onConsent(agree) {
+    if (!consent || !consentUser) return;
+    busy(true);
+    say("Saving…");
+    try {
+      const { error } = await sb.rpc("record_consent",
+        { p_version: consent.version, p_agree: agree, p_course: SDS_COURSE });
+      if (error) throw error;
+    } catch (e) {
+      busy(false);
+      say("Couldn't save your choice: " + e.message, true);
+      return;
+    }
+    say("");
+    busy(false);
+    if (agree) {
+      storeConsent(true);
+      unlock(consentUser);
+    } else {
+      consent = Object.assign({}, consent, { agreed: false, choice_version: consent.version });
+      showStep("declined");
+    }
   }
 
   // ---- Class demo (no account; see the comment at the top) ---------------
@@ -662,8 +834,9 @@
 
   async function admitOrReject(user) {
     if (await isApproved()) {
-      unlock(user);
+      await admitWithConsent(user);
     } else {
+      storeConsent(false);
       await sb.auth.signOut();
       showStep("email");
       say("Your access to this textbook is no longer active. Contact your instructor.", true);

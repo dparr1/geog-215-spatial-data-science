@@ -53,6 +53,10 @@
 --  13. Video viewing (section 13): embedded YouTube videos report which
 --      parts each signed-in student played on the site (not on YouTube);
 --      the admin page's Videos tab shows it per video and per student.
+--  14. Course data consent (section 14): the first time a student signs in,
+--      and whenever the privacy policy version changes, the site asks them to
+--      agree or to use the PDF textbook instead. Nothing is recorded for them
+--      until they agree; the admin page's Consent tab shows who has.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -316,6 +320,8 @@ where r.user_id is null
   and r.email = lower(btrim(u.email));
 
 -- 4. "Am I an active student?" for the signed-in user only --------------------
+-- (Section 14 replaces current_enrollment() and is_current_user_approved()
+-- with versions that check course data consent.)
 -- The caller's newest active enrollment in a course (or in any course when
 -- p_course is null). The record_* functions use its term.
 create or replace function public.current_enrollment(p_course text default null)
@@ -3700,6 +3706,327 @@ drop trigger if exists sds_delete_video_views on public.roster;
 create trigger sds_delete_video_views
   after delete on public.roster
   for each row execute function public.sds_delete_video_views();
+
+-- 14. Course data consent ---------------------------------------------------------
+-- The first time a student signs in to a course's site (and again whenever the
+-- privacy policy changes), the site shows a short summary of what it stores,
+-- with a link to the privacy page, and asks them to agree, or to use the PDF
+-- textbook on Canvas instead (assets/auth-gate.html). This is consent for the
+-- course to run the site. Research consent is a separate form, not this.
+--
+--   courses.consent_version  the privacy policy version students must agree to
+--                            (e.g. '1.5'). Change it (admin page, Consent tab)
+--                            after you change the privacy page, and everyone is
+--                            asked again on their next page. Null = no consent
+--                            step for that course.
+--   course_consents          every choice a student made: who, course, term,
+--                            version, agree or decline, and when. Nothing is
+--                            ever updated, so it is a full history.
+--
+-- Until a student has agreed to the current version, nothing about their use
+-- of the site is recorded: this section replaces current_enrollment() (section
+-- 4), which every record_* function uses, so the database itself refuses to
+-- save their activity, whatever the browser does. Signing in still works, so
+-- the site can ask them.
+alter table public.courses add column if not exists consent_version text;
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conrelid = 'public.courses'::regclass and conname = 'courses_consent_version_check') then
+    alter table public.courses add constraint courses_consent_version_check
+      check (consent_version ~ '^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$');
+  end if;
+end;
+$$;
+
+-- The versions on each site's privacy page when this section was written.
+-- Only fills in a course that has no version yet, so re-running this file
+-- never undoes a version you set on the admin page.
+update public.courses set consent_version = '1.5' where course = 'geog215' and consent_version is null;
+update public.courses set consent_version = '1.1' where course in ('geog370', 'geog491') and consent_version is null;
+
+create table if not exists public.course_consents (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid()
+             references auth.users (id) on delete cascade,
+  course     text not null references public.courses (course) on update cascade,
+  term       text not null,
+  version    text not null,
+  agreed     boolean not null,               -- false = chose the PDF instead
+  decided_at timestamptz not null default now()
+);
+
+create index if not exists course_consents_enrollment_idx
+  on public.course_consents (user_id, course, term, decided_at desc);
+
+alter table public.course_consents enable row level security;
+revoke all on table public.course_consents from anon, authenticated;
+
+-- The caller's newest active enrollment, whether or not they have agreed yet
+-- (what section 4's current_enrollment() used to be).
+create or replace function public.sds_enrollment(p_course text default null)
+returns table (course text, term text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.course, r.term
+  from public.roster r
+  where r.user_id = auth.uid() and r.active
+    and (p_course is null or r.course = lower(btrim(p_course)))
+  order by r.added_at desc, r.code
+  limit 1;
+$$;
+
+revoke all on function public.sds_enrollment(text) from public, anon, authenticated;
+
+-- A student's latest choice in one course and term.
+create or replace function public.sds_latest_consent(p_user uuid, p_course text, p_term text)
+returns public.course_consents
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select k.* from public.course_consents k
+  where k.user_id = p_user and k.course = p_course and k.term = p_term
+  order by k.decided_at desc, k.id desc
+  limit 1;
+$$;
+
+revoke all on function public.sds_latest_consent(uuid, text, text) from public, anon, authenticated;
+
+-- Has this student agreed to the version their course asks for now? (Always
+-- true for a course with no consent_version.)
+create or replace function public.sds_has_consent(p_user uuid, p_course text, p_term text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select c.consent_version is null
+        or exists (select 1 from public.sds_latest_consent(p_user, c.course, p_term) k
+                   where k.agreed and k.version = c.consent_version)
+    from public.courses c where c.course = p_course), false);
+$$;
+
+revoke all on function public.sds_has_consent(uuid, text, text) from public, anon, authenticated;
+
+-- Replaces section 4's version: the enrollment the record_* functions file
+-- activity under, but only once the student has agreed. Without it they get
+-- no rows, and the record_* functions save nothing.
+create or replace function public.current_enrollment(p_course text default null)
+returns table (course text, term text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.course, e.term
+  from public.sds_enrollment(p_course) e
+  where public.sds_has_consent(auth.uid(), e.course, e.term);
+$$;
+
+revoke all on function public.current_enrollment(text) from public, anon, authenticated;
+
+-- Replaces section 4's version: an active student may still sign in before
+-- agreeing (so the site can ask them).
+create or replace function public.is_current_user_approved(p_course text default null)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.sds_enrollment(p_course))
+      or public.is_instructor(p_course);
+$$;
+
+revoke all on function public.is_current_user_approved(text) from public, anon;
+grant execute on function public.is_current_user_approved(text) to authenticated;
+
+-- What the sign-in screen needs to know about the signed-in user:
+--   needed       true = show the consent step (they haven't agreed to
+--                `version` yet). False for instructors and courses with no
+--                consent_version.
+--   version      the version to agree to.
+--   agreed / choice_version / decided_at   their latest choice, if any.
+create or replace function public.my_consent(p_course text default null)
+returns table (needed boolean, version text, agreed boolean, choice_version text, decided_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course  text;
+  v_term    text;
+  v_version text;
+  v_k       public.course_consents;
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.sds_enrollment(p_course) e;
+  if v_course is null then
+    -- Not a student of this course (an instructor, or nobody): no step.
+    return query select false, null::text, null::boolean, null::text, null::timestamptz;
+    return;
+  end if;
+  select c.consent_version into v_version from public.courses c where c.course = v_course;
+  v_k := public.sds_latest_consent(auth.uid(), v_course, v_term);
+  return query select
+    v_version is not null and not (coalesce(v_k.agreed, false) and v_k.version = v_version),
+    v_version, v_k.agreed, v_k.version, v_k.decided_at;
+end;
+$$;
+
+revoke all on function public.my_consent(text) from public, anon;
+grant execute on function public.my_consent(text) to authenticated;
+
+-- The student's choice. p_version must be the version they were shown; if it
+-- changed in the meantime they are asked to read the new one.
+create or replace function public.record_consent(p_version text, p_agree boolean, p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course  text;
+  v_term    text;
+  v_version text;
+begin
+  if auth.uid() is null or p_agree is null then
+    raise exception 'Sign in first.' using errcode = '42501';
+  end if;
+  select e.course, e.term into v_course, v_term from public.sds_enrollment(p_course) e;
+  if v_course is null then
+    raise exception 'You are not an active student in this course.' using errcode = '42501';
+  end if;
+  select c.consent_version into v_version from public.courses c where c.course = v_course;
+  if v_version is null or v_version is distinct from btrim(p_version) then
+    raise exception 'The privacy policy has changed. Reload the page to read the new version.';
+  end if;
+  insert into public.course_consents (user_id, course, term, version, agreed)
+  values (auth.uid(), v_course, v_term, v_version, p_agree);
+end;
+$$;
+
+revoke all on function public.record_consent(text, boolean, text) from public, anon;
+grant execute on function public.record_consent(text, boolean, text) to authenticated;
+
+-- Admin page, Consent tab: the version each course asks for now.
+create or replace function public.admin_consent_version(p_course text)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+  v_version text;
+begin
+  select c.consent_version into v_version from public.courses c where c.course = v_courses[1];
+  return v_version;
+end;
+$$;
+
+-- Change the version (after changing the privacy page). Everyone in the
+-- course is asked again on their next page, and nothing is recorded for a
+-- student until they agree. Null or '' turns the consent step off.
+create or replace function public.admin_set_consent_version(p_course text, p_version text)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+  v_version text := nullif(btrim(coalesce(p_version, '')), '');
+begin
+  if p_course is null or cardinality(v_courses) <> 1 then
+    raise exception 'Pick one course.';
+  end if;
+  if v_version is not null and v_version !~ '^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$' then
+    raise exception 'A version is letters, digits, dots and dashes, e.g. 1.5.';
+  end if;
+  update public.courses c set consent_version = v_version where c.course = v_courses[1];
+  return v_version;
+end;
+$$;
+
+-- One row per enrollment in the course (and term): their latest choice, and
+-- every choice they've made (history: [{agreed, version, at}], newest first).
+create or replace function public.admin_consents(p_course text default null, p_term text default null)
+returns table (
+  code text, course text, term text, student_name text, email text, note text,
+  active boolean, signed_in boolean, current_version text,
+  agreed boolean, version text, decided_at timestamptz, history jsonb
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, r.course, r.term, r.student_name, r.email, r.note,
+           r.active, r.user_id is not null, c.consent_version,
+           k.agreed, k.version, k.decided_at,
+           coalesce((select jsonb_agg(jsonb_build_object('agreed', h.agreed, 'version', h.version,
+                                                         'at', h.decided_at)
+                                      order by h.decided_at desc, h.id desc)
+                     from public.course_consents h
+                     where h.user_id = r.user_id and h.course = r.course and h.term = r.term), '[]'::jsonb)
+    from public.roster r
+    join public.courses c on c.course = r.course
+    left join lateral public.sds_latest_consent(r.user_id, r.course, r.term) k on k.id is not null
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    order by r.student_name, r.term;
+end;
+$$;
+
+revoke all on function public.admin_consent_version(text) from public, anon;
+grant execute on function public.admin_consent_version(text) to authenticated;
+revoke all on function public.admin_set_consent_version(text, text) from public, anon;
+grant execute on function public.admin_set_consent_version(text, text) to authenticated;
+revoke all on function public.admin_consents(text, text) from public, anon;
+grant execute on function public.admin_consents(text, text) to authenticated;
+
+-- Removing a student from a course and term (admin_delete_student, or deleting
+-- the roster row by hand) removes their consent choices there too.
+create or replace function public.sds_delete_consents()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.course_consents k
+    where k.user_id = old.user_id and k.course = old.course and k.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_consents() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_consents on public.roster;
+create trigger sds_delete_consents
+  after delete on public.roster
+  for each row execute function public.sds_delete_consents();
 
 -- Everyday tasks (the admin page at geog215.org/admin/ does most of these) --
 --

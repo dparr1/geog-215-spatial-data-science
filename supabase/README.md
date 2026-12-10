@@ -171,6 +171,7 @@ course, and one with `courses = '{geog370}'` sees only GEOG 370.
 | --- | --- |
 | **Questions** | Questions students asked about text they highlighted, newest first, with the number still open on the tab. Each shows the student, the page and section (the link opens that spot with the text marked), the highlighted text and the question. **Save answer** shows your answer to the student under *My questions*; **Close without answering** is for ones you dealt with in class or by email; **Reopen**, **Email student** and **Delete** do what they say. The badge says whether the email to you went out. |
 | **Students** | Every student with their email, term, group, status (*Has signed in* / *Not signed in yet* / *Locked out*), pages opened, chapter quiz score and success, self-check questions right (of those answered), code runs and last activity. Search by name or email, and filter by group or status. **Lock out** / **Let back in** (this course only), **Delete** (removes them and their progress from this course and term, and their account too unless they're in another course or term). Click a name to see their activity, quiz answers and code runs. |
+| **Consent** | Each student's answer on the sign-in consent step: *Agreed*, *Agreed to an older version*, *Chose the PDF* or *No answer yet*, with the version and when, and earlier choices. Change the privacy policy version students must agree to (everyone is asked again). Filter by status or group; **Export to CSV**. See [Course data consent](#course-data-consent). |
 | **Polls** | Polls and surveys: write, open and close them, see results, and download responses as CSV or Excel. See [Polls and surveys](#polls-and-surveys). |
 | **Class demo** | A shared code that lets anyone read the textbook without an account, for showing it in class. **Turn on** for 1 hour to a week (or until you turn it off), **Turn off now**, set your own code or make a random one, copy the link, and **Show QR code** for the projector. The tab says *On* while it's on. See [Class demo](#class-demo). |
 | **Add students** | Paste one student per line as `Name, email` (comma or tab, so two columns pasted from a spreadsheet or Canvas export work too), plus the term (required) and an optional group such as a section. They're added to the course picked in the header. Emails already on that course and term are skipped. Added students can sign in straight away, including students who already have an account from another term or class. |
@@ -461,9 +462,51 @@ on the admin page shows it.
   their video viewing for that course and term too.
 
 To set it up, paste section 13 of `setup.sql` (from `-- 13. Video viewing`
-down to, not including, `-- Everyday tasks`) into the SQL Editor and run it,
+down to, not including, `-- 14. Course data consent`) into the SQL Editor and run it,
 **before** merging the site change. Until then the Videos tab says it isn't
 set up and the site's calls are refused quietly.
+
+## Course data consent
+
+The first time a student signs in to a course's site, they see a short
+summary of what the site stores, with a link to the privacy page, and pick
+**Agree and continue** (after ticking a box) or **No thanks, I'll use the PDF
+on Canvas** (`assets/auth-gate.html`, section 14 of `setup.sql`). The
+**Consent** tab on the admin page shows each student's choice. This is
+consent for running the course site only; research (IRB) consent is a
+separate form.
+
+- **What's saved:** one row per choice in `public.course_consents`: the
+  student, course, term, privacy policy version, agree or decline, and when.
+  Rows are never changed, so earlier choices stay as history.
+- **Nothing is recorded before they agree.** Section 14 replaces
+  `current_enrollment()`, which every `record_*` function uses, so the
+  database refuses page visits, answers, code runs, quiz points, videos,
+  questions, poll answers and leaderboard names for a student who hasn't
+  agreed to the current version, whatever the browser sends. They can still
+  sign in, so the site can ask them. Instructors are never asked.
+- **A student who chooses the PDF** stays signed in but the textbook stays
+  locked, with a note pointing to the PDF on Canvas and a button to change
+  their mind. Only their sign-in account and that choice are kept.
+- **Changing the privacy policy:** give `privacy.qmd` a new version number,
+  update the short summary (`CONSENT_SUMMARY` in `assets/auth-gate.html`) if
+  needed, merge, then type the new version on the Consent tab and click
+  **Save and ask everyone again**. Every student is asked again on their next
+  page, and nothing is recorded for them until they agree. An empty version
+  turns the consent step off for that course.
+- **One database, several sites:** `courses.consent_version` is per course.
+  Section 14 sets geog215 to 1.5 and geog370 and geog491 to 1.1 (only if they
+  have none yet), matching each site's privacy page.
+- **Deleting a student** (admin page, or deleting their roster row) deletes
+  their consent choices for that course and term too.
+
+To set it up, paste section 14 of `setup.sql` (from `-- 14. Course data
+consent` down to, not including, `-- Everyday tasks`) into the SQL Editor and
+run it, **then merge the site changes for every course that uses the
+database** (GEOG 215, 370 and 491) soon after. From the moment the SQL runs,
+nothing is recorded for a student until they have agreed, and a site without
+the consent step never asks them. Until the SQL is run, the new sites let
+everyone in as before and the Consent tab says it isn't set up.
 
 ## Push notifications (announcements)
 

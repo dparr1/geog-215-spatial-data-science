@@ -5,11 +5,15 @@
   Public on geog215.org (listed in PUBLIC_PAGES in assets/auth-gate.html) and
   linked from the sign-in screen. Matches the student data consent form
   (GEOG_215_Student_Data_Consent_Form.docx). If the site starts recording
-  something new, or adds a third-party service, update this page and the form.
+  something new, or adds a third-party service, update this page and the form,
+  give it a new version number below, and set the same version on the admin
+  page's Consent tab, which asks every student to agree again. The sign-in
+  screen's short summary (CONSENT_SUMMARY in assets/auth-gate.html) should
+  match too.
 -->
 ```
 
-*Last updated December 2026.*
+*Version 1.5, last updated December 2026.*
 
 This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can show you your own progress and so your instructor can see which topics the class finds hard. To do that, the site stores your name and email address on a secure server, along with a record of how you use the textbook. This page explains what is stored, who can see it, how it is protected, and your choices.
 
@@ -19,6 +23,7 @@ This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can 
 |------------------------------------|------------------------------------|
 | Name and email address | Taken from the class roster by your instructor. Your email is how you sign in. |
 | Course and term | For example, GEOG 215, Spring 2027, plus an optional note such as your section. |
+| Your consent choice | When you first sign in, and whenever this policy changes, the site asks you to agree to it or to use the PDF textbook instead. It saves your choice, the version of this policy you were shown, and when you chose, so your instructor can see who has agreed. |
 | Sign-in account | An account with your email address, when it was created, and when you last signed in. The sign-in service also keeps short-term security logs (such as IP address and browser type) to prevent abuse. |
 | Pages you open | Which textbook pages you visit, how many times, and when you first and last opened each one. |
 | Practice questions | Your answers to the "check your understanding" questions: your latest answer, the number of attempts, and whether you got it right. |
@@ -85,6 +90,7 @@ Your information is kept for the semester you are enrolled and is deleted no lat
 ## Your choices and rights
 
 - **Taking part is voluntary.** Saying no will not affect your grade or your standing in the course in any way.
+- **You are asked before anything is recorded.** The first time you sign in, the site shows a summary of this policy and asks you to agree, or to choose the PDF textbook instead. Nothing about your use of the textbook is recorded until you agree. If this policy changes, you are asked again, and nothing is recorded until you agree to the new version. If you choose the PDF, only your sign-in account and that choice are kept, and you can change your mind and agree later by signing in again.
 - **You can use the textbook without signing in.** The same textbook chapters are available as a static PDF on the Canvas site, which does not ask for your name or email and does not save your progress. Course announcements, assignments, and deadlines are always on Canvas.
 - **You can change your mind.** You can withdraw your consent at any time by emailing your instructor. Your access will be turned off and your information deleted.
 - **You can see, correct, or delete your information.** Email your instructor to get a copy of what is stored about you, to correct it, or to have it deleted.
@@ -96,4 +102,4 @@ Your name, email address, enrollment, and the activity records described above a
 
 ## Questions and changes
 
-Questions about this policy or your information: contact your instructor, **David Parr**, at [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}. If this policy changes in a way that affects how your information is used, you will be told and asked for your consent again.
+Questions about this policy or your information: contact your instructor, **David Parr**, at [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}. If this policy changes in a way that affects how your information is used, it gets a new version number, and the site asks you to agree again the next time you sign in or open a page.
