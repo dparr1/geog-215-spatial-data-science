@@ -181,6 +181,7 @@ course, and one with `courses = '{geog370}'` sees only GEOG 370.
 | **Chapter quizzes** | Results from the quiz page after each chapter, for everyone or one student, and for all chapters or one. **Correct** and **incorrect** count every answer, including re-asks of missed questions, and **success** is correct answers as a share of all answers. *By chapter* gives class totals. *By student* gives each student's quizzes finished, correct and incorrect answers, success, best first-try score, total points for the chapter and best single-quiz score. *Questions* lists every question, hardest first. |
 | **Self-checks** | Each self-check question in the chapters, by page: how many students answered it, how many got it right, and total attempts. Pick a student to see their last answer to each question. |
 | **Code** | Each webR code cell, by page: how many students ran it, total runs, and how many ended in an error. Pick a student to see the code they last ran in each cell. |
+| **Videos** | The YouTube videos embedded in the textbook that students have played on the site: for each, how many students started and finished it (90% or more watched, skipped parts not counted), the average share watched, total time played, a strip showing where in the video students watched, and the most rewatched parts. Pick a video to see every student (including *Not started*), or a student to see every video; filter by group. **Export to CSV** downloads one row per student and video. See [Video viewing](#video-viewing). |
 | **Exercise keys** | The answer keys to the chapter exercises (chapters 3 to 19, 21 and 22), for the course picked at the top. **Download** one key, **Download all**, **Upload** or **Replace** a key, or add files with **Upload keys**. See [Exercise answer keys](#exercise-answer-keys). |
 
 Tell students to go to geog215.org and sign in with **the email you added**.
@@ -426,6 +427,43 @@ is fine for a class session; turn the demo off afterwards.
 To set it up, paste section 12 of `setup.sql` (from `-- 12. Class demo` down
 to, not including, `-- Everyday tasks`) into the SQL Editor and run it. It
 works for every course: each course has its own code, from the Course picker.
+
+## Video viewing
+
+Every YouTube video embedded in a textbook page (the `{{< video >}}`
+shortcode) reports to the database which parts of it each signed-in student
+played on geog215.org, through YouTube's IFrame Player API
+(`assets/video-tracking.html`, section 13 of `setup.sql`). The **Videos** tab
+on the admin page shows it.
+
+- **What's saved:** one row per student and video in `public.video_views`:
+  the parts played at least once (as ranges of seconds), their total length
+  (*watched*), all playing time including rewatching (*played*), how many
+  times each 10-second stretch was played (2 or more = rewatched), whether it
+  played to the end, when they first and last played it, and when they
+  reached 90% (*finished*). Skipping doesn't count as watching: a student who
+  jumps to the end has *Skipped to the end*, not *Finished*.
+- **Writes:** the browser saves up what was played and sends it when a video
+  starts, about once a minute while it plays, and when it's paused, ends, or
+  the page is closed: about a dozen small calls for a 10-minute video. Each
+  student has one row per video, so the table stays small (a few hundred
+  bytes a row).
+- **Limits:** only plays on the site count (not on YouTube itself, and not
+  on the public daveparr.com copy or for class demo guests). A video playing
+  in a muted or background tab counts as played, so this shows the video
+  played, not that anyone watched it. Instructors' plays aren't recorded.
+  Like the self-checks, the numbers come from the student's browser, so treat
+  them as a record of practice, not a grade.
+- **Privacy:** it's on the privacy page and in the consent form (version
+  1.4), with YouTube (Google) listed as a service provider. Students who
+  signed an earlier version should be asked again.
+- **Deleting a student** (admin page, or deleting their roster row) deletes
+  their video viewing for that course and term too.
+
+To set it up, paste section 13 of `setup.sql` (from `-- 13. Video viewing`
+down to, not including, `-- Everyday tasks`) into the SQL Editor and run it,
+**before** merging the site change. Until then the Videos tab says it isn't
+set up and the site's calls are refused quietly.
 
 ## Push notifications (announcements)
 

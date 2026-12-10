@@ -1,0 +1,198 @@
+<!--
+  Video viewing (geog215.org only; listed in _quarto-geog215.yml).
+
+  For a signed-in student, every YouTube video embedded in the page (Quarto's
+  {{< video >}} shortcode, or any iframe from youtube.com/embed) reports which
+  parts were played, through YouTube's IFrame Player API. What it saves
+  (record_video_watch, supabase/setup.sql section 13):
+    - that the student started the video (as soon as it first plays),
+    - each stretch played without skipping, as [start, end] in seconds of the
+      video, so skipped parts don't count as watched and rewatched parts can
+      be found,
+    - whether it played to the end.
+  Stretches are saved up and sent about once a minute while a video plays, and
+  when it's paused or ends or the page is hidden or closed, so Supabase gets a
+  handful of small writes per video, not one a second.
+
+  Nothing runs until the sign-in gate lets someone in (the "sds:unlocked"
+  event), so class demo guests, offline readers and the public daveparr.com
+  copy (no gate, and this file isn't included) aren't tracked. The database
+  ignores instructors. Only plays on this site count; watching on YouTube
+  itself isn't recorded, and a muted or background tab still counts as played.
+-->
+<script>
+(function () {
+  "use strict";
+
+  const TICK_MS = 1000;        // how often the play position is checked
+  const SEND_MS = 60000;       // how often stretches are sent while playing
+  const SEEK_SLACK = 2;        // seconds of drift allowed before it counts as a skip
+  const FRAMES = 'iframe[src*="youtube.com/embed/"], iframe[src*="youtube-nocookie.com/embed/"]';
+
+  const trackers = [];
+  let started = false;
+
+  function videoIdFrom(src) {
+    const m = /\/embed\/([A-Za-z0-9_-]{6,32})/.exec(src || "");
+    return m ? m[1] : "";
+  }
+
+  // The player API only talks to an embed whose address has enablejsapi=1
+  // (and origin, so it knows which page to talk to). Quarto's embeds don't,
+  // so add them; the frame reloads, before anyone can have pressed play.
+  function prepareFrame(frame) {
+    const url = new URL(frame.src, location.href);
+    if (url.searchParams.get("enablejsapi") === "1" && url.searchParams.get("origin")) return;
+    url.searchParams.set("enablejsapi", "1");
+    url.searchParams.set("origin", location.origin);
+    frame.src = url.toString();
+  }
+
+  function loadApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    return new Promise((resolve) => {
+      const before = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof before === "function") { try { before(); } catch (_) { /* not ours */ } }
+        resolve();
+      };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.async = true;
+      s.onerror = () => console.warn("Video viewing not recorded: YouTube's player API didn't load.");
+      document.head.appendChild(s);
+    });
+  }
+
+  const round1 = (n) => Math.round(n * 10) / 10;
+
+  function Tracker(frame) {
+    this.frame = frame;
+    this.video = videoIdFrom(frame.src);
+    this.title = (frame.getAttribute("title") || "").trim();
+    this.duration = 0;
+    this.segments = [];      // stretches played since the last send
+    this.from = null;        // start of the stretch playing now, or null
+    this.last = null;        // play position at the last check
+    this.lastClock = 0;      // performance.now() at the last check
+    this.ended = false;
+    this.sentStart = false;  // something has been sent, so the start is recorded
+    this.timer = null;
+    this.sinceSend = 0;
+    this.player = new YT.Player(frame, {
+      events: {
+        onReady: () => this.readInfo(),
+        onStateChange: (e) => this.onState(e.data),
+      },
+    });
+  }
+
+  Tracker.prototype.time = function () {
+    try { return Number(this.player.getCurrentTime()) || 0; } catch (_) { return this.last || 0; }
+  };
+
+  Tracker.prototype.readInfo = function () {
+    try {
+      const d = Number(this.player.getDuration());
+      if (d > 0) this.duration = d;
+      const data = this.player.getVideoData ? this.player.getVideoData() : null;
+      if (data && data.video_id) this.video = data.video_id;
+      if (data && data.title) this.title = data.title;
+    } catch (_) { /* keep what the frame said */ }
+  };
+
+  // Close the stretch playing now at the last position checked.
+  Tracker.prototype.close = function () {
+    if (this.from != null && this.last != null && this.last - this.from >= 0.5) {
+      this.segments.push([round1(this.from), round1(this.last)]);
+    }
+    this.from = null;
+  };
+
+  // Called every second while playing. A jump the clock can't explain
+  // (backwards, or further ahead than playing could get) is a skip: the
+  // stretch before it ends where the student was, and a new one starts.
+  Tracker.prototype.check = function () {
+    if (this.from == null) return;
+    const now = this.time();
+    const clock = performance.now();
+    let rate = 1;
+    try { rate = Number(this.player.getPlaybackRate()) || 1; } catch (_) { /* 1 */ }
+    const expected = this.last + ((clock - this.lastClock) / 1000) * rate;
+    if (now < this.last - 0.5 || now > expected + SEEK_SLACK) {
+      this.close();
+      this.from = now;
+    }
+    this.last = now;
+    this.lastClock = clock;
+    this.sinceSend += TICK_MS;
+    if (this.sinceSend >= SEND_MS) this.send();
+  };
+
+  Tracker.prototype.onState = function (state) {
+    const S = YT.PlayerState;
+    if (!this.duration) this.readInfo();
+    if (state === S.PLAYING) {
+      this.check();   // a skip while paused shows up here
+      if (this.from == null) {
+        this.from = this.last = this.time();
+        this.lastClock = performance.now();
+      }
+      if (!this.timer) this.timer = setInterval(() => this.check(), TICK_MS);
+      if (!this.sentStart) this.send();   // record the start straight away
+      return;
+    }
+    // Paused, buffering (often a skip), ended, or cued: the stretch stops.
+    this.check();
+    if (state === S.ENDED) {
+      this.last = this.duration || this.time();
+      this.ended = true;
+    }
+    this.close();
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (state === S.PAUSED || state === S.ENDED) this.send();
+  };
+
+  // Send what's been played so far. A stretch still playing is split here and
+  // carries on, so nothing is counted twice.
+  Tracker.prototype.send = function () {
+    if (this.from != null) {
+      this.check();
+      if (this.from != null) { const at = this.last; this.close(); this.from = at; }
+    }
+    this.sinceSend = 0;
+    if (!this.video) return;
+    if (this.sentStart && !this.segments.length && !this.ended) return;   // nothing new
+    this.sentStart = true;
+    const segments = this.segments.splice(0, this.segments.length);
+    const ended = this.ended;
+    this.ended = false;
+    window.sdsProgress.record("record_video_watch", {
+      p_video: this.video,
+      p_page: location.pathname,
+      p_title: this.title || null,
+      p_duration: this.duration ? round1(this.duration) : null,
+      p_segments: segments,
+      p_ended: ended,
+    });
+  };
+
+  function sendAll() { trackers.forEach((t) => t.send()); }
+
+  function start() {
+    if (started || !window.sdsProgress || !window.sdsAuth) return;
+    const frames = [...document.querySelectorAll(FRAMES)].filter((f) => videoIdFrom(f.src));
+    if (!frames.length) return;
+    started = true;
+    frames.forEach(prepareFrame);
+    loadApi().then(() => frames.forEach((f) => trackers.push(new Tracker(f))));
+    // Leaving or hiding the page sends what's been played (the record() fetch
+    // uses keepalive, so it still goes out as the page closes).
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sendAll(); });
+    window.addEventListener("pagehide", sendAll);
+  }
+
+  if (window.sdsAuth) start();
+  else document.addEventListener("sds:unlocked", start);
+})();
+</script>
