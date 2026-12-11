@@ -50,6 +50,9 @@
 --  12. Class demo (section 12): a shared code the instructor turns on and off
 --      on the admin page lets guests read the book in class, with no account
 --      or email and nothing saved.
+--  13. Video viewing (section 13): embedded YouTube videos report which
+--      parts each signed-in student played on the site (not on YouTube);
+--      the admin page's Videos tab shows it per video and per student.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -3413,6 +3416,290 @@ revoke all on function public.admin_demo_access(text) from public, anon;
 grant execute on function public.admin_demo_access(text) to authenticated;
 revoke all on function public.admin_set_demo_access(text, boolean, numeric, text) from public, anon;
 grant execute on function public.admin_set_demo_access(text, boolean, numeric, text) to authenticated;
+
+-- 13. Video viewing ------------------------------------------------------------------
+-- YouTube videos embedded in the textbook report, through YouTube's player
+-- API, which parts of each video a signed-in student played on this site
+-- (assets/video-tracking.html). The browser saves up what was played and sends
+-- it about once a minute while a video plays, and when it's paused, ends, or
+-- the page is closed, so a 10-minute video is about a dozen small writes.
+--
+-- One row per student, course, term and video:
+--   watched          the parts of the video played at least once, as ranges of
+--                    seconds. Skipping ahead adds nothing, so a student who
+--                    jumps to the end hasn't "watched" the part they skipped.
+--   watched_seconds  the total length of those parts.
+--   played_seconds   all playing time, rewatching included.
+--   bins             how many times each 10-second stretch was played (bin 1 =
+--                    0:00-0:10). 2 or more means that stretch was rewatched.
+--   completed_at     when watched_seconds first reached 90% of the video
+--                    (sds_video_done_share() below). reached_end only says the
+--                    video played to its last second at least once.
+-- It only knows what the player reports: a video watched on YouTube itself
+-- isn't recorded, and a video playing in a muted or background tab counts.
+-- Like the self-checks, it is a record of practice, not a grade.
+create table if not exists public.video_views (
+  user_id         uuid not null default auth.uid()
+                  references auth.users (id) on delete cascade,
+  course          text not null references public.courses (course) on update cascade,
+  term            text not null,
+  video           text not null,                     -- YouTube video id
+  page            text not null,                     -- page it was last watched on
+  title           text,
+  duration        numeric(8,1),                      -- seconds, as the player reports it
+  watched         nummultirange not null default '{}',
+  watched_seconds numeric(8,1) not null default 0,
+  played_seconds  numeric(9,1) not null default 0,
+  bins            smallint[] not null default '{}',
+  reached_end     boolean not null default false,
+  completed_at    timestamptz,
+  first_at        timestamptz not null default now(),
+  last_at         timestamptz not null default now(),
+  primary key (user_id, course, term, video)
+);
+
+alter table public.video_views enable row level security;
+revoke all on table public.video_views from anon, authenticated;
+grant select on table public.video_views to authenticated;
+
+drop policy if exists "Students read their own video viewing" on public.video_views;
+create policy "Students read their own video viewing"
+  on public.video_views for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Share of a video that counts as finished, and the bin size in seconds.
+create or replace function public.sds_video_done_share()
+returns numeric language sql immutable set search_path = '' as $$ select 0.9 $$;
+create or replace function public.sds_video_bin()
+returns integer language sql immutable set search_path = '' as $$ select 10 $$;
+
+-- Length in seconds of a set of ranges.
+create or replace function public.sds_range_seconds(p nummultirange)
+returns numeric
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(sum(upper(r) - lower(r)), 0) from unnest(p) r;
+$$;
+
+-- What the browser sends: p_segments is a list of [start, end] pairs in
+-- seconds of the video (at most 200 a call), each one stretch the student
+-- played without skipping. An empty list just marks the video as started.
+-- p_ended = the video played to the end. Same rule as the other record_*
+-- functions: active students of the course only, never instructors.
+create or replace function public.record_video_watch(
+  p_video text, p_page text, p_title text, p_duration numeric,
+  p_segments jsonb default '[]', p_ended boolean default false,
+  p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_video    text := left(btrim(coalesce(p_video, '')), 32);
+  v_page     text := public.normalize_page(left(p_page, 300));
+  v_bin      integer := public.sds_video_bin();
+  -- A video's length: what the player said, up to 6 hours.
+  v_duration numeric := case when p_duration > 0 then round(least(p_duration, 21600), 1) end;
+  v_cap      numeric;
+  v_course   text;
+  v_term     text;
+  v_seg      jsonb;
+  v_start    numeric;
+  v_end      numeric;
+  v_new      nummultirange := '{}';
+  v_played   numeric := 0;
+  v_bins     smallint[];
+  v_row      public.video_views;
+  v_watched  nummultirange;
+  v_secs     numeric;
+  i          integer;
+begin
+  if auth.uid() is null or public.is_instructor() or v_video !~ '^[A-Za-z0-9_-]{6,32}$' then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+
+  insert into public.video_views as v (user_id, course, term, video, page, title, duration)
+  values (auth.uid(), v_course, v_term, v_video, v_page, left(p_title, 300), v_duration)
+  on conflict (user_id, course, term, video) do update
+    set page     = excluded.page,
+        title    = coalesce(excluded.title, v.title),
+        duration = coalesce(excluded.duration, v.duration),
+        last_at  = now()
+  returning * into v_row;
+
+  v_cap  := coalesce(v_row.duration, 21600);
+  v_bins := v_row.bins;
+  if jsonb_typeof(p_segments) = 'array' then
+    for v_seg in select s from jsonb_array_elements(p_segments) with ordinality as t(s, n) where n <= 200 loop
+      begin
+        v_start := round(greatest((v_seg ->> 0)::numeric, 0), 1);
+        v_end   := round(least((v_seg ->> 1)::numeric, v_cap), 1);
+      exception when others then
+        continue;   -- not a pair of numbers
+      end;
+      if v_start is null or v_end is null or v_end <= v_start then
+        continue;
+      end if;
+      v_new    := v_new + nummultirange(numrange(v_start, v_end));
+      v_played := v_played + (v_end - v_start);
+      -- One more play for each 10-second stretch whose middle this stretch
+      -- covers. Stretches split where the browser sent them don't count twice.
+      for i in floor(v_start / v_bin)::int .. ceil(v_end / v_bin)::int - 1 loop
+        if v_start <= i * v_bin + v_bin / 2.0 and i * v_bin + v_bin / 2.0 < v_end then
+          while coalesce(array_length(v_bins, 1), 0) < i + 1 loop
+            v_bins := v_bins || 0::smallint;
+          end loop;
+          v_bins[i + 1] := least(v_bins[i + 1] + 1, 32767);
+        end if;
+      end loop;
+    end loop;
+  end if;
+
+  v_watched := v_row.watched + v_new;
+  v_secs    := round(public.sds_range_seconds(v_watched), 1);
+  update public.video_views v set
+    watched         = v_watched,
+    watched_seconds = v_secs,
+    played_seconds  = v.played_seconds + v_played,
+    bins            = v_bins,
+    reached_end     = v.reached_end or coalesce(p_ended, false),
+    completed_at    = coalesce(v.completed_at,
+                        case when v.duration > 0 and v_secs >= public.sds_video_done_share() * v.duration
+                             then now() end)
+  where v.user_id = v_row.user_id and v.course = v_row.course
+    and v.term = v_row.term and v.video = v_row.video;
+end;
+$$;
+
+revoke all on function public.sds_range_seconds(nummultirange) from public, anon, authenticated;
+revoke all on function public.record_video_watch(text, text, text, numeric, jsonb, boolean, text) from public, anon;
+grant execute on function public.record_video_watch(text, text, text, numeric, jsonb, boolean, text) to authenticated;
+
+-- Admin page, Videos tab: one row per video the class has played, with how
+-- many students started and finished it, and for each 10-second stretch how
+-- many students played it (viewers) and played it twice or more (rewatchers).
+create or replace function public.admin_videos(p_course text default null, p_term text default null)
+returns table (
+  course text, video text, title text, page text, duration numeric,
+  students bigint, completed bigint, reached_end bigint,
+  avg_watched_seconds numeric, played_seconds numeric,
+  viewers integer[], rewatchers integer[], last_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    with v as (
+      select v.*
+      from public.video_views v
+      join public.roster r on r.user_id = v.user_id and r.course = v.course and r.term = v.term
+      where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    ),
+    b as (
+      select v.course, v.video, x.n,
+             count(*) filter (where x.plays >= 1)::int as viewers,
+             count(*) filter (where x.plays >= 2)::int as rewatchers
+      from v cross join lateral unnest(v.bins) with ordinality as x(plays, n)
+      group by v.course, v.video, x.n
+    ),
+    ba as (
+      select b.course, b.video,
+             array_agg(b.viewers order by b.n) as viewers,
+             array_agg(b.rewatchers order by b.n) as rewatchers
+      from b group by b.course, b.video
+    )
+    select v.course, v.video,
+           (array_agg(v.title order by v.last_at desc))[1],
+           (array_agg(v.page order by v.last_at desc))[1],
+           max(v.duration),
+           count(*), count(v.completed_at), count(*) filter (where v.reached_end),
+           round(avg(v.watched_seconds), 1), sum(v.played_seconds),
+           coalesce(min(ba.viewers), '{}'), coalesce(min(ba.rewatchers), '{}'),
+           max(v.last_at)
+    from v
+    left join ba on ba.course = v.course and ba.video = v.video
+    group by v.course, v.video
+    order by min(v.page), min(v.first_at);
+end;
+$$;
+
+-- Every student's viewing (or one enrollment's, p_code), with the parts they
+-- watched as [start, end] pairs.
+create or replace function public.admin_video_views(
+  p_code text default null, p_limit integer default 20000,
+  p_course text default null, p_term text default null)
+returns table (
+  student_name text, code text, video text, title text, page text, duration numeric,
+  watched jsonb, watched_seconds numeric, played_seconds numeric, bins smallint[],
+  reached_end boolean, completed_at timestamptz, first_at timestamptz, last_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.student_name, r.code, v.video, v.title, v.page, v.duration,
+           coalesce((select jsonb_agg(jsonb_build_array(lower(x), upper(x)) order by lower(x))
+                     from unnest(v.watched) x), '[]'::jsonb),
+           v.watched_seconds, v.played_seconds, v.bins,
+           v.reached_end, v.completed_at, v.first_at, v.last_at
+    from public.video_views v
+    join public.roster r on r.user_id = v.user_id and r.course = v.course and r.term = v.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+      and (p_code is null or r.code = upper(btrim(p_code)))
+    order by v.last_at desc
+    limit least(greatest(coalesce(p_limit, 20000), 1), 50000);
+end;
+$$;
+
+revoke all on function public.admin_videos(text, text) from public, anon;
+grant execute on function public.admin_videos(text, text) to authenticated;
+revoke all on function public.admin_video_views(text, integer, text, text) from public, anon;
+grant execute on function public.admin_video_views(text, integer, text, text) to authenticated;
+
+-- Removing a student from a course and term (admin_delete_student, or deleting
+-- the roster row by hand) removes their video viewing there too.
+create or replace function public.sds_delete_video_views()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.video_views v
+    where v.user_id = old.user_id and v.course = old.course and v.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_video_views() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_video_views on public.roster;
+create trigger sds_delete_video_views
+  after delete on public.roster
+  for each row execute function public.sds_delete_video_views();
 
 -- Everyday tasks (the admin page at geog215.org/admin/ does most of these) --
 --

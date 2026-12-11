@@ -155,6 +155,10 @@
   .section-title { font-size: 0.95rem; margin: 18px 0 8px; }
   .section-title:first-of-type { margin-top: 4px; }
   tr.group td { background: var(--surface-2); font-weight: 600; }
+  /* Videos tab: a strip along the length of a video, darker where more
+     students watched (or where this student played it more than once). */
+  .vstrip { min-width: 140px; height: 12px; border-radius: 3px; border: 1px solid var(--border);
+            background: var(--neutral-bg); }
   /* Unit quizzes (unit-1 ... unit-5): shaded rows and leaderboard columns. */
   tr.unit-quiz td, th.unit-quiz, td.unit-quiz { background: var(--neutral-bg); }
   tr.unit-quiz td:first-child, tr.unit-quiz td:nth-child(2) { font-weight: 600; }
@@ -317,6 +321,7 @@
       <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
+      <button role="tab" data-tab="videos" aria-selected="false">Videos</button>
       <button role="tab" data-tab="keys" aria-selected="false">Exercise keys</button>
     </div>
 
@@ -796,6 +801,40 @@
       </div>
     </div>
 
+    <!-- Videos (YouTube viewing; section 13 of setup.sql) -->
+    <div class="panel" data-panel="videos" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="videos-video">Video</label>
+          <select id="videos-video"><option value="">All videos</option></select>
+        </div>
+        <div>
+          <label for="videos-student">Student</label>
+          <select id="videos-student"><option value="">Everyone</option></select>
+        </div>
+        <div>
+          <label for="videos-note">Group</label>
+          <select id="videos-note"><option value="">All</option></select>
+        </div>
+        <div>
+          <button class="btn secondary" type="button" id="videos-csv"
+            title="Download each student's viewing of the videos shown (one row per student and video) as a CSV file">Export to CSV</button>
+        </div>
+      </div>
+      <p class="hint" id="videos-hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead id="videos-head"></thead>
+          <tbody id="videos-body"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="videos-limits">Only plays on the textbook site count: a student who watches a video on
+        YouTube itself isn't recorded. A play is not attention either: a video playing in a muted or background tab
+        counts. <strong>Watched</strong> is the share of the video played at least once (skipped parts don't
+        count); <strong>Finished</strong> means 90% or more watched. Like the self-checks, this is a record of
+        practice, not a grade.</p>
+    </div>
+
     <!-- Exercise keys -->
     <div class="panel" data-panel="keys" hidden>
       <p class="hint">Answer keys for the chapter exercises, for the course picked at the top. They're
@@ -865,6 +904,9 @@
     // Weekly quiz tab: the weeks with quizzes (admin_quiz_weeks) and one
     // week's rows (admin_quiz_week), for the course and term they were for.
     weeks: [], weekly: [], weeklyKey: "", weeklyError: "",
+    // Videos tab: one row per video (admin_videos) and per student and video
+    // (admin_video_views).
+    videos: [], videoViews: [], videosError: "",
   };
   let pendingEmail = "";
 
@@ -991,7 +1033,7 @@
       store.set("sds-admin-term:" + scope.course, scope.term);
     }
     // A student picked on one course isn't on another.
-    ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) => ($(id).value = ""));
+    ["activity-student", "quiz-student", "code-student", "cq-student", "videos-student"].forEach((id) => ($(id).value = ""));
     // The Polls tab goes back to its list (a poll's results are per term).
     editing = null;
     showPollView("list");
@@ -1007,7 +1049,8 @@
     loadKeys().catch((e) => keysMsg("Couldn't list the keys: " + e.message, true));
     loadDemo();
     try {
-      const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent] = await Promise.all([
+      const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
+        videos, videoViews] = await Promise.all([
         rpc("admin_roster", scopeArgs()),
         rpc("admin_activity", scopeArgs({ p_limit: 500 })),
         rpc("admin_pages", scopeArgs()),
@@ -1023,6 +1066,9 @@
         // Announcements need section 9 of setup.sql (same idea).
         rpc("admin_push_summary", scopeArgs()).catch((e) => ({ error: e.message })),
         rpc("admin_push_announcements", { p_course: scope.course || null, p_limit: 100 }).catch(() => []),
+        // Videos need section 13 of setup.sql (same idea).
+        rpc("admin_videos", scopeArgs()).catch((e) => ({ error: e.message })),
+        rpc("admin_video_views", scopeArgs({ p_limit: 50000 })).catch(() => []),
       ]);
       state.roster = roster || [];
       state.activity = activity || [];
@@ -1038,6 +1084,9 @@
       state.pushError = pushSummary && pushSummary.error ? pushSummary.error : "";
       state.pushSummary = Array.isArray(pushSummary) ? (pushSummary.find((r) => r.course === scope.course) || null) : null;
       state.pushSent = Array.isArray(pushSent) ? pushSent : [];
+      state.videosError = videos && videos.error ? videos.error : "";
+      state.videos = Array.isArray(videos) ? videos : [];
+      state.videoViews = Array.isArray(videoViews) ? videoViews : [];
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
@@ -1067,6 +1116,7 @@
       renderQuiz();
       renderPush();
       renderCode();
+      renderVideos();
     } catch (_) { /* titles are optional */ }
   }
 
@@ -1083,6 +1133,7 @@
     renderQuestions();
     renderPolls();
     renderPush();
+    renderVideos();
     if (state.pollView === "results" && state.poll) openPollResults(state.poll.id);
   }
 
@@ -1195,12 +1246,14 @@
     fillSelect($("student-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     fillSelect($("scores-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     fillSelect($("weekly-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    fillSelect($("videos-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
     $("note-options").innerHTML = notes.map((n) => `<option value="${esc(n)}">`).join("");
     const students = state.roster.map((s) => [s.code, s.student_name + " (" + (s.email || s.code) + ")" +
       (scope.term ? "" : " · " + s.term)]);
-    ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) =>
+    ["activity-student", "quiz-student", "code-student", "cq-student", "videos-student"].forEach((id) =>
       fillSelect($(id), students, '<option value="">Everyone</option>'));
     fillSelect($("cq-chapter"), chapters().map((c) => [c.chapter, c.title]), '<option value="">All chapters</option>');
+    fillSelect($("videos-video"), state.videos.map((v) => [v.video, videoName(v)]), '<option value="">All videos</option>');
   }
 
   // Students that match the Students tab's search and filters.
@@ -2244,6 +2297,194 @@
       </tr>`) : `<tr><td colspan="5" class="empty">This student hasn't run any code yet.</td></tr>`;
   }
 
+  // ---- Videos ------------------------------------------------------------------
+  // Which parts of the embedded YouTube videos students played on the site
+  // (assets/video-tracking.html, setup.sql section 13). Bins are 10 seconds.
+  const VIDEO_BIN = 10;
+
+  function mmss(sec) {
+    if (sec == null || sec === "" || isNaN(sec)) return "–";
+    sec = Math.round(Number(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const z = (n) => String(n).padStart(2, "0");
+    return h ? `${h}:${z(m)}:${z(s)}` : `${m}:${z(s)}`;
+  }
+  function videoName(v) { return v.title || v.video; }
+  const videoLink = (v) => `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}" target="_blank"
+    rel="noopener" title="Open on YouTube">${esc(videoName(v))}</a>`;
+
+  // Runs of 10-second stretches at or above a count, as "1:20–1:40 (5 students)",
+  // the most-played first.
+  function hotSpots(counts, min, unit, limit) {
+    const runs = [];
+    let run = null;
+    (counts || []).forEach((c, i) => {
+      c = Number(c) || 0;
+      if (c >= min) {
+        if (run && run.end === i) { run.end = i + 1; run.top = Math.max(run.top, c); }
+        else { run = { start: i, end: i + 1, top: c }; runs.push(run); }
+      } else run = null;
+    });
+    return runs.sort((a, b) => b.top - a.top || a.start - b.start).slice(0, limit || 3).map((r) =>
+      `${mmss(r.start * VIDEO_BIN)}–${mmss(r.end * VIDEO_BIN)} (${unit(r.top)})`).join(", ");
+  }
+
+  // A strip along the video: each 10-second stretch shaded by count / top.
+  function strip(counts, top, duration, label) {
+    const n = Math.max(1, Math.ceil((Number(duration) || (counts || []).length * VIDEO_BIN) / VIDEO_BIN));
+    if (!counts || !counts.length || !top) return `<div class="vstrip" role="img" aria-label="${esc(label)}"></div>`;
+    const stops = [];
+    for (let i = 0; i < n; i++) {
+      const c = Number(counts[i]) || 0;
+      const pct = c ? Math.round(30 + 70 * Math.min(1, c / top)) : 0;
+      const color = c ? `color-mix(in srgb, var(--accent) ${pct}%, var(--neutral-bg))` : "var(--neutral-bg)";
+      stops.push(`${color} ${((100 * i) / n).toFixed(2)}% ${((100 * (i + 1)) / n).toFixed(2)}%`);
+    }
+    return `<div class="vstrip" role="img" aria-label="${esc(label)}" title="${esc(label)}"
+      style="background: linear-gradient(to right, ${stops.join(", ")})"></div>`;
+  }
+
+  function watchedShare(r) {
+    const d = Number(r.duration);
+    // Rounded down, so 89.9% doesn't show as 90% (finished) when it isn't.
+    return d ? Math.min(100, Math.floor((100 * Number(r.watched_seconds)) / d)) : null;
+  }
+
+  // Roster rows in scope for the Videos tab (its Student and Group pickers).
+  function videoStudents() {
+    const code = $("videos-student").value, note = $("videos-note").value;
+    return state.roster.filter((s) => (!code || s.code === code) && (!note || s.note === note));
+  }
+
+  // Every (student, video) pair in scope, with the student's viewing or null.
+  function videoPairs() {
+    const pick = $("videos-video").value;
+    const vids = state.videos.filter((v) => !pick || v.video === pick);
+    const byKey = new Map(state.videoViews.map((r) => [r.code + "|" + r.video, r]));
+    const out = [];
+    for (const s of videoStudents()) for (const v of vids) out.push({ s, v, r: byKey.get(s.code + "|" + v.video) || null });
+    return out;
+  }
+
+  function renderVideos() {
+    const pick = $("videos-video").value, code = $("videos-student").value, note = $("videos-note").value;
+    if (state.videosError) {
+      $("videos-hint").textContent = "Video viewing isn't set up yet: run section 13 of supabase/setup.sql in the " +
+        "Supabase SQL Editor (" + state.videosError + ").";
+      $("videos-head").innerHTML = "";
+      $("videos-body").innerHTML = "";
+      return;
+    }
+    if (!pick && !code) {
+      // One row per video. With a group picked, the numbers are for that group.
+      const students = videoStudents();
+      const codes = new Set(students.map((s) => s.code));
+      const total = students.length;
+      $("videos-hint").textContent = "Each YouTube video in the textbook that students have played: how many " +
+        "started and finished it, how much of it they watched on average, and which parts they rewatched. The " +
+        "strip runs along the video, darker where more students watched. Pick a video or a student for details.";
+      $("videos-head").innerHTML = `<tr><th>Video</th><th class="num">Length</th><th>Started</th><th>Finished</th>
+        <th class="num">Average watched</th><th class="num">Time played</th><th data-nosort>Where students watched</th>
+        <th>Most rewatched</th><th>Last played</th></tr>`;
+      const rows = state.videos.map((v) => {
+        const mine = state.videoViews.filter((r) => r.video === v.video && (!note || codes.has(r.code)));
+        if (note && !mine.length) return "";
+        const d = Number(v.duration);
+        let started = Number(v.students), done = Number(v.completed), avg = Number(v.avg_watched_seconds),
+          played = Number(v.played_seconds), viewers = v.viewers, rewatchers = v.rewatchers;
+        if (note) {
+          started = mine.length;
+          done = mine.filter((r) => r.completed_at).length;
+          avg = mine.reduce((a, r) => a + Number(r.watched_seconds), 0) / mine.length;
+          played = mine.reduce((a, r) => a + Number(r.played_seconds), 0);
+          viewers = []; rewatchers = [];
+          mine.forEach((r) => (r.bins || []).forEach((b, i) => {
+            viewers[i] = (viewers[i] || 0) + (b >= 1 ? 1 : 0);
+            rewatchers[i] = (rewatchers[i] || 0) + (b >= 2 ? 1 : 0);
+          }));
+        }
+        const avgPct = d ? Math.min(100, Math.round((100 * avg) / d)) : null;
+        const hot = hotSpots(rewatchers, 1, (n) => n + (n === 1 ? " student" : " students"));
+        return `<tr>
+          <td class="wrap">${videoLink(v)}<br><span class="hint" title="${esc(v.page)}">${esc(pageTitle(v.page))}</span>
+            <br><button class="linkish" type="button" data-video="${esc(v.video)}">Each student</button></td>
+          <td class="num" data-sort="${d || ""}">${mmss(d)}</td>
+          <td>${share(started, total)}</td>
+          <td>${share(done, total)}</td>
+          <td class="num" data-sort="${avgPct ?? ""}">${avgPct == null ? "–" : avgPct + "%"}</td>
+          <td class="num" data-sort="${played}">${mmss(played)}</td>
+          <td>${strip(viewers, started, d, "Where students watched " + videoName(v) + ": darker means more students")}</td>
+          <td class="wrap">${esc(hot) || "–"}</td>
+          <td>${when(v.last_at)}</td>
+        </tr>`;
+      }).join("");
+      $("videos-body").innerHTML = rows || `<tr><td colspan="9" class="empty">No videos played yet.</td></tr>`;
+      return;
+    }
+    // One row per student and video.
+    $("videos-hint").textContent = (pick
+      ? "Each student and how much of this video they watched on the site."
+      : "The videos in the textbook and how much of each this student watched on the site.") +
+      " The strip runs along the video: shaded where they played it, darker where they played it more than once.";
+    $("videos-head").innerHTML = `<tr>${code ? "" : "<th>Student</th>"}${pick ? "" : "<th>Video</th>"}
+      <th>Watched</th><th>Finished</th><th class="num">Time played</th><th data-nosort>Parts played</th>
+      <th>Rewatched</th><th>First played</th><th>Last played</th></tr>`;
+    const cols = 7 + (code ? 0 : 1) + (pick ? 0 : 1);
+    const rows = videoPairs().map(({ s, v, r }) => {
+      const who = code ? "" : `<td>${esc(s.student_name)}${s.note ? ` <span class="hint">${esc(s.note)}</span>` : ""}</td>`;
+      const what = pick ? "" : `<td class="wrap">${videoLink(v)}</td>`;
+      if (!r) {
+        return `<tr>${who}${what}<td data-sort="-1"><span class="badge neutral">Not started</span></td>
+          <td data-sort="">–</td><td class="num" data-sort="">–</td><td>${strip([], 0, v.duration, "Not played")}</td>
+          <td>–</td><td data-sort="">–</td><td data-sort="">–</td></tr>`;
+      }
+      const pct = watchedShare(r);
+      const done = r.completed_at ? '<span class="badge ok">Finished</span>'
+        : r.reached_end ? '<span class="badge warn" title="Played the end of the video, but skipped parts">Skipped to the end</span>'
+        : '<span class="badge neutral">Not yet</span>';
+      const bins = r.bins || [];
+      return `<tr>${who}${what}
+        <td data-sort="${pct ?? Number(r.watched_seconds)}"><div style="display:flex;align-items:center;gap:8px">
+          <div class="bar" style="flex:1"><span style="width:${pct || 0}%"></span></div>
+          <span style="white-space:nowrap">${pct == null ? "" : pct + "% · "}${mmss(r.watched_seconds)} of ${mmss(r.duration)}</span></div></td>
+        <td data-sort="${r.completed_at ? 2 : r.reached_end ? 1 : 0}">${done}</td>
+        <td class="num" data-sort="${Number(r.played_seconds)}">${mmss(r.played_seconds)}</td>
+        <td>${strip(bins, 2, r.duration || v.duration, "Parts of " + videoName(v) + " that " + s.student_name + " played")}</td>
+        <td class="wrap">${esc(hotSpots(bins, 2, (n) => n + " times")) || "–"}</td>
+        <td>${when(r.first_at)}</td>
+        <td>${when(r.last_at)}</td>
+      </tr>`;
+    }).join("");
+    $("videos-body").innerHTML = rows || `<tr><td colspan="${cols}" class="empty">${state.videos.length
+      ? "No students match." : "No videos played yet."}</td></tr>`;
+  }
+
+  function exportVideosCsv() {
+    const pairs = videoPairs();
+    if (!pairs.length) { banner("No video viewing to export.", true); return; }
+    const head = ["Name", "Email", "Group", "Term", "Video", "YouTube id", "Page", "Length (s)", "Started",
+      "Watched (s)", "Watched (%)", "Finished (90%+)", "Played to the end", "Time played (s)",
+      "Parts watched", "Rewatched parts", "First played", "Last played"];
+    const ranges = (list) => (list || []).map(([a, b]) => mmss(a) + "-" + mmss(b)).join("; ");
+    const lines = pairs.map(({ s, v, r }) => [s.student_name, s.email || "", s.note || "", s.term || scope.term,
+      videoName(v), v.video, v.page, v.duration ?? "", r ? "Yes" : "No",
+      r ? Number(r.watched_seconds) : "", r ? (watchedShare(r) ?? "") : "",
+      r ? (r.completed_at ? "Yes" : "No") : "", r ? (r.reached_end ? "Yes" : "No") : "",
+      r ? Number(r.played_seconds) : "", r ? ranges(r.watched) : "",
+      r ? hotSpots(r.bins, 2, (n) => n + "x", 50) : "",
+      r ? localStamp(r.first_at) : "", r ? localStamp(r.last_at) : ""]);
+    const csv = "﻿" + [head, ...lines].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, scope.term, "video-viewing"].filter(Boolean).join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
   // ---- Sortable columns ------------------------------------------------------
   // Click a column heading to sort: first click A to Z for text, or highest /
   // newest first for numbers and dates; second click flips it; third goes back
@@ -2375,11 +2616,12 @@
     const act = btn.dataset.act;
 
     if (act === "history") {
-      ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) => ($(id).value = code));
+      ["activity-student", "quiz-student", "code-student", "cq-student", "videos-student"].forEach((id) => ($(id).value = code));
       selectTab("activity");
       renderActivity();
       renderChapterQuizzes();
       renderQuiz();
+      renderVideos();
       renderCode();
       loadQuizFor();
       loadCodeFor();
@@ -2976,6 +3218,14 @@
     });
     $("quiz-student").addEventListener("input", () => { renderQuiz(); loadQuizFor(); });
     $("code-student").addEventListener("input", () => { renderCode(); loadCodeFor(); });
+    ["videos-video", "videos-student", "videos-note"].forEach((id) => $(id).addEventListener("input", renderVideos));
+    $("videos-csv").addEventListener("click", exportVideosCsv);
+    $("videos-body").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-video]");
+      if (!btn) return;
+      $("videos-video").value = btn.dataset.video;
+      renderVideos();
+    });
     $("add-form").addEventListener("submit", onAdd);
     $("questions-list").addEventListener("click", onQuestionAction);
     wirePolls();

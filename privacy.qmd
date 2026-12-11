@@ -9,7 +9,7 @@
 -->
 ```
 
-*Last updated November 2026.*
+*Last updated December 2026.*
 
 This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can show you your own progress and so your instructor can see which topics the class finds hard. To do that, the site stores your name and email address on a secure server, along with a record of how you use the textbook. This page explains what is stored, who can see it, how it is protected, and your choices.
 
@@ -23,6 +23,7 @@ This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can 
 | Pages you open | Which textbook pages you visit, how many times, and when you first and last opened each one. |
 | Practice questions | Your answers to the "check your understanding" questions: your latest answer, the number of attempts, and whether you got it right. |
 | Practice code | The R code you run in the textbook's code boxes (the latest version only, up to 4,000 characters), how many times you ran it, and whether it produced an error. |
+| Videos you watch | For the YouTube videos embedded in the textbook, when you play them on this site: which video, which parts of it you played (for example, 0:00 to 2:15), how much of it you have watched in total, which parts you played more than once, whether you reached the end, and when you first and last played it. Your instructor sees it as how much of each video you watched. It shows only that a video was playing, not whether you were paying attention, and videos you watch on YouTube itself are not recorded. It is not used in grading. |
 | Chapter practice quizzes | How many questions you answered right and wrong, practice points and streaks, and whether you finished the quiz. Your weekly points are used for the class leaderboard (see "Who can see it"), and whether you chose to show your name on it. |
 | Questions you ask | If you highlight text in the textbook and click **Ask a question**: the highlighted text, your question, the page and section it is on, and when you asked. Your instructor's answer, if any, is stored with it. Each question is also emailed to your instructor (see "Who can see it"). |
 | Polls and surveys | If you answer a poll or survey on the site (for example, a start-of-semester survey): your answers, which poll they belong to, and when you submitted and last changed them. Answers are saved with your name, so they are not anonymous. Poll answers are not used in grading. |
@@ -41,6 +42,7 @@ This textbook site, geog215.org, asks students in GEOG 215 to sign in so it can 
 - To let only students in the course sign in to the textbook.
 - To let you pick up where you left off and see your own progress.
 - To help your instructor see which pages, questions, and code exercises students find difficult, so the course and textbook can be improved.
+- To help your instructor see whether the class watches the textbook's videos and which parts students rewatch, which can point to confusing spots.
 - To let you ask your instructor about parts of the textbook you find confusing, and to show you the answers.
 - To let your instructor ask the class short polls and surveys, and to use the answers to get to know students and plan and improve the course.
 - If you turn them on, to send you course announcements as notifications (for example, that a quiz has opened).
@@ -60,6 +62,7 @@ Your information is never sold, never used for advertising, and never used to ca
 | [Supabase](https://supabase.com/privacy) | Database and sign-in service. Servers are in the United States (US East). | Everything listed under "What the site stores". |
 | [Resend](https://resend.com/legal/privacy-policy) | Delivers the sign-in emails from mail.geog215.org, and emails each question you ask to your instructor. | Your email address and the sign-in email. For questions: the page, the highlighted text, and your question (not your name or email address). |
 | Apple, Google, or Mozilla push services | Deliver notifications to your device, only if you turn them on. Which one depends on your device and browser. | The notification, encrypted so that only your device can read it, and the device address. |
+| [YouTube (Google)](https://policies.google.com/privacy) | Plays the videos embedded in the textbook, and tells this site which parts of a video you played. | Standard web request data, such as IP address and browser type, and how you use the video player. YouTube may set its own cookies when you play a video. It does not receive your name or email from this site. |
 | [Cloudflare](https://www.cloudflare.com/privacypolicy/) | Hosts the website and delivers its pages. | Standard web request data, such as IP address and browser type. |
 | [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) | Delivers the sign-in software library to your browser. | Standard web request data. |
 | [Google Analytics](https://policies.google.com/privacy) | Measures overall site traffic (pages viewed, device type, approximate location) using cookies. | Usage data that is not linked to your name or email. |

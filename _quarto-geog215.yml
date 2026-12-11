@@ -10,10 +10,13 @@ format:
     # "Ask a question" on highlighted text, and "My questions" (needs the gate).
     # Then polls and surveys (banner + "Polls"; uses the dialog styles above),
     # and "Notifications" (announcements as push notifications).
+    # Then video viewing: which parts of embedded YouTube videos each
+    # signed-in student played (admin page, Videos tab).
     include-after-body:
       - assets/questions.html
       - assets/polls.html
       - assets/notifications.html
+      - assets/video-tracking.html
 
 # GA4 for geog215.org only. daveparr.com/intro-spatial-data-science/ gets daveparr.com's own tag
 # from that site's build, so this stays out of the default _quarto.yml.
