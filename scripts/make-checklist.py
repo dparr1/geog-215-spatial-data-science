@@ -320,7 +320,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 - **Exercises:** {n_ex} chapter exercises, about an hour each, usually due on Fridays. Each has a free 4-day extension (shown with the task).
 - **Exams:** 5 short exams (30 minutes, in class), one per unit. No written final exam.
 - **Projects:** 4 projects with milestones, plus 4 presentation sessions. Your quad presents at one of Sessions 1 to 3, and every quad presents Project 4 during the final exam slot.
-- **Quad and learning experiments:** every two weeks you try a new study strategy and share what happened with your quad.
+- **Quad and learning experiments:** every two weeks you design your own learning experiment, share it with your quad, and report back two weeks later.
 
 """)
 
@@ -448,7 +448,7 @@ p = doc.add_paragraph()
 run(p, "At a glance: ", bold=True)
 run(p, f"24 chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
        "(about an hour each, free 4-day extension), 5 in-class exams (30 minutes), "
-       "4 projects and 4 presentation sessions, and a learning experiment with your "
+       "4 projects and 4 presentation sessions, and a learning experiment you design and share with your "
        "quad every two weeks.")
 
 WIDTHS = [Inches(0.4), Inches(1.05), Inches(1.0), Inches(4.65)]
