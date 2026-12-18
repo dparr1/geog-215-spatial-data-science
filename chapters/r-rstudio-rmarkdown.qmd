@@ -24,6 +24,43 @@ Every chapter after this one asks you to *do* spatial data science: download dat
 
 The three tools are easy to mix up, so it helps to keep one sentence in mind from the start: **R is the language, RStudio is the workspace, and R Markdown is the document format.** The first half of the chapter takes each in turn. The second half covers the building blocks of code that appear in every script you will write.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 2
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-003.mp4 title="Introduction to Chapter 2, R, RStudio, and R Markdown" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-003.mp4 title="Introduction to Chapter 2, R, RStudio, and R Markdown" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 2, R, RStudio, and R Markdown. In this chapter, here are some key things to look for. This chapter sets up your workspace for the whole semester. Three names come up again and again: R, RStudio and R Markdown. They are not the same thing.
+
+R is the language, and the program that runs your code. RStudio is the program you work in, a window that makes R easier to use. Think of R as a car's engine and RStudio as the dashboard. You install R first, then RStudio.
+
+RStudio has four panes. The Editor, where you write and save your work. The Console, where code runs. The Environment, which lists what R is holding in memory. And the bottom-right pane, with files, plots and help.
+
+R Markdown lets you mix writing and code in one file. When you click Knit, R runs all the code and builds a report with your text, code, results and graphs together. That is how you will turn in your labs.
+
+You will also write your first lines of R: variables, comments and functions. And you will set up one folder for the course, which prevents most of the errors students hit in the first weeks.
+
+By the end, you will have R running and your first report knitted. Let's set up.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-003.mp4>
+:::
+:::
+
 ## What is R? {#sec-what-is-r}
 
 **R** is a programming language and free software environment for statistical computing and graphics. It was created by statisticians, and its strengths still reflect that: cleaning, analyzing, modeling, and visualizing data. Statisticians, data scientists, and geographers all use it for the same reason. A few lines of R can do what would take dozens of clicks in a spreadsheet or a desktop GIS, and those lines can be run again tomorrow.
@@ -363,6 +400,43 @@ Before the first lab, set up your computer:
 `r hide("Show hint for question 4")`
 `months * years` is 1200. Dividing by 10 gives the answer.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 2 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over four setup problems that trip students up in the first weeks. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-004.mp4 title="Chapter 2 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-004.mp4 title="Chapter 2 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Most early problems in this course are not really coding problems. They are setup problems. These are the four I see most.
+
+One: R can't find your file. When you knit, R looks for files relative to the folder where your R Markdown file is saved. If your lab is in one folder and the data is in Downloads, R will not find it. Keep everything in one course folder, geog215, with data, labs and notes inside it.
+
+Two: the Editor versus the Console. Code you type in the Console runs right away but is not saved anywhere. Code in the Editor is saved in your file. Experiment in the Console, then keep what works in the Editor.
+
+Three: it runs in RStudio but won't knit. Knitting starts a fresh R session and runs your file from top to bottom. If your code depends on something you typed in the Console, or ran out of order, the knit fails. If it knits from top to bottom, it works.
+
+Four: file names. Spaces and special characters in file names cause trouble in code. Use short names with no spaces, like lab01.Rmd, and the same pattern every time.
+
+And remember the install order: R first, then RStudio. Set this up once, carefully, and the rest of the semester gets much smoother.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-004.mp4>
+:::
+:::
 
 ## Summary
 
