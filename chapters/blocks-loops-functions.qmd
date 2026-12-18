@@ -26,6 +26,41 @@ What is the first virtue of a programmer? Ingenuity? Grit? Devotion to R? Larry 
 
 This chapter covers the R tools that let you be productively lazy. **Blocks** group lines of code together. `if` statements decide *whether* a block runs, and loops decide *how many times* it runs. **Functions**, which you have been calling since Chapter 2, give a block a name so you can run it again with new inputs.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 5
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-011.mp4 title="Introduction to Chapter 5, Blocks, Loops, and Functions" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-011.mp4 title="Introduction to Chapter 5, Blocks, Loops, and Functions" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 5, Blocks, Loops, and Functions. In this chapter, here are some key things to look for. So far you have run code one line at a time. You will learn to group lines into blocks, repeat them, and save them as your own functions, so you write code once and use it again and again.
+
+A block is a group of lines inside curly braces. An if statement runs a block only when a test is TRUE, and else gives it something to do when the test is FALSE.
+
+Loops repeat a block. A while loop repeats while a test is TRUE. A for loop runs once for each item in a vector. You will also learn when you don't need a loop at all, because many R functions already work on a whole vector at once.
+
+Then functions. A function is a block with a name, inputs and an output. You will write your own, with arguments and defaults, and see why a function's inputs don't change the variables outside it.
+
+Later in the course you will use these tools to write functions for spatial statistics, like the mean center of a set of points. Let's build some blocks.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-011.mp4>
+:::
+:::
+
 ## Blocks group lines of code {#sec-blocks}
 
 A **block** is the code between a pair of curly braces, `{ }`. R reads everything from the opening brace to the matching closing brace and treats it as one unit:
@@ -183,6 +218,47 @@ miles * 1.609
 ```
 
 Before you write a loop, check for a vectorized way to do the job. `x + 1`, `sqrt(x)`, `round(x)`, `ifelse()`, and the dplyr verbs you'll meet in Unit 2 all work on whole vectors or columns. Reach for a loop when there isn't one, such as reading many files or downloading data for many years.
+
+::: {.callout-note appearance="simple"}
+## Watch: How a for loop runs, step by step
+
+A two-minute, pass-by-pass look at the miles-to-kilometers loop above, and why the vectorized version needs no loop at all. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-012.mp4 title="How a for loop runs, step by step" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-012.mp4 title="How a for loop runs, step by step" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+A for loop runs a block of code once for each item in a vector. Let's slow one down and watch every pass.
+
+Say we have three race distances in miles: 5, 12 and 26.2, and we want them in kilometers. We make an empty vector, km, to hold the answers. Then we write: for i in 1 to the length of miles, set km bracket i to miles bracket i times 1.609.
+
+Pass one. i is 1. R takes miles bracket 1, which is 5, multiplies by 1.609, and stores 8.045 in km bracket 1.
+
+Pass two. i is 2. Miles bracket 2 is 12. Times 1.609 is 19.308, stored in km bracket 2.
+
+Pass three. i is 3. 26.2 times 1.609 is about 42.16, stored in km bracket 3.
+
+There are no more items, so the loop stops on its own. km now holds all three answers. Notice we made km before the loop. If we did not, there would be nowhere to save the results.
+
+Here is the twist. Multiplication in R already works on a whole vector. So miles times 1.609, in one line, gives the same three answers with no loop at all.
+
+So before you write a loop, check whether a vectorized function already does the job. Use a loop when there isn't one, such as reading many files or downloading data for many years.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-012.mp4>
+:::
+:::
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -344,6 +420,45 @@ countAbove(c(-2, 5, 0, 8), 6) # 1
 7.  A function returns the value of the last line in its body, unless you use `return()` earlier. `r torf(TRUE)`
 
 8.  After `numbers <- 10`, `addSeven <- function(numbers) { numbers + 7 }`, and `addSeven(1)`, what is `numbers`? `r fitb("10")`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 5 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over five questions about functions and loops that come up every semester. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-013.mp4 title="Chapter 5 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-013.mp4 title="Chapter 5 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Functions and loops raise the same few questions every semester. These are the five that come up most.
+
+One: writing a function does not run it. When you run the lines that define addSeven, nothing prints. You have only created the function. It runs when you call it: addSeven of 1 returns 8.
+
+Two: what a function returns. A function returns the value of its last line, unless you use return earlier. If the last line is an assignment, the value comes back silently, so nothing prints and it is easy to think it failed. End the body with the value you want out.
+
+Three: a function's inputs are private. Set numbers to 10, then call addSeven of 1. Inside the function, numbers means 1. Outside, numbers is still 10. R gives every function call its own workspace and throws it away when it is done. To keep the result, assign it: numbers gets addSeven of numbers.
+
+Four: infinite loops. A while loop repeats as long as its test is TRUE. If nothing inside the loop ever changes the test, it runs forever. Make sure every while loop moves toward its stopping point. If one runs away, press the stop sign in the Console.
+
+Five: if works on one value, not a vector. if score greater than 90 is fine for one score. Give it two scores and R stops with an error, because if needs a single TRUE or FALSE. For a whole vector, use ifelse instead.
+
+Get these five down and you can write functions you will reuse all semester.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-013.mp4>
+:::
+:::
 
 ## Summary
 

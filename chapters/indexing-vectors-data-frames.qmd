@@ -24,6 +24,43 @@ So far you have created values and stored them in variables. Most of the work of
 
 We start with vectors, which you met in the last chapter, and three ways to index them: by position, by a logical condition, and by name. Then we stack vectors side by side into a data frame, R's table, and finish by reading a table from a file.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 4
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-008.mp4 title="Introduction to Chapter 4, Indexing Vectors and Data Frames" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-008.mp4 title="Introduction to Chapter 4, Indexing Vectors and Data Frames" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 4, Indexing Vectors and Data Frames. In this chapter, here are some key things to look for. This chapter is about picking out exactly the data you need.
+
+We start with a vector of ten numbers and pull values out by their position, using square brackets. Then by a condition, like every value over 100. Then by name.
+
+Along the way you will learn comparisons, which return TRUE or FALSE, and how to combine them with and, or and not.
+
+Then we move from one dimension to two. A data frame is a table: each row is an observation, like a student or a county, and each column is a variable. It is how R stores almost every data set you will use, including spatial data later on.
+
+Finally, you will read a table from a CSV file into R, so you can work with real data.
+
+By the end, you will be able to grab any row, column or value you want. Let's start counting.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-008.mp4>
+:::
+:::
+
 ::: {.callout-tip appearance="simple"}
 ## Warm-up: what's wrong with this code?
 
@@ -375,6 +412,47 @@ grades[grades$bonus & grades$exam1 == "A", "name"]
 
 The first line returns the two students who scored over 90 on exam 2. The second returns the names of the students who earned the bonus *and* an A on exam 1. In Chapter 6 you will meet `filter()`, the tidyverse's way to do the same thing with less typing.
 
+::: {.callout-note appearance="simple"}
+## Watch: Square brackets, picking rows and columns
+
+A two-minute recap of indexing with square brackets, from single vector elements to rows, columns, and conditions in a data frame. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-009.mp4 title="Square brackets, picking rows and columns" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-009.mp4 title="Square brackets, picking rows and columns" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Square brackets are how you point at data in R. Once you can read them, you can pull out anything.
+
+Here is a vector called vect, with ten values from 1 to 1000. Every value has a position, called its index. R starts counting at 1. So vect, bracket 4, is the fourth value: 10.
+
+Put a minus sign in front of an index and R leaves that element out. vect, bracket minus 1, returns everything except the first value: nine numbers.
+
+Put a condition inside the brackets and R keeps the values where it is TRUE. vect greater than or equal to 100, and vect less than 1000, keeps 100, 200 and 500.
+
+Now a data frame, a table with rows and columns. Brackets take two positions, separated by a comma: row first, then column. grades, bracket 2 comma 3, is row 2, column 3: Shonda's exam 2 score, 85.4.
+
+Leave a position blank and you get all of it. grades, bracket 2 comma nothing, is the whole second row. grades, bracket nothing comma exam2, is the whole exam2 column.
+
+Because pulling out one column is so common, R has a shortcut: the dollar sign. grades dollar exam2 gives you that column as a vector, ready for mean or any other function.
+
+And conditions work on rows too. grades, bracket exam2 greater than 90, comma, returns the students who scored over 90.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-009.mp4>
+:::
+:::
+
 ## Reading tabular data {#sec-read-data}
 
 You will rarely type a data set in by hand. Usually it arrives as a file, and the most common format is a **CSV** file (comma-separated values): plain text in which each line is a row and commas separate the values. The first line usually holds the column names, called the **header**. Here is the grades table as a CSV file:
@@ -457,6 +535,45 @@ Work out `vect >= 100` and `vect < 1000` separately, then keep only the values w
 `r hide("Show hint for question 6")`
 In R, a single `=` sets an argument, as in `round(x, digits = 1)`. Testing for equality takes two.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 4 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over five places where students often get lost with indexing, each with a fix. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-010.mp4 title="Chapter 4 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-010.mp4 title="Chapter 4 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Indexing is where many students first feel lost in R. Each of these five comes with a fix.
+
+One: R counts from 1. The first element is at position 1, not 0. If you have learned Python, this will catch you.
+
+Two: row, then column, with a comma between. In a data frame, the first number is always the row. Forget the comma, and R treats your number as a column instead.
+
+Three: one equals sign versus two. Two equals signs test whether two things are equal. One equals sign does not test anything. Type 5 = 5 and R gives an error, because one equals sign tries to assign. Type 5 == 5 and R answers TRUE.
+
+Four: and versus or. The ampersand means both conditions must be TRUE. The vertical bar means either one can be TRUE. Values at least 100 and below 1000 is a narrow range. At least 100 or below 1000 is every value.
+
+Five: the warm-up bug. 18, arrow, myAge, does not work, because the arrow points to where the value goes. The name goes on the left: myAge gets 18.
+
+Here is one more trick. To get the last element of any vector, whatever its length, write vect, bracket, length of vect.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-010.mp4>
+:::
+:::
 
 ## Summary
 

@@ -25,6 +25,45 @@ The last chapter introduced R, RStudio, and R Markdown, and the building blocks 
 
 None of it is spatial yet. But every map and every analysis later in the book is built from these pieces, and most of the problems students hit in the first weeks of the course come from one of them: chunks run out of order, a package that was never loaded, a number stored as text, or an error message nobody read.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 3
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-005.mp4 title="Introduction to Chapter 3, R Basics" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-005.mp4 title="Introduction to Chapter 3, R Basics" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 3, R Basics. In this chapter, here are some key things to look for. Before we can do spatial data science, we need to speak a little R. This chapter covers the basics you will use in every lab.
+
+First, how R runs your code. R reads one line at a time, in the order you run it. That means order matters, and knitting runs everything again from the top. We will see why that trips people up.
+
+Second, packages. A package is a bundle of extra functions someone else wrote, like the tidyverse. You install a package once on your computer, and load it every time you start R.
+
+Third, data types. R has four basic kinds of values: logical, integer, numeric and character. Mixing them can quietly change your data, and you will learn how to spot it.
+
+Fourth, naming things clearly, in a style like snake case or camel case.
+
+And last, what to do when your code breaks, which it will. Read the error, find the line, change one thing and try again.
+
+By the end, R will feel less like a foreign language. Let's go.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-005.mp4>
+:::
+:::
+
 ## How R runs your code {#sec-how-r-runs}
 
 ### R is an interpreted language
@@ -136,6 +175,45 @@ If a file calls `library()` for a package that isn't installed, R stops with an 
 ## Data types {#sec-data-types}
 
 Before you can analyze data, you need to know how R stores it. This section covers variables, vectors, and the four basic kinds of values R works with.
+
+::: {.callout-note appearance="simple"}
+## Watch: Objects, assignment and data types
+
+A two-minute walk through the ideas in this section: objects as labeled boxes, the assignment arrow, vectors, the four data types, and what happens when you mix them. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-006.mp4 title="Objects, assignment and data types" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-006.mp4 title="Objects, assignment and data types" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Everything you work with in R is an object. The easiest way to picture an object is as a box with a label on it.
+
+When you write temps, arrow, c of 71, 75, 68, 80 and 77, you are telling R: make a box, label it temps, and put these five numbers inside. That arrow, a less-than sign and a dash, is the assignment operator. Read it as gets: temps gets these numbers.
+
+Look in RStudio's Environment pane and you will see the box listed, with what it holds. Change what you assign, and the box's contents are replaced.
+
+The box holds a vector: a sequence of values that are all the same type. Even a single number is a vector of length one, which is why R prints a 1 in square brackets in front of answers.
+
+R has four basic types. Logical: TRUE or FALSE. Integer: whole numbers, written with an L, like 21L. Numeric: numbers with decimals, like 103.21. And character: text, always in quotation marks, like "Durham". The class function tells you which type you have.
+
+Because a vector holds only one type, mixing types forces R to convert. Put one piece of text in a box of numbers, and R turns every number into text. Now the mean function cannot average them, and you get NA with a warning.
+
+This happens with real data all the time. One N slash A or one number with a comma in a column, and the whole column becomes text. When a calculation gives an odd result, check the class first.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-006.mp4>
+:::
+:::
 
 ### Variables, again
 
@@ -300,6 +378,45 @@ R keeps whichever value it was given most recently. The order you *ran* the chun
 `r hide("Show hint for question 6")`
 A vector holds one type. Text can hold anything, so one character value turns the whole vector into character.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 3 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over five small mix-ups that cause big headaches in R. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-007.mp4 title="Chapter 3 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-007.mp4 title="Chapter 3 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Small symbols cause big headaches in R. These are the five mix-ups I see most in Chapter 3.
+
+One: the arrow, one equals sign and two equals signs. The arrow assigns: x gets 5. Two equals signs ask a question: is x equal to 5? The answer is TRUE or FALSE. One equals sign is used inside functions to name an argument. In this course, use the arrow for assignment.
+
+Two: quotation marks. Text goes in quotes, so R can tell the text "Durham" from a variable named Durham. And notice this pair: install.packages needs quotes around the package name, but library does not.
+
+Three: install once, load every session. Installing downloads the package to your computer, once. Loading makes it available right now, every time. Never leave install.packages in your R Markdown file, or it reinstalls every time you knit. Put library at the top instead.
+
+Four: order matters. Say three chunks set day to 1, 2 and 3. Run the third chunk, then the first, and day is 1, not 3. R keeps whatever it was told most recently. The Environment pane always shows the current value.
+
+Five: capital letters count. popChapelHill and popchapelhill are two different variables to R. Pick one naming style and stick to it, so typos have nowhere to hide.
+
+When you are stuck, read the error message word by word. It usually tells you exactly what went wrong.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-007.mp4>
+:::
+:::
 
 ## Summary
 
