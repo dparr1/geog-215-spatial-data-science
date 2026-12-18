@@ -8,7 +8,8 @@
     pinned supabase-js script, and Google Fonts.
   - Supabase (sign-in, quiz answers, polls, questions, progress) is never
     intercepted or cached: those requests go straight to the network.
-  - /admin/ and PDFs (the PDF textbook) are never cached.
+  - /admin/, PDFs (the PDF textbook) and /videos/ (and any byte-range
+    request) are never touched or cached.
   - Pages, CSS, scripts, and quiz banks are network first: online, students
     always get the latest version; the saved copy is only used offline.
   - Bump VERSION to drop every saved copy (for example after a big change).
@@ -58,10 +59,13 @@ self.addEventListener("activate", (event) => {
 function shouldHandle(request) {
   if (request.method !== "GET") return false;
   if (request.headers.has("authorization")) return false;
+  // Videos are fetched in byte ranges and are too big to keep: leave them alone.
+  if (request.headers.has("range")) return false;
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     // The PDF textbook redirects to daveparr.com and is large: leave it alone.
     if (url.pathname.endsWith(".pdf")) return false;
+    if (url.pathname.startsWith("/videos/")) return false;
     return !url.pathname.startsWith("/admin");
   }
   return CDN_ALLOW.some((prefix) => request.url.startsWith(prefix));

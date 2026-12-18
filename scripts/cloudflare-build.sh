@@ -34,6 +34,12 @@ cp -R admin _book/admin
 cp pwa/site.webmanifest pwa/sw.js pwa/offline.html pwa/*.png _book/
 cp -R pwa/splash _book/splash
 
+# Course videos (V215-001.mp4, ...), played in the textbook with the video
+# shortcode at /videos/. geog215.org only: the daveparr.com copy links here.
+# Each file must stay under Cloudflare's 25 MiB static-file limit.
+rm -rf _book/videos
+cp -R videos _book/videos
+
 # The PDF textbook is built by the GitHub Action and published on
 # daveparr.com. The "Download PDF" links on geog215.org point to
 # /Introduction-to-Spatial-Data-Science.pdf, which redirects there, so students
