@@ -883,7 +883,7 @@
         </table>
       </div>
       <p class="hint" id="videos-limits">Only plays on the textbook site count: a student who watches a video on
-        YouTube itself isn't recorded. A play is not attention either: a video playing in a muted or background tab
+        YouTube itself, or opens a video file on its own, isn't recorded. A play is not attention either: a video playing in a muted or background tab
         counts. <strong>Watched</strong> is the share of the video played at least once (skipped parts don't
         count); <strong>Finished</strong> means 90% or more watched. Like the self-checks, this is a record of
         practice, not a grade.</p>
@@ -2363,7 +2363,9 @@
   }
 
   // ---- Videos ------------------------------------------------------------------
-  // Which parts of the embedded YouTube videos students played on the site
+  // Which parts of the textbook's videos students played on the site (YouTube
+  // embeds, id = the 11-character YouTube id, and the site's own files in
+  // /videos/, id = the file name such as V215-001)
   // (assets/video-tracking.html, setup.sql section 13). Bins are 10 seconds.
   const VIDEO_BIN = 10;
 
@@ -2375,8 +2377,12 @@
     return h ? `${h}:${z(m)}:${z(s)}` : `${m}:${z(s)}`;
   }
   function videoName(v) { return v.title || v.video; }
-  const videoLink = (v) => `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}" target="_blank"
-    rel="noopener" title="Open on YouTube">${esc(videoName(v))}</a>`;
+  const isYouTube = (id) => /^[A-Za-z0-9_-]{11}$/.test(id || "");
+  const videoLink = (v) => isYouTube(v.video)
+    ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}" target="_blank"
+    rel="noopener" title="Open on YouTube">${esc(videoName(v))}</a>`
+    : `<a href="/videos/${encodeURIComponent(v.video)}.mp4" target="_blank"
+    rel="noopener" title="Open the video file">${esc(videoName(v))}</a>`;
 
   // Runs of 10-second stretches at or above a count, as "1:20–1:40 (5 students)",
   // the most-played first.
@@ -2445,7 +2451,7 @@
       const students = videoStudents();
       const codes = new Set(students.map((s) => s.code));
       const total = students.length;
-      $("videos-hint").textContent = "Each YouTube video in the textbook that students have played: how many " +
+      $("videos-hint").textContent = "Each video in the textbook that students have played: how many " +
         "started and finished it, how much of it they watched on average, and which parts they rewatched. The " +
         "strip runs along the video, darker where more students watched. Pick a video or a student for details.";
       $("videos-head").innerHTML = `<tr><th>Video</th><th class="num">Length</th><th>Started</th><th>Finished</th>
@@ -2637,7 +2643,7 @@
   function exportVideosCsv() {
     const pairs = videoPairs();
     if (!pairs.length) { banner("No video viewing to export.", true); return; }
-    const head = ["Name", "Email", "Group", "Term", "Video", "YouTube id", "Page", "Length (s)", "Started",
+    const head = ["Name", "Email", "Group", "Term", "Video", "Video id", "Page", "Length (s)", "Started",
       "Watched (s)", "Watched (%)", "Finished (90%+)", "Played to the end", "Time played (s)",
       "Parts watched", "Rewatched parts", "First played", "Last played"];
     const ranges = (list) => (list || []).map(([a, b]) => mmss(a) + "-" + mmss(b)).join("; ");

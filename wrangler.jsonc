@@ -16,8 +16,13 @@
   "build": {
     "command": "bash scripts/cloudflare-build.sh"
   },
+  // worker/index.js only handles /videos/* (byte ranges for video playback);
+  // every other path is a plain static file and never runs the Worker.
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./_book"
+    "directory": "./_book",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*"]
   },
   // Required by `npx wrangler preview`, which Workers Builds runs for
   // non-production branches. Empty means previews use the settings above.

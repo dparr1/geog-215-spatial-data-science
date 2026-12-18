@@ -28,16 +28,35 @@ This first chapter steps back from the code to look at the big picture. It expla
 ::: {.callout-note appearance="simple"}
 ## Watch: Introduction to Chapter 1
 
-A short video introduction to this chapter.
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
 
 ::: {.content-visible when-format="html"}
-{{< video https://www.youtube.com/watch?v=IZjQt4Z6Ne0 title="Introduction to Chapter 1, a video on YouTube" aspect-ratio="16x9" >}}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-001.mp4 title="Introduction to Chapter 1, What is Spatial Data Science?" aspect-ratio="16x9" >}}
+:::
 
-If the video doesn't play, [watch it on YouTube](https://www.youtube.com/watch?v=IZjQt4Z6Ne0).
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-001.mp4 title="Introduction to Chapter 1, What is Spatial Data Science?" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 1, What is Spatial Data Science? In this chapter, here are some key things to look for. Spatial data science is about using location to answer questions with data.
+
+Think of a ladder with four rungs. Data are raw facts and figures. Information is data organized so it is useful, like a table of income by county or a map. Knowledge is understanding built up over time. Wisdom is judging what is true and right to do. This course focuses on the first step, turning data into information, because that is where code does the most work.
+
+You will also meet three ideas that make spatial data different from other data. Spatial autocorrelation: near things tend to be alike. Scale: a pattern can change when you change the size of your areas. And spatial heterogeneity: a relationship can be strong in one place and weak in another.
+
+You will see the workflow we will follow all semester: get reliable data, understand and process it, then find patterns and communicate the results. And you will meet the toolbox: R, RStudio and packages like the tidyverse and sf.
+
+About the math: some chapters have formulas, but R does the arithmetic. If you can read a formula slowly and say what each part means, you have all the math you need. By the end of the chapter, you will write a spatial data science question of your own. Let's begin.
+
+</details>
 :::
 
 ::: {.content-visible unless-format="html"}
-Watch it on YouTube: <https://www.youtube.com/watch?v=IZjQt4Z6Ne0>
+Watch it online: <https://geog215.org/videos/V215-001.mp4>
 :::
 :::
 
@@ -267,18 +286,39 @@ Think about scale: a pattern at one level of detail can disappear, or reverse, a
 `r unhide()`
 
 ::: {.callout-note appearance="simple"}
-## Watch: Chapter 1 wrap-up
+## Watch: Chapter 1 muddiest points
 
-A short video wrap-up of this chapter.
+Now that you've worked through the chapter, this two-minute video goes over four ideas that students often mix up. The video has captions, and the transcript is below it.
 
 ::: {.content-visible when-format="html"}
-{{< video https://www.youtube.com/watch?v=d7e_Pck3_JY title="Chapter 1 wrap-up, a video on YouTube" aspect-ratio="16x9" >}}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-002.mp4 title="Chapter 1 muddiest points" aspect-ratio="16x9" >}}
+:::
 
-If the video doesn't play, [watch it on YouTube](https://www.youtube.com/watch?v=d7e_Pck3_JY).
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-002.mp4 title="Chapter 1 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Chapter 1 is mostly ideas, not code, but a few of them blur together. These are four to keep straight.
+
+One: spatial data science, GIS and data science. Data science predicts and explains using data. Spatial data science adds where things happen, and why there. Think of a crop harvest. Ordinary data science might predict next year's harvest from past harvests. Spatial data science adds where the crop is grown and the weather there, to predict better. GIS gives us many of the tools, and in this course we use them through code in R.
+
+Two: data versus information. A column of a million addresses is data. A map showing where those addresses cluster is information. If you can read it and learn something, it is information.
+
+Three: spatial autocorrelation versus spatial heterogeneity. They sound alike but ask different questions. Autocorrelation asks: are nearby values similar? Neighboring counties tend to have similar incomes. Heterogeneity asks: does a relationship hold everywhere? The link between distance to downtown and home prices might be strong in one city and weak in another.
+
+Four: scale. A county can have a high average income and still contain very poor neighborhoods. And drawing the same data into different sets of boundaries can change your answer. That is called the modifiable areal unit problem. Choose your scale to match your question, and be careful about drawing conclusions at one scale from data at another.
+
+Here are three questions to ask of any spatial data. Are nearby values similar? Would the pattern change with bigger or smaller areas? Does the relationship hold everywhere?
+
+</details>
 :::
 
 ::: {.content-visible unless-format="html"}
-Watch it on YouTube: <https://www.youtube.com/watch?v=d7e_Pck3_JY>
+Watch it online: <https://geog215.org/videos/V215-002.mp4>
 :::
 :::
 

@@ -1,9 +1,15 @@
 <!--
   Video viewing (geog215.org only; listed in _quarto-geog215.yml).
 
-  For a signed-in student, every YouTube video embedded in the page (Quarto's
-  video shortcode, or any iframe from youtube.com/embed) reports which
-  parts were played, through YouTube's IFrame Player API. What it saves
+  For a signed-in student, every video in the page reports which parts were
+  played:
+    - YouTube embeds (Quarto's video shortcode with a YouTube address, or any
+      iframe from youtube.com/embed), through YouTube's IFrame Player API;
+    - the site's own videos in /videos/ (the video shortcode with a file such
+      as /videos/V215-001.mp4, which Quarto plays in a <video> element). Their
+      id is the file name without .mp4, so it must be 6 to 32 letters,
+      digits, - or _ (V215-001 is fine).
+  What it saves
   (record_video_watch, supabase/setup.sql section 13):
     - that the student started the video (as soon as it first plays),
     - each stretch played without skipping, as [start, end] in seconds of the
@@ -18,7 +24,7 @@
   event), so class demo guests, offline readers and the public daveparr.com
   copy (no gate, and this file isn't included) aren't tracked. The database
   ignores instructors. Only plays on this site count; watching on YouTube
-  itself isn't recorded, and a muted or background tab still counts as played.
+  itself (or opening the .mp4 file on its own) isn't recorded, and a muted or background tab still counts as played.
 -->
 <script>
 (function () {
@@ -31,6 +37,21 @@
 
   const trackers = [];
   let started = false;
+
+  // The site's own videos: /videos/NAME.mp4 (or .webm), id NAME.
+  function fileIdFrom(src) {
+    try {
+      const m = /\/videos\/([A-Za-z0-9_-]{6,32})\.(?:mp4|webm)$/.exec(new URL(src, location.href).pathname);
+      return m ? m[1] : "";
+    } catch (_) { return ""; }
+  }
+
+  function videoSrc(el) {
+    if (el.currentSrc) return el.currentSrc;
+    if (el.getAttribute("src")) return el.getAttribute("src");
+    const source = el.querySelector("source[src]");
+    return source ? source.getAttribute("src") : "";
+  }
 
   function videoIdFrom(src) {
     const m = /\/embed\/([A-Za-z0-9_-]{6,32})/.exec(src || "");
@@ -132,25 +153,31 @@
   Tracker.prototype.onState = function (state) {
     const S = YT.PlayerState;
     if (!this.duration) this.readInfo();
-    if (state === S.PLAYING) {
-      this.check();   // a skip while paused shows up here
-      if (this.from == null) {
-        this.from = this.last = this.time();
-        this.lastClock = performance.now();
-      }
-      if (!this.timer) this.timer = setInterval(() => this.check(), TICK_MS);
-      if (!this.sentStart) this.send();   // record the start straight away
-      return;
+    if (state === S.PLAYING) this.playing();
+    else this.stopped(state === S.ENDED, state === S.PAUSED || state === S.ENDED);
+  };
+
+  Tracker.prototype.playing = function () {
+    this.check();   // a skip while paused shows up here
+    if (this.from == null) {
+      this.from = this.last = this.time();
+      this.lastClock = performance.now();
     }
-    // Paused, buffering (often a skip), ended, or cued: the stretch stops.
+    if (!this.timer) this.timer = setInterval(() => this.check(), TICK_MS);
+    if (!this.sentStart) this.send();   // record the start straight away
+  };
+
+  // Paused, buffering or seeking (often a skip), ended, or cued: the stretch
+  // stops. Paused and ended send what's been played.
+  Tracker.prototype.stopped = function (ended, sendNow) {
     this.check();
-    if (state === S.ENDED) {
+    if (ended) {
       this.last = this.duration || this.time();
       this.ended = true;
     }
     this.close();
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
-    if (state === S.PAUSED || state === S.ENDED) this.send();
+    if (sendNow) this.send();
   };
 
   // Send what's been played so far. A stretch still playing is split here and
@@ -177,15 +204,55 @@
     });
   };
 
+  // The same tracker for a <video> element: the element is the player.
+  function FileTracker(el) {
+    this.el = el;
+    this.video = fileIdFrom(videoSrc(el));
+    this.title = (el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
+    this.duration = 0;
+    this.segments = [];
+    this.from = null;
+    this.last = null;
+    this.lastClock = 0;
+    this.ended = false;
+    this.sentStart = false;
+    this.timer = null;
+    this.sinceSend = 0;
+    this.player = {
+      getCurrentTime: () => el.currentTime,
+      getPlaybackRate: () => el.playbackRate,
+      getDuration: () => el.duration,
+    };
+    const info = () => { if (isFinite(el.duration) && el.duration > 0) this.duration = el.duration; };
+    info();
+    el.addEventListener("loadedmetadata", info);
+    el.addEventListener("playing", () => { info(); this.playing(); });
+    // "seeking" ends the stretch where the student was; "playing" starts the next.
+    el.addEventListener("seeking", () => { if (this.from != null) this.stopped(false, false); });
+    el.addEventListener("waiting", () => { if (this.from != null) this.stopped(false, false); });
+    el.addEventListener("pause", () => { if (!el.ended) this.stopped(false, true); });
+    el.addEventListener("ended", () => { info(); this.stopped(true, true); });
+  }
+  FileTracker.prototype = Object.create(Tracker.prototype);
+  FileTracker.prototype.constructor = FileTracker;
+  FileTracker.prototype.time = function () { return Number(this.el.currentTime) || 0; };
+  FileTracker.prototype.readInfo = function () {
+    if (isFinite(this.el.duration) && this.el.duration > 0) this.duration = this.el.duration;
+  };
+
   function sendAll() { trackers.forEach((t) => t.send()); }
 
   function start() {
     if (started || !window.sdsProgress || !window.sdsAuth) return;
     const frames = [...document.querySelectorAll(FRAMES)].filter((f) => videoIdFrom(f.src));
-    if (!frames.length) return;
+    const files = [...document.querySelectorAll("video")].filter((v) => fileIdFrom(videoSrc(v)));
+    if (!frames.length && !files.length) return;
     started = true;
-    frames.forEach(prepareFrame);
-    loadApi().then(() => frames.forEach((f) => trackers.push(new Tracker(f))));
+    files.forEach((v) => trackers.push(new FileTracker(v)));
+    if (frames.length) {
+      frames.forEach(prepareFrame);
+      loadApi().then(() => frames.forEach((f) => trackers.push(new Tracker(f))));
+    }
     // Leaving or hiding the page sends what's been played (the record() fetch
     // uses keepalive, so it still goes out as the page closes).
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sendAll(); });
