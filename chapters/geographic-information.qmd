@@ -35,6 +35,41 @@ This chapter steps back from the code to ask how geographic information gets fro
 
 The answers will help you choose the right data for a question, and understand what the data can and can't tell you.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 11
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-027.mp4 title="Introduction to Chapter 11, What Is Geographic Data?" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-027.mp4 title="Introduction to Chapter 11, What Is Geographic Data?" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 11, What Is Geographic Data? In this chapter, here are some key things to look for. Every map, and every layer of data in R, is a model of the world, and every model makes choices about what to keep and what to leave out.
+
+This chapter steps back from the code to ask how the world gets into a computer. It starts with data, symbols that represent measurements, and information, which is data selected to answer a question. An address is just data, until someone calls 911 from that house.
+
+You'll follow data abstraction from the real world to a data model to zeros and ones. You'll meet the two big data models: vector, built from points, lines and polygons, and raster, a grid of cells. One is a stained-glass window; the other is a mosaic of square tiles.
+
+You'll see what makes geographic data special, including Tobler's first law, that near things are more alike than distant things. And you'll open the files you'll load all term: shapefiles, GeoJSON, KML and GeoTIFF.
+
+By the end, you can choose the right data model for a question, and know what your data can and can't tell you. Let's look under the hood.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-027.mp4>
+:::
+:::
+
 ## Data, information, and GIS {#sec-data-information}
 
 ### Data
@@ -469,6 +504,47 @@ How does R handle all of this? With data frames. In the last chapter, `read_sf()
 `r hide("Show hint for question 6")`
 Halving the cell size halves the width of each cell *and* its height, so each old cell becomes 2 × 2 = 4 new cells.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 11 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-028.mp4 title="Chapter 11 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-028.mp4 title="Chapter 11 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Chapter 11 is short on code and long on ideas that sound alike. These are the five that trip people up most.
+
+One: a shapefile isn't one file. It's a group of files with the same name: dot shp for the shapes, dot shx for the index, dot dbf for the attributes, and dot prj for the coordinate system. Email or move only the dot shp, and nobody can open it. Without the dot prj, the software can't place it on the Earth. Zip the whole set.
+
+Shapefiles also cap column names at 10 characters. That's why you see names like SURFACE underscore, or POP2020EST. Newer formats, like the GeoPackage, don't have that limit.
+
+Two: GeoJSON writes longitude first. The Old Well is at minus 79.05, 35.91: x, then y. Type them in the other order and your point lands in Antarctica.
+
+Three: a large-scale map shows a small area. Map scale is a fraction. One to ten thousand is a large fraction, so it's a large-scale map of a neighborhood. One to ten million is small, so it's a small-scale map of a country. On a small-scale map, a whole city can shrink to a point.
+
+Four: a line and a polygon can trace the same outline. The difference is enclosure. A polygon knows it has an inside, so you can ask how big it is, fill it with color, or test whether a point falls in it. A line is only a boundary.
+
+Five: halve the cell size, and you get four times the cells. Going from 100 meter to 50 meter to 25 meter cells takes the same square from 4 cells to 16 to 64. More detail costs more data, fast.
+
+These five come from the chapter itself. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-028.mp4>
+:::
+:::
 
 ## Summary
 

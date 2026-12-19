@@ -24,6 +24,41 @@ By the end of this chapter you should be able to:
 
 You have now learned to get data, tidy it, map it, describe it, and test it. This chapter is about putting those pieces together into a project that someone else can read, trust, and rerun. We start with the ideas underneath: what data, information, and knowledge are, where data come from, and what makes an analysis science. Then we walk through a real project, on house values in North Carolina, section by section.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 20
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-057.mp4 title="Introduction to Chapter 20, Writing a Spatial Data Science Project" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-057.mp4 title="Introduction to Chapter 20, Writing a Spatial Data Science Project" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 20, Writing a Spatial Data Science Project. In this chapter, here are some key things to look for. You've learned to get data, tidy it, map it, describe it, and test it. This chapter puts those pieces together into a project that someone else can read, trust, and rerun.
+
+You'll start with the ideas underneath: how data become information, and then knowledge, in the DIKW pyramid, and the data science workflow from import to communicate.
+
+You'll tell reproducible from replicable work, and see how R Markdown keeps your data, code, results, and write-up together.
+
+You'll review why spatial data need their own methods: the first law of geography, spatial autocorrelation, and spatial heterogeneity.
+
+Then you'll walk through a real project on North Carolina house values, section by section: introduction, background, data and methods, results, conclusion, and references. Let's write it up.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-057.mp4>
+:::
+:::
+
 ## No information without data {#sec-data-information}
 
 The writer and programmer Daniel Keys Moran put the first idea briefly: you can have data without information, but you can't have information without data. Raw data become information only after they are processed, organized, and interpreted.
@@ -232,6 +267,45 @@ One caution. Using spatial data doesn't by itself make a project spatial data sc
 7.  In which section do you discuss what you would do differently next time? `r mcq(c("Data and methods", "Results", answer = "Conclusion", "Background"))`
 
 8.  Any project that uses spatial data is spatial data science. `r torf(FALSE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 20 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-058.mp4 title="Chapter 20 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-058.mp4 title="Chapter 20 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Writing up a project raises questions that code alone doesn't. These are the five that trip students up most.
+
+One. Reproducible and replicable are not the same. Reproducible means anyone can rerun your analysis, with your data and code, and get your numbers. Replicable means a new study, with new data, gets consistent results. Your R Markdown file makes your project reproducible.
+
+Two. A good research question is specific. Include the place and the time where they matter, make it answerable, and say why it's worth asking. Does working from home relate to house values in North Carolina's counties in 2020? beats, What affects house prices?
+
+Three. Results and conclusion do different jobs. Results report what the model found. The conclusion answers the question, discusses limitations, and says what you'd do differently next time.
+
+Four. Spatial data need spatial checks. Clustered residuals make standard tests overconfident, so map them and test them with Moran's I. And remember that county results can differ from tract results, and that distances and areas depend on the projection.
+
+Five. A map alone doesn't make it spatial data science. Spatial data science combines spatial data, maps, and spatial analysis. If your project could drop the map and lose nothing, ask what spatial question you're really answering.
+
+These five come from the chapter itself. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-058.mp4>
+:::
+:::
 
 ## Summary
 

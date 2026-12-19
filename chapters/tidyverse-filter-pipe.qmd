@@ -28,6 +28,41 @@ In Chapter 4 you selected rows of a data frame with square brackets, as in `grad
 
 The examples use real data: every flight that left New York City's three airports in 2013, from the **nycflights13** package. By the end of the chapter you will be able to answer questions such as "how many flights left LaGuardia in June?" in four short lines.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 6
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-014.mp4 title="Introduction to Chapter 6, Into the Tidyverse: glimpse, filter, and the Pipe" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-014.mp4 title="Introduction to Chapter 6, Into the Tidyverse: glimpse, filter, and the Pipe" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 6, Into the Tidyverse: glimpse, filter, and the Pipe. In this chapter, here are some key things to look for. This chapter starts a better way to work with data frames, the tidyverse.
+
+The tidyverse is a family of R packages built for data science. They share one grammar, so they fit together. We will use the dplyr package, which gives each job its own verb.
+
+Our data: every flight that left New York City's three airports in 2013. That's 336,776 rows, from the nycflights13 package.
+
+You will learn three tools you'll use in almost every assignment from here on. glimpse, to see what's in a data frame. filter, to keep the rows you need. And the pipe, to chain steps together so your code reads like a sentence.
+
+And you will find out why two ways of asking the same question can give different answers, because of missing values. By the end, you will answer "how many flights left LaGuardia in June?" in four short lines. Let's get tidy.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-014.mp4>
+:::
+:::
+
 ## What is the tidyverse? {#sec-what-is-tidyverse}
 
 ### The data science workflow
@@ -233,6 +268,45 @@ René Magritte's 1929 painting *The Treachery of Images* shows a pipe above the 
 You may also see `%>%` in older code and online answers. It is the original pipe, from the magrittr package (named after Magritte), and does almost the same job. The native pipe `|>` was added to R itself in version 4.1, and it is the one this course requires.
 :::
 
+::: {.callout-note appearance="simple"}
+## Watch: The pipe, reading code as a sentence
+
+A two-minute video on how the pipe lets you write a question's steps in the order you would say them. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-015.mp4 title="The pipe, reading code as a sentence" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-015.mp4 title="The pipe, reading code as a sentence" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Most questions take several steps. The pipe lets you write those steps in the same order you'd say them out loud.
+
+Here's a question: how many flights left LaGuardia on time or early on January 1, 2013? Say it as steps. Take the flights. Keep January 1. Keep LaGuardia. Keep the ones with a delay of zero or less. Count them.
+
+Now the code. flights, pipe, filter month equals 1 and day equals 1, pipe, filter origin equals LGA, pipe, filter departure delay less than or equal to zero, pipe, n row. Read each pipe as "and then." The code reads top to bottom, just like the question.
+
+Watch the data flow. 336,776 flights go in. After the first filter, 842 are left. After the second, the LaGuardia flights. After the third, 172. Each step narrows the rows.
+
+What does the pipe actually do? It takes what's on its left and slips it in as the first argument of the function on its right. So flights, pipe, filter day equals 1, is exactly the same as filter, open bracket, flights, comma, day equals 1.
+
+That works because every dplyr verb takes a data frame first and returns a data frame. So you can chain as many as you like.
+
+You may see a different pipe, percent, greater than, percent, in older code online. It does almost the same job. This course uses the native pipe, the vertical bar and greater-than sign, built into R since version 4.1.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-015.mp4>
+:::
+:::
+
 ## Missing values: why the counts don't match {#sec-filter-na}
 
 ### The same question, two ways
@@ -391,6 +465,45 @@ Read the first version as "take `flights`, *and then* keep June, *and then* keep
 `r hide("Show hint for question 7")`
 `filter()` keeps only the rows where the condition is `TRUE`. To keep the missing ones, you have to ask for them with `is.na()`.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 6 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-016.mp4 title="Chapter 6 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-016.mp4 title="Chapter 6 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. These are the five things that trip students up most in Chapter 6.
+
+One: don't repeat the data frame. With the pipe, the data frame goes in front of the pipe, not inside filter. Write flights, pipe, filter day equals 1. If you write flights, pipe, filter flights comma day equals 1, the data frame is passed in twice, and R reports an error.
+
+Two: one equals sign. filter month equals 1, with a single equals sign, is one of the most common mistakes in R. dplyr catches it and asks, did you mean month double-equals 1? Read the error message. It often tells you exactly what's wrong.
+
+Three: quotes and numbers. Text needs quotation marks: origin equals "LGA" in quotes. Without them, R looks for a column called LGA. And month is stored as a number, so June is 6, not the word June.
+
+Four: the red startup messages aren't errors. When you load the tidyverse, R lists the packages it loaded and says dplyr's filter masks another filter. That just means you get dplyr's version, which is the one you want.
+
+Five: missing values change your count. Ask the January 1 LaGuardia question with square brackets and you get 174. Ask it with filter and you get 172. Two flights were cancelled, so their delay is NA. filter quietly drops rows where the condition is NA. Brackets return a row of NAs instead. If you want those rows, say so with is dot na. And never test for NA with double equals.
+
+Check the number of rows after every filter, and you'll catch most of these.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-016.mp4>
+:::
+:::
 
 ## Summary
 

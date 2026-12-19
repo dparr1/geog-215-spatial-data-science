@@ -18,6 +18,41 @@ By the end of this chapter you should be able to:
 
 All semester you have made maps and analyses and written them up as R Markdown reports. This chapter turns that work into an interactive **dashboard**: a single web page where a reader can explore a map, a chart, and a table that respond to each other. We build one example dashboard step by step, first from interactive widgets that run in any browser, and then with Shiny. Everything is still an R Markdown file, so it fits the workflow you already know.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 23
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-055.mp4 title="Introduction to Chapter 23, Interactive Map Dashboards" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-055.mp4 title="Introduction to Chapter 23, Interactive Map Dashboards" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 23, Interactive Map Dashboards. In this chapter, here are some key things to look for. All semester you've made maps and analyses, and written them up as R Markdown reports. This chapter turns that work into a dashboard: one web page where a reader can explore a map, a chart, and a table that respond to each other.
+
+You'll learn what makes a dashboard different from a report. A report tells a story in order. A dashboard lets the reader explore.
+
+You'll build an interactive choropleth with leaflet, in layers: basemap tiles, polygons colored with a palette function, a legend, labels on hover, and popups on click.
+
+You'll lay out the dashboard with flexdashboard, with a sidebar, columns, and panels for a map, a value box, a chart, and a table. And you'll link the views with crosstalk.
+
+Finally, you'll add Shiny, so the dashboard recalculates when readers make choices, and decide when that's worth it. Let's build a dashboard.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-055.mp4>
+:::
+:::
+
 ::: {.callout-important appearance="simple"}
 ## This chapter's code runs in RStudio, not in the book
 
@@ -613,6 +648,45 @@ renderDT({
 })
 ```
 ````
+:::
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 23 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-056.mp4 title="Chapter 23 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-056.mp4 title="Chapter 23 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Dashboards mix several new packages at once, and it's easy to lose track of what runs where. These are the five that trip students up most.
+
+One. Static or Shiny? A static dashboard knits once to a single HTML file. Anyone can open it, with no R installed, and you can host it free. But it can only show and hide the data baked in when you knitted it. Shiny reruns R code when readers make choices, but it needs a server. Start static, and add Shiny only when you need it.
+
+Two. crosstalk has a limit. It links widgets in the browser with no server, but it filters leaflet points, not polygons. If your map is a choropleth, plan a workaround, or use Shiny.
+
+Three. A reactive expression reruns when the inputs it uses change. If a reactive filters the data by the regions a reader checked, it reruns every time a box is checked or unchecked, and only then. You call it like a function, with parentheses.
+
+Four. Render functions redraw automatically. Because a renderLeaflet uses both the reactive data and the chosen variable, Shiny redraws the map whenever either one changes. You don't write any code to trigger it. And req stops a reactive from running when no input is chosen yet.
+
+Five. Leaflet layers join with the pipe, not plus. Unlike ggplot2 and tmap, a leaflet map is built with the pipe. And the polygon colors come from a palette function you make first and then call inside addPolygons.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-056.mp4>
+:::
 :::
 
 ## Summary

@@ -23,6 +23,41 @@ By the end of this chapter you should be able to:
 
 Chapter 13 showed how an **API** lets your code ask another program's server for data, using the Census Bureau's API and the tidycensus package. This chapter uses the same idea for a different, and very common, source of GIS data: layers published with Esri's ArcGIS software. By the end of it you'll load a layer from North Carolina's statewide GIS portal, NC OneMap, straight into R and map it.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 14
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-034.mp4 title="Introduction to Chapter 14, ArcGIS Data with arcpullr" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-034.mp4 title="Introduction to Chapter 14, ArcGIS Data with arcpullr" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 14, ArcGIS Data with arcpullr. In this chapter, here are some key things to look for. Thousands of agencies publish their GIS layers through Esri's ArcGIS: counties, cities, universities, and North Carolina's own portal, NC OneMap. This chapter shows you how to pull those layers straight into R.
+
+It's the same idea as the Census API. Your code sends a request to an endpoint, and the server sends data back. tidycensus wrapped the Census API. Today's wrapper is arcpullr, for ArcGIS servers.
+
+You'll learn to tell a feature service from a web map or an app, find a layer's REST URL, and read its page in the REST Services Directory: the geometry type, the field names, and how many records the server returns at once.
+
+Then you'll download NC OneMap's medical facilities with get_spatial_layer, filter them on the server with a where clause, and map every facility in the state with Orange County's in red.
+
+By the end, any public ArcGIS layer is one line of R away. Let's pull some data.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-034.mp4>
+:::
+:::
+
 ## Recap: APIs {#sec-api-recap}
 
 An API is a set of rules that lets your code request data from another program's server. The pattern is always the same: **request, then response**. Your code sends an **endpoint** URL, often with **parameters** that say what you want, and the server sends data back, usually as JSON.
@@ -174,6 +209,45 @@ The result is an ordinary sf object, so everything from earlier chapters applies
 7.  MaxRecordCount tells you: `r mcq(c("How many layers the service has", answer = "The most features the server returns for one request", "How many fields the layer has", "How many people have downloaded the layer"))`
 
 8.  Data downloaded from a portal today will always be identical to data downloaded next year. `r torf(FALSE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 14 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-035.mp4 title="Chapter 14 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-035.mp4 title="Chapter 14 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. arcpullr needs exactly one thing from you, the right URL, and that's where most of the trouble is. These are the four points that trip people up.
+
+One: find the REST URL, not the page you searched on. On NC OneMap, open the item, click I want to use this, then View Data Source. The page that opens is the layer's REST page. Copy its address. The item page and the map viewer URLs won't work.
+
+Two: the number at the end is the layer. The medical facilities URL ends in MapServer slash 2. That 2 is the layer ID: this service holds several layers, and medical facilities is number 2. Copy the URL without the number, and you have the whole service, not a layer.
+
+And check the type. Feature Service or Feature Layer means arcpullr can read it. Documents, web maps and apps can't be read that way.
+
+Three: the where clause is SQL, not R. Use the field names from the REST page. Put the whole clause in double quotes and text values in single quotes. Use a single equals sign, not two, and the words AND and OR, not ampersands and bars.
+
+Four: check what came back. The layer has 6,814 records, but the server sends at most 2,000 at a time. arcpullr asks in batches, but check that nrow matches what the portal reports. Check the CRS, and record the date, because agencies update these layers, sometimes daily.
+
+These four come from the chapter itself. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-035.mp4>
+:::
+:::
 
 ## Summary
 

@@ -28,6 +28,41 @@ In the last chapter you met the tidyverse, looked inside the `flights` data with
 
 The examples keep using the **nycflights13** data, so you can build each answer one step at a time. By the end of the chapter you will be able to answer questions such as "where can I fly from JFK in under three hours?" and "what was the fastest flight out of New York in 2013?"
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 7
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-017.mp4 title="Introduction to Chapter 7, Into the Tidyverse: arrange, distinct, select, and mutate" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-017.mp4 title="Introduction to Chapter 7, Into the Tidyverse: arrange, distinct, select, and mutate" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 7, Into the Tidyverse: arrange, distinct, select, and mutate. In this chapter, here are some key things to look for. Last chapter, filter kept the rows you needed. This chapter adds four more dplyr verbs, and with filter they cover most of the day-to-day work of getting data into shape.
+
+Two of them work on rows. distinct finds the unique values in a column, and arrange sorts the rows. The other two work on columns. select keeps the columns you name, and mutate makes new ones.
+
+Keeping those two groups in mind helps you plan your code. If the question is about which flights, you need a row verb. If it's about which information about each flight, you need a column verb.
+
+We'll keep using the New York flights data, and build each answer one step at a time. Where can I fly from JFK in under three hours? There are 50 places. What was the fastest flight out of New York in 2013? The answer may surprise you, and teach you to look twice at an outlier.
+
+By the end, you'll be able to sort, trim and add to any data frame. Let's shape some data.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-017.mp4>
+:::
+:::
+
 ::: {.callout-tip appearance="simple"}
 ## Warm-up: why doesn't this code work?
 
@@ -365,6 +400,45 @@ The first flight in the list took 659 minutes, an average of about 454 miles per
 `r hide("Show hint for question 4")`
 With more than one column, `distinct()` keeps each unique *combination* of their values. It keeps only the columns you name.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 7 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-018.mp4 title="Chapter 7 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-018.mp4 title="Chapter 7 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. These are five spots in Chapter 7 where students get mixed up.
+
+One: filter versus select. In everyday English you "select" the rows you want, so these two get confused. filter picks rows. select picks columns. If your result has the right columns but all 336,776 rows, you used select where you meant filter.
+
+Two: distinct drops your other columns. distinct, destination, gives one row per destination, and only that column. That's because it answers "which values are there?" If you need the other columns, add dot keep underscore all equals TRUE.
+
+Three: sorting largest first. arrange sorts smallest to largest by default. Wrap the column in desc to reverse it. A minus sign also works, but only on numbers, so desc is the safer habit. And missing values always go to the end, whichever way you sort.
+
+Four: mutate keeps every row. It adds a new column at the end and leaves the rows alone. And if you give the new column the name of an existing one, mutate replaces the old column. Pick new names unless you mean to overwrite.
+
+Five: nothing is saved unless you save it. filter, select and mutate return a new data frame, but flights itself never changes. To keep a result, assign it with the arrow, under a new name, like flights underscore dates, arrow, and then your pipe chain.
+
+Row verbs or column verbs, and then save it. Get those straight and the rest of the course gets easier.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-018.mp4>
+:::
+:::
 
 ## Summary
 

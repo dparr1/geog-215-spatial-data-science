@@ -26,6 +26,41 @@ Look at a map of reported Lyme disease cases in the United States and you'll see
 
 This chapter is about testing, objectively, whether things on a map are **clustered, random, or dispersed**. It builds on the neighbors and weight matrices of Chapter 21. We'll cover spatial pattern, measured with the Average Nearest Neighbor ratio; spatial autocorrelation, measured with Moran's I; and local hot-spot analysis, with Getis-Ord Gi\*.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 22
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-052.mp4 title="Introduction to Chapter 22, Spatial Clustering and Spatial Autocorrelation" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-052.mp4 title="Introduction to Chapter 22, Spatial Clustering and Spatial Autocorrelation" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 22, Spatial Clustering and Spatial Autocorrelation. In this chapter, here are some key things to look for. Our eyes are very good at seeing clusters on a map. They're also very good at seeing clusters that aren't there. This chapter tests clustering objectively.
+
+You'll see why the first law of geography means real-world patterns are rarely random, and tell clustered, random, and dispersed patterns apart.
+
+You'll tell global measures, with one answer for the whole map, from local ones, with an answer for every place. And you'll tell spatial pattern, which uses locations only, from spatial autocorrelation, which uses locations and values.
+
+You'll measure three things: point pattern, with the Average Nearest Neighbor ratio; overall clustering of values, with Moran's I; and hot and cold spots, with Getis-Ord Gi star.
+
+By the end, you'll know which statistic answers which question, and how to report it. Let's test the pattern.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-052.mp4>
+:::
+:::
+
 ## Tobler's first law {#sec-tobler}
 
 Waldo Tobler's **first law of geography** (1970): "everything is related to everything else, but near things are more related than distant things." Values at locations near each other tend to be similar, and the similarity fades with distance. That means phenomena are *not* distributed randomly across space.
@@ -232,6 +267,47 @@ Always report and interpret *both* I and p (Chapter 18).
 Would you expect Moran's I for median household income in North Carolina's census tracts to be positive, near 0, or negative? What about elevation? The number of fast-food restaurants per person? Why?
 :::
 
+::: {.callout-note appearance="simple"}
+## Watch: Moran's I from neighbors
+
+A two-minute video on how Moran's I compares each place with its neighbors, and how to tell whether the result is chance. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-053.mp4 title="Moran's I from neighbors" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-053.mp4 title="Moran's I from neighbors" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Moran's I answers one question: are similar values near each other? To get there, it compares every place with its neighbors.
+
+Start with the neighbors you defined in Chapter 21. For every pair of neighbors, ask how far each one is from the overall mean.
+
+Now multiply the two. If both neighbors are above the mean, the product is positive. If both are below, it's positive too. If one is above and one below, it's negative.
+
+Add up those products over every pair of neighbors, and scale by the overall variance. When neighbors tend to be alike, the sum is positive, and I rises toward 1. When neighbors tend to differ, it's negative, and I falls toward minus 1. Near zero means random.
+
+Here are 64 cells, half dark and half light, in five arrangements. A checkerboard, where every neighbor differs, gives I of minus 1. Two solid halves give a high positive I. Only the arrangement changes, and arrangement is all Moran's I responds to.
+
+Is a given I real, or chance? Shuffle the values at random across the cells, compute I again, and repeat 999 times. If the real I sits far beyond almost all the shuffles, the clustering isn't chance. That's what moran.mc does.
+
+Interpret it in three steps: its magnitude, its p-value, and whether it matters. For births per square kilometer in North Carolina, 1974 to 1978, I is 0.127 with a p of 0.026: slightly clustered, and unlikely to be chance.
+
+Moran's I gives one number for the whole map. To see where the clusters are, you need a local statistic, like Getis-Ord Gi star.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-053.mp4>
+:::
+:::
+
 ## Moran's I in R {#sec-morans-r}
 
 In R, the **spdep** package does the work. Here is Moran's I for births per square kilometer in North Carolina's counties from 1974 to 1978, using the sf package's `nc` data (Chapter 16) and queen contiguity (@fig-nc-density):
@@ -344,6 +420,45 @@ Whichever you use: define your neighbors first, report both the statistic and it
 7.  A county with a large positive Gi\* z-score is a: `r mcq(c(answer = "Hot spot", "Cold spot", "Outlier", "Random value"))`
 
 8.  A Gi\* z-score of 2.3 is significant at the 0.05 level. `r torf(TRUE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 22 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-054.mp4 title="Chapter 22 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-054.mp4 title="Chapter 22 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Clustering statistics are easy to run and easy to over-read. These are the five that trip students up most.
+
+One. Pattern and autocorrelation are different questions. The Average Nearest Neighbor ratio uses locations only: are the points clustered? Moran's I uses locations and values: are similar values near each other? Pick the one that matches your question.
+
+Two. Read Moran's I in three steps. Magnitude: how close to 1 or minus 1. Significance: its p-value. Importance: whether that level of clustering matters for your question. An I of 0.127 with p of 0.026 is real, but only slight.
+
+Three. Global isn't local. A significant Moran's I tells you the map is clustered overall. It doesn't tell you where. For that, run Getis-Ord Gi star and map it. A large positive z-score is a hot spot, a large negative one a cold spot, and a z beyond 1.96 is significant at 0.05.
+
+Four. Use rates, not counts. Counties with more people have more of almost everything, so counts cluster wherever people do. Births per square kilometer, or per person, tests the pattern you actually care about.
+
+Five. Your neighbors shape your answer. Moran's I and Gi star both depend on the neighbor definition and weights you chose in Chapter 21. Define them first, say which you used, and try another to see if the answer holds. And the Average Nearest Neighbor ratio depends on the study area you draw around the points.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-054.mp4>
+:::
+:::
 
 ## Summary
 

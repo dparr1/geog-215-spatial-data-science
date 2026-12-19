@@ -25,6 +25,41 @@ Chapter 16 described the *values* of a variable: where its center is and how spr
 
 The answers are **spatial descriptive statistics**. In the second half of the chapter, you will also write your own functions in R, and read one that calculates a weighted mean center.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 17
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-041.mp4 title="Introduction to Chapter 17, Spatial Descriptive Statistics" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-041.mp4 title="Introduction to Chapter 17, Spatial Descriptive Statistics" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 17, Spatial Descriptive Statistics. In this chapter, here are some key things to look for. Chapter 16 described the values of a variable: where its center is and how spread out it is. This chapter does the same for locations.
+
+You'll match each spatial statistic to one you already know. The mean center is the spatial mean. The central feature is the spatial median. The standard distance is the spatial standard deviation.
+
+You'll calculate a weighted mean center, where some places count for more than others. The best-known example is the U.S. center of population, which has moved from Maryland in 1790 to Missouri in 2020.
+
+You'll draw the standard distance as a circle around the center.
+
+And in the second half, you'll write your own functions in R, with inputs and a return value, then read one that finds the weighted mean center of any layer. Let's find the middle.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-041.mp4>
+:::
+:::
+
 ## Many statistics have a spatial counterpart {#sec-counterparts}
 
 Most descriptive statistics you already know have a spatial version (@tbl-counterparts).
@@ -161,6 +196,49 @@ Comparing circles is how we compare dispersion: between two weightings, two time
 
 ![Standard distance circles for North Carolina's counties: unweighted (green, solid) and weighted by births (black, dashed). Counties are shaded by births, 1974–78.](../images/spatial-stats/nc-standard-distance.png){#fig-nc-sd fig-alt="Map of North Carolina's counties shaded from pale yellow to dark brown by births. Mecklenburg and Cumberland are darkest. A large green circle centered in Chatham County covers the middle two-thirds of the state. A smaller dashed black circle, centered just south of it, covers the central Piedmont."}
 
+::: {.callout-note appearance="simple"}
+## Watch: Mean center and standard distance
+
+A two-minute video on the mean center, the weighted mean center, and the standard distance. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-042.mp4 title="Mean center and standard distance" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-042.mp4 title="Mean center and standard distance" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Where is the middle of a set of points, and how spread out are they? Two statistics answer those questions: the mean center, and the standard distance.
+
+The mean center is just the average x and the average y. Add up the x coordinates and divide by the number of points. Do the same for y. That point is the mean center.
+
+Like the ordinary mean, it's pulled by outliers. Add one distant point, and the center slides toward it.
+
+Often some places matter more than others. A county with a million people should count for more than one with 4,000. The weighted mean center multiplies each coordinate by its weight, adds them up, and divides by the sum of the weights. In R, that's weighted.mean, once for x and once for y.
+
+In the chapter's small example, one point carries half the total weight, so it pulls the center from 6.33, 5 to 5.45, 5.75, toward itself.
+
+For North Carolina's 100 counties, the unweighted mean center sits in the middle of the state, in Chatham County. Weight each county by births, and the center shifts toward where more babies were born.
+
+Now spread. The standard distance is the typical distance from the points to their mean center. It's the spatial version of the standard deviation, and we draw it as a circle. A small circle means the points are tightly grouped. A large one means they're spread out.
+
+One rule for both: calculate them on projected data, so distances are in meters, not degrees.
+
+So the mean center says where, and the standard distance says how spread out. Together, they're the first summary of any set of locations.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-042.mp4>
+:::
+:::
+
 ## Functions in R {#sec-functions}
 
 So far we have calculated these statistics one line at a time. A **function** wraps code up so you can run it on any data with one line.
@@ -281,6 +359,45 @@ Why project to State Plane first? The mean of latitudes and longitudes isn't a t
 7.  A larger standard distance circle means the features are: `r mcq(c(answer = "More spread out", "More tightly clustered", "Closer to the Equator", "More heavily weighted"))`
 
 8.  In `addAny <- function(numbers, amount) { numbers + amount }`, what does `addAny(c(1, 2), 5)` return? `r mcq(c(answer = "6 7", "5 5", "8", "1 2 5"))`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 17 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-043.mp4 title="Chapter 17 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-043.mp4 title="Chapter 17 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. These statistics are simple to calculate, which makes them easy to misread. These are the five that trip students up most.
+
+One. Weighted and unweighted centers answer different questions. The unweighted mean center of county centroids is the middle of the counties. Weight them by population or births, and it becomes the middle of the people or the births. Pick the weight that matches your question, and say which you used.
+
+Two. The mean center doesn't have to be at a real place. It's a calculated point, and it can fall in a lake, or outside a crescent-shaped set of points. If you need an actual feature, use the central feature: the real feature with the smallest total distance to all the others.
+
+Three. Outliers pull. One distant point can drag the mean center a long way. The central feature, like the median, is pulled much less.
+
+Four. Project first. Averaging longitude and latitude is close enough for a small area, but distances in degrees are not real distances. The standard distance in particular should be in meters or kilometers. st_transform before you calculate.
+
+Five. A function returns its last line. When you write your own function in R, the value of the last line is what comes back. If the last line is a print, or an assignment, you may not get back what you expect. Make the last line the thing you want to return.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-043.mp4>
+:::
+:::
 
 ## Summary
 

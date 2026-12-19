@@ -26,6 +26,41 @@ Chapter 18 asked whether groups of places differ. This chapter asks a different 
 
 The tool is **regression**. We'll start with where regression fits in turning data into knowledge, build it up on a small example you can run, and then follow a North Carolina project on median house values from research question to residual map.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 19
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-047.mp4 title="Introduction to Chapter 19, Linear Regression" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-047.mp4 title="Introduction to Chapter 19, Linear Regression" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 19, Linear Regression. In this chapter, here are some key things to look for. Chapter 18 asked whether groups of places differ. This chapter asks how one variable changes as another changes. Do counties where more people work from home have higher house values? By how much?
+
+You'll tell a dependent variable from an independent one, and correlation from regression. Correlation says whether two variables move together. Regression says by how much, and draws the line of best fit.
+
+You'll fit a model in R with lm, and read its summary: coefficients, p-values, R-squared, and adjusted R-squared.
+
+You'll build a model with several variables for North Carolina house values, and compare it with a simpler one.
+
+And because this is spatial data, you'll map the model's residuals, and learn what it means when they cluster. Let's fit a line.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-047.mp4>
+:::
+:::
+
 ## From data to knowledge {#sec-data-to-knowledge}
 
 **Data science** is using data to gain information or knowledge about the world. Data become knowledge in steps, each adding context:
@@ -181,6 +216,47 @@ Work down the output:
 - **Multiple R-squared** and **Adjusted R-squared:** the share of variation explained. **Adjusted R²** lowers R² a little for each independent variable in the model, so that adding useless variables can't make a model look better. Use it to compare models with different numbers of variables.
 - **F-statistic:** a test of whether the model as a whole explains anything, with its p-value.
 
+::: {.callout-note appearance="simple"}
+## Watch: Residuals and the line of best fit
+
+A two-minute video on how residuals define the line of best fit, and what they tell you once the line is drawn. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-048.mp4 title="Residuals and the line of best fit" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-048.mp4 title="Residuals and the line of best fit" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+A regression line is the line that comes closest to the points. But closest in what sense? The answer is residuals.
+
+Here's the chapter's example. An ice cream stand records the high temperature and the number of cones sold on 12 days. Hotter days, more cones.
+
+Draw any line through the points. For each day, measure the vertical distance from the point to the line. That's the residual: what was observed, minus what the line predicts. Points above the line have positive residuals. Points below have negative ones.
+
+Square each residual, so negatives don't cancel positives, and add them up. Now tilt and slide the line. The line of best fit is the one that makes that sum of squared residuals as small as possible. That's why it's called least squares.
+
+For the ice cream stand, lm finds: cones equals minus 245.7, plus 6.77 times temperature. Each extra degree goes with about 6.8 more cones. The intercept, minus 245.7, is the prediction at zero degrees, which nobody needs. It just places the line.
+
+The residuals tell you more than the line does. The residual standard error, about 14 cones, is the typical miss. And a big residual is worth a question. On the 68-degree day, the stand sold about 25 fewer cones than predicted. Was it raining?
+
+With places, residuals have locations, so map them. If counties with big positive residuals sit next to each other, the model is missing something spatial. In the North Carolina house value model, that might be second homes in the mountains and at the beach.
+
+So the line minimizes the squared residuals, and then the residuals check the line. A regression isn't finished until you've looked at them.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-048.mp4>
+:::
+:::
+
 ## Example: house values in North Carolina {#sec-nc-house-values}
 
 Now a real project, written up as an R Markdown report. Its research question: **what demographic variables may influence median house value in North Carolina counties in 2020?** In particular, is the share of people working from home related to house values, and by how much?
@@ -313,6 +389,45 @@ Repeat steps 2 to 4 until the residuals no longer cluster.
 7.  A residual is: `r mcq(c(answer = "The observed value minus the predicted value", "The predicted value minus the mean", "The slope of the line", "The p-value of a coefficient"))`
 
 8.  Clusters of similar residuals on a map suggest the model is missing something spatial. `r torf(TRUE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 19 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-049.mp4 title="Chapter 19 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-049.mp4 title="Chapter 19 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. A regression summary packs a lot onto one screen. These are the five that trip students up most.
+
+One. Read a coefficient as a rate, in the units of your variables. For North Carolina in 2020, each percentage point of people working from home went with about 36,564 dollars higher median house value. Not percent, not a score: dollars per percentage point.
+
+Two. Coefficients change when you add variables. Add income and percent white to the model, and the working-from-home coefficient shrinks to about 24,340 dollars. Part of its effect was really income. That's why every variable needs a reason to be in the model.
+
+Three. Use adjusted R-squared to compare models. Plain R-squared never goes down when you add a variable, even a useless one. Adjusted R-squared takes a little off for each one. Here it rose from 0.74 to 0.86, so the bigger model earned its extra variables.
+
+Four. Don't predict outside your data. The ice cream data run from 62 to 91 degrees. The model predicts 431 cones at 100 degrees, but that's extrapolation. The straight line may not hold there.
+
+Five. Association is not causation, and the residuals aren't optional. Working from home might raise house prices, or people with remote jobs might earn more and buy pricier houses. Say what your model can and can't show. Then map the residuals. If they cluster, the model is missing something spatial.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-049.mp4>
+:::
+:::
 
 ## Summary
 
