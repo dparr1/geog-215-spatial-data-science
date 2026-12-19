@@ -134,6 +134,10 @@ filters:
   # are wider or taller than the page, so they don't run off the edge.
   - at: post-render
     path: filters/pdf-fit-images/pdf-fit-images.lua
+  # Title-card still (videos/NAME.jpg) as the poster of each /videos/NAME.mp4,
+  # added after the video shortcode has become a <video> tag.
+  - at: post-render
+    path: filters/video-poster/video-poster.lua
 
 webr:
   show-startup-message: false
