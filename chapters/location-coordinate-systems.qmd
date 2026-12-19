@@ -34,6 +34,41 @@ Computers store numbers, not places. So every location has to become a pair of c
 
 We take them in that order.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 12
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-029.mp4 title="Introduction to Chapter 12, Location and Coordinate Systems" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-029.mp4 title="Introduction to Chapter 12, Location and Coordinate Systems" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 12, Location and Coordinate Systems. In this chapter, here are some key things to look for. This chapter takes on the first central problem of spatial data: how to represent the round, lumpy Earth as numbers on a flat screen.
+
+It takes three building blocks. A datum, a model of the Earth's size and shape pinned to the ground. A coordinate system, a grid laid on that model. And a map projection, a way to flatten the grid. Change any one of them, and the same numbers point somewhere else.
+
+You'll meet the datums behind North American data, NAD27, NAD83 and WGS84, and convert between decimal degrees and degrees, minutes and seconds. You'll work out map scale, and see why no projection can keep both shape and area true.
+
+Then you'll meet the grids North Carolina actually uses, UTM and State Plane, and finish in R: checking a layer's coordinate reference system with st_crs, and changing it with st_transform.
+
+By the end, you'll know why your layers don't line up, and how to fix it. Let's find out where we are.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-029.mp4>
+:::
+:::
+
 ## Where are we? {#sec-where}
 
 How would you tell someone where you are right now? You might give:
@@ -414,6 +449,45 @@ Getting two layers onto the same grid can take three different kinds of transfor
 
 `st_transform()` takes care of the first two for you, as long as each layer's CRS is labeled correctly. The third is usually done in a desktop GIS, such as the Georeferencer in QGIS, before the data ever reach R.
 
+::: {.callout-note appearance="simple"}
+## Watch: Coordinate systems in sf
+
+A two-minute video on reading a layer's coordinate reference system with st_crs(), and the difference between st_transform() and st_set_crs(). The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-030.mp4 title="Coordinate systems in sf" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-030.mp4 title="Coordinate systems in sf" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Every sf object carries a coordinate reference system, a CRS. It bundles the datum, the coordinate system and the projection into one label, usually an EPSG code. 4326 is WGS84 latitude and longitude. 32119 is North Carolina State Plane, in meters.
+
+Here's the idea that matters most. A layer has two things: the numbers, its coordinates, and the label that says what those numbers mean. sf gives you one function to read the label, and two different ways to change things.
+
+st_crs reads the label. Run it on the nc sample data and you get 4267: NAD27, in degrees. Its units are NULL, because a geographic CRS has no linear units.
+
+st_transform changes both. It recalculates every coordinate into the new system, and updates the label to match. Transform nc to 32119, and the shape of the state changes, and the units become meters.
+
+st_set_crs changes only the label. The numbers stay exactly as they were. That's useful in one case only: when a layer has no CRS at all, and you know what it should be. Use it on a layer that already has one, and you've told R the numbers mean something they don't.
+
+Why bother? Because degrees aren't meters. Chapel Hill and Raleigh are about 0.44 degrees apart, which isn't a distance you can use. Measured properly, they are about 40.5 kilometers apart. A degree of longitude here is about 90 kilometers, and a degree of latitude about 111, so no single factor converts them.
+
+So before you measure, buffer, or join by distance, check the CRS, and project to a system in meters. And before you combine two layers, make sure they share one CRS.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-030.mp4>
+:::
+:::
+
 ## Check your understanding
 
 1.  The science of measuring the Earth's size, shape, orientation, and gravity is called: `r mcq(c("Cartography", answer = "Geodesy", "Geology", "Topography"))`
@@ -443,6 +517,45 @@ Getting two layers onto the same grid can take three different kinds of transfor
 `r hide("Show hint for question 5")`
 Take the decimal part, 0.25, and multiply by 60. The answer is 79° 15′ 0″ W.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 12 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-031.mp4 title="Chapter 12 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-031.mp4 title="Chapter 12 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Coordinate systems cause more mystery bugs than anything else in this course. These are the five that cause most of them.
+
+One: st_transform versus st_set_crs. st_transform recalculates the numbers. st_set_crs only relabels them. If your layer already has a CRS and you want it in another, you want st_transform. And st_crs only looks; it changes nothing.
+
+Two: read the format before you plot. 39 52.5 north is degrees and decimal minutes, not decimal degrees. 52.5 minutes is 0.875 of a degree, so the latitude is 39.875. Read the same digits as 39.525, and an emergency beacon lands in the countryside near Vineland, New Jersey.
+
+Three: large scale means small area. One to 24,000 is a larger scale than one to a million. And scale limits accuracy. At one to 24,000, a point can be off by about 12 meters; at one to 250,000, more than 125. Zooming in past the scale a layer was made for adds no detail.
+
+Four: UTM zones don't mix. Each zone has its own grid, with its central meridian at an easting of 500,000 meters. Philadelphia is in Zone 18 and Pittsburgh is in Zone 17. Plot their eastings together and Philadelphia lands west of Pittsburgh. North Carolina spans three zones, which is why this book uses State Plane, EPSG 32119.
+
+Five: no projection keeps both shape and area. On a Mercator map, Greenland looks about as big as Africa, which is really about 14 times larger. Comparing areas or densities? Use an equal-area projection, like Albers, EPSG 5070, for the lower 48.
+
+These five come from the chapter itself. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-031.mp4>
+:::
+:::
 
 ## Summary
 

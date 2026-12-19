@@ -32,6 +32,41 @@ A **join** combines two or more tables by matching rows. This chapter covers two
 - An **attribute join** matches rows that share a value in a common column, such as a student ID or a county FIPS code.
 - A **spatial join** matches features by their location, such as which neighborhood each EMS call falls inside.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 15
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-036.mp4 title="Introduction to Chapter 15, Joins: Attribute and Spatial" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-036.mp4 title="Introduction to Chapter 15, Joins: Attribute and Spatial" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 15, Joins: Attribute and Spatial. In this chapter, here are some key things to look for. Data rarely arrive in one table. Census counts live in a spreadsheet, and county boundaries in a shapefile. To answer most questions, you have to put two tables together.
+
+A join combines tables by matching rows. You'll meet two kinds. An attribute join matches rows that share a value in a key column, like a student ID or a county FIPS code. A spatial join matches features by location, like which borough each bike station falls inside.
+
+You'll use dplyr's four main joins, inner, left, right, and full, and see which unmatched rows each one keeps. You'll name the key with join_by, and chain joins to combine three tables.
+
+You'll learn to predict how many rows a join returns from its cardinality: one-to-one, one-to-many, or many-to-many.
+
+And you'll run spatial joins with st_join, both simple ones and summarized ones that count features, like the bike stations in each London borough. Let's put tables together.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-036.mp4>
+:::
+:::
+
 ## What is a join? {#sec-what-join}
 
 Recall that a data table has one row per observation and one column per variable. A join lines up the rows of two tables wherever a shared column has the same value. That shared column is the **key**.
@@ -254,6 +289,49 @@ cities_airports$dist <- st_distance(cities, airports[nearest, ],
                                     by_element = TRUE)
 ```
 
+::: {.callout-note appearance="simple"}
+## Watch: Attribute vs. spatial joins with sf
+
+A three-minute video on the difference between joining on a key and joining on location, and how many rows to expect from each. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-037.mp4 title="Attribute vs. spatial joins with sf" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-037.mp4 title="Attribute vs. spatial joins with sf" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Both kinds of join do the same job: they bring columns from one table onto the rows of another. What differs is how they decide which rows match. An attribute join matches on a key. A spatial join matches on location.
+
+Start with an attribute join. Here's a students table and a takes table, which lists the courses each student takes. Both have an id column. That shared column is the key.
+
+students, pipe, left_join takes, by join_by id. A left join keeps every row of the first table. Zhang took two courses, so Zhang's row appears twice. Parr and McKeon took none, so they stay, with NA for the course. And two rows of takes belong to IDs that aren't in students at all, so a left join leaves them out.
+
+Switch to inner_join and only the matches remain. A right join keeps every row of takes. A full join keeps everything.
+
+Now a spatial join. There's no shared column between bike hire stations and London's boroughs. What they share is space. st_join, stations, boroughs, attaches each borough's name to the station that falls inside it.
+
+By default, st_join uses st_intersects, which means inside or touching, and it keeps every row of the first layer, like a left join. One station sits just outside every borough, so its name is NA. Set left equals FALSE to drop it, like an inner join.
+
+That's a simple join: one match per feature. To ask how many stations are in each borough, you need a summarized join: st_join, then group_by and summarize, or count. Westminster has the most, with 171.
+
+Last, a distance join, with st_nearest_feature, finds the closest feature instead of the one you're inside. Distances come out in the data's units, so project first. In degrees, even the nearest match can change.
+
+So: same key, use left_join. Same place, use st_join. Either way, know how many rows you expect before you run it.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-037.mp4>
+:::
+:::
+
 ## Spatial joins and the coordinate system {#sec-join-crs}
 
 What units is a distance in? Software reports distances in the units of the data's coordinate system. If the data are in a geographic coordinate system, those units are decimal degrees, and a distance of 0.47 means 0.47 degrees. As @sec-crs-r showed, degrees can't simply be converted to miles or kilometers, because a degree of longitude shrinks toward the poles.
@@ -285,6 +363,45 @@ So, before any spatial join:
 8.  Counting the schools in each county is an example of a: `r mcq(c("Simple inside join", answer = "Summarized inside join", "Simple distance join", "Natural join"))`
 
 9.  A distance join on data in latitude and longitude gives the same matches as the same join on projected data. `r torf(FALSE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 15 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-038.mp4 title="Chapter 15 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-038.mp4 title="Chapter 15 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Joins usually run without an error, even when the result is wrong. These are the five that trip students up most.
+
+One. Know which rows each join keeps. Inner keeps matches only. Left keeps every row of the first table. Right keeps every row of the second. Full keeps everything. When you see NAs after a left join, that's the join doing its job: those rows had no match.
+
+Two. Name the key. If you leave out by, dplyr guesses, matching on every column the two tables share by name. That's a natural join, and it's fragile: two tables that both happen to have a name column will try to match on it. Write by equals join_by, and the key, every time.
+
+Three. Predict the row count before you run it. If students to courses is one-to-many, a student with two courses appears twice. A many-to-many join can make the result far bigger than either table. Write down what you expect, then check with nrow.
+
+Four. st_join keeps every row of the first layer. The layer you put first is the one that gets new columns. Features that match nothing get NA. Set left equals FALSE when you only want the matches. And when one polygon holds many points, a simple join can't pick just one. Use a summarized join, with count or summarize.
+
+Five. Distances are in the data's units. On longitude and latitude, a distance of 0.47 means 0.47 degrees, not kilometers. Worse, the nearest feature in degrees isn't always the nearest on the ground. Check st_crs, and st_transform to a projected system before any distance join.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-038.mp4>
+:::
+:::
 
 ## Summary
 

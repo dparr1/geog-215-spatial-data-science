@@ -35,6 +35,41 @@ Most of the spatial data science you will do about people in the United States s
 
 This chapter has two halves. The first covers *what* the data are: where they come from, how Census geography is organized, and which variables you will use most. The second covers *how* to get them: what an API is, how to make a request by hand, and how the **tidycensus** package turns that request into one line of R that returns a map-ready data frame.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 13
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-032.mp4 title="Introduction to Chapter 13, Census Data and APIs" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-032.mp4 title="Introduction to Chapter 13, Census Data and APIs" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 13, Census Data and APIs. In this chapter, here are some key things to look for. Population, income, housing, commuting, education: if a question is about who lives where in the United States, the Census Bureau has probably measured it, for small areas, across the whole country, for free.
+
+This chapter has two halves. The first is what the data are: the decennial census, a full count every ten years with few questions, and the American Community Survey, a yearly sample with many questions and a margin of error on every number. Then Census geography, from states down to blocks, and the GEOID that labels every area.
+
+The second half is how to get them, with an API. Your R script sends a request, a web address with parameters, and the Census Bureau's server sends back data. You'll build one by hand, and then let the tidycensus package do it in one line.
+
+You'll finish by downloading tract data with the boundaries attached, and mapping the share of young children in every North Carolina tract, with the margins of error carried through.
+
+By the end, you can go from a question about your community to a map, in a script anyone can rerun. Let's call the Census.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-032.mp4>
+:::
+:::
+
 ## A brief history of the US Census {#sec-census-history}
 
 Article I of the Constitution requires a count of the population every ten years so that seats in the House of Representatives can be apportioned among the states. The first census, in 1790, was carried out by U.S. marshals on horseback and counted 3.9 million people. The count has run every decade since.
@@ -646,6 +681,45 @@ tidycensus can do much more than `get_acs()` and `get_decennial()`. @tbl-more-ti
 | `tigris::erase_water()` | Geometry with water areas removed | Cleaner maps along coasts and lakes |
 
 : Other tidycensus functions and arguments. {#tbl-more-tidycensus}
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 13 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-033.mp4 title="Chapter 13 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-033.mp4 title="Chapter 13 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Census data in R have a few traps that catch almost everyone once. These are the five.
+
+One: keep your API key out of your scripts. Store it once with census_api_key and install equals TRUE. That writes it to your dot Renviron file, which stays on your computer. Restart R, and it's there every session. Paste the key into a script you push to GitHub, and anyone can use it as you.
+
+Two: variable codes. B19013 underscore 001 is table B19013, median household income, line 001, usually the total. And check the concept, not just the label: B01001A and B01001B have the same line labels as B01001, but they're for single race groups. It's easy to grab the wrong one.
+
+Three: every ACS number is an estimate. tidycensus returns a moe column beside each estimate, at 90 percent confidence. Divide the MOE by 1.645, then by the estimate, for the coefficient of variation; above about 30 percent, treat it as unreliable. And when you combine estimates, use moe_sum or moe_prop, not plain addition.
+
+Four: GEOIDs are text. Alabama's state code is 01. Read it as a number, and it becomes 1, and your joins quietly fail. Set the column type when you read a file. And medians don't add up: the median income of two tracts together isn't the sum or the average of their medians.
+
+Five: comparing years. Tract boundaries are redrawn every ten years. Five-year periods that overlap share most of their responses. Dollars are in their own year's value, so adjust for inflation. And a 5-year estimate labeled 2022 describes 2018 to 2022, not 2022 alone.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-033.mp4>
+:::
+:::
 
 ## Summary
 

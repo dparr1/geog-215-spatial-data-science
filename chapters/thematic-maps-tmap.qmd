@@ -25,6 +25,41 @@ The last chapter turned tables into graphs with ggplot2. This chapter turns them
 
 The examples use three layers of data about the UNC Chapel Hill campus: its trees, its sidewalks, and its buildings. Between them they cover the three kinds of vector data, **points**, **lines**, and **polygons**, so by the end of the chapter you will have mapped all three.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 10
+
+A two-minute introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-025.mp4 title="Introduction to Chapter 10, Thematic Maps with tmap" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-025.mp4 title="Introduction to Chapter 10, Thematic Maps with tmap" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 10, Thematic Maps with tmap. In this chapter, here are some key things to look for. Last chapter, you turned tables into graphs with ggplot2. This chapter turns them into maps. A thematic map shows how one theme, like tree height or the age of buildings, changes from place to place. In R, the quickest way to make one is the tmap package.
+
+Spatial data are tidy data. Each row is one feature, a tree, a sidewalk, a building. Each column is an attribute. The sf package adds one more column, geometry, that holds each feature's shape. Everything else is an ordinary data frame, so filter, mutate and count still work.
+
+You'll map all three kinds of vector data on the UNC campus: trees as points with tm_dots, sidewalks as lines with tm_lines, and buildings as polygons with tm_polygons. Like ggplot2, tmap builds a map in layers joined with a plus sign.
+
+Then you'll control the classes, stack the layers into one map with a title, a scale bar and a north arrow, and switch the same code from a static map to an interactive one you can zoom and click.
+
+By the end, you'll have a finished campus map built from three layers, in about a dozen lines of R. Let's map.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-025.mp4>
+:::
+:::
+
 ::: {.callout-important appearance="simple"}
 ## Run this chapter in RStudio
 
@@ -416,6 +451,47 @@ The layers go in order: countries first, then rivers, then the metro bubbles on 
 `r hide("Show hint for question 4")`
 `fill` colors the inside of a dot or a polygon. A line is only an outline, so tmap colors it with `col`, the same name ggplot2 uses for the color of lines and outlines.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 10 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-026.mp4 title="Chapter 10 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-026.mp4 title="Chapter 10 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. tmap usually works the first time, and when it doesn't, the cause is almost always one of these five.
+
+One: quotes. tmap wants column names as text, fill equals HEIGHT in quotes. That's the opposite of ggplot2's aes, which takes them bare. And watch the exact spelling: the sidewalk column is SURFACE with an underscore on the end.
+
+Two: fill or col. Points and polygons have an inside, so they take fill. A line has no inside, so tm_lines takes col. If a line map ignores your colors, check which one you used.
+
+Three: the palette follows the column type. A number gets a sequential palette, light to dark. Text gets a qualitative palette, one distinct color per category. That works for a handful of categories, not for 158 tree species. Keep the top few, or lump the rest into other.
+
+Four: the breaks change the story. With no settings, tmap picks round-number breaks. n sets how many classes, and style sets how the breaks are chosen: equal gives equal ranges, quantile puts the same number of features in each class. In tmap version 4, both go inside tm_scale_intervals, given to fill.scale.
+
+Older code online, written for version 3, uses col for polygons and a title inside tm_layout. It often still runs, but tmap prints a message suggesting the new name. Follow the message.
+
+Five: layer order. Each layer draws on top of the ones before it, and the first sets the map's extent. Draw polygons first, then lines, then points, or the buildings will cover the trees. Title, layout, scale bar and compass go at the end.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-026.mp4>
+:::
+:::
 
 ## Summary
 

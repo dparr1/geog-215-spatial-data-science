@@ -26,6 +26,41 @@ Western North Carolina's mountain counties are known as a retirement destination
 
 That is the question behind this chapter: **do groups of places really differ, or could the difference be chance?** We'll build up the tools in order. First, what data analysis is, and what a statistic and a p-value are. Then variance, the measure of spread that the method is built on. Then **analysis of variance (ANOVA)**, applied to median male age in North Carolina's 100 counties. We finish with what changes when the observations are places on a map.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 18
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-044.mp4 title="Introduction to Chapter 18, Comparing Groups: p-values and ANOVA" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-044.mp4 title="Introduction to Chapter 18, Comparing Groups: p-values and ANOVA" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 18, Comparing Groups: p-values and ANOVA. In this chapter, here are some key things to look for. Western North Carolina's mountain counties are known as a retirement destination. So do men in the west really tend to be older than men in the Piedmont? Or could the difference be chance?
+
+You'll place testing in the cycle of data analysis: ask, collect, describe, test, and communicate.
+
+You'll learn what a statistic, a null hypothesis, and a p-value are, how to read a test result in three steps, and how p-values get misused.
+
+Then analysis of variance, or ANOVA, which compares the variation between groups with the variation within them. You'll run it in R with aov, and follow it with Tukey's test to see which groups differ.
+
+And you'll see why neighboring places, which tend to be alike, make a p-value less trustworthy. Let's test whether groups really differ.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-044.mp4>
+:::
+:::
+
 ## What is data analysis? {#sec-data-analysis}
 
 Data analysis turns raw observations into evidence. We summarize what the data show, and we test whether the patterns are real or could be due to chance. It is a cycle, not a single test:
@@ -89,6 +124,47 @@ p-values matter because they are the shared test of "could this be chance?", and
 : A century of the p-value. Sources: Ioannidis (2005), *PLOS Medicine*; Open Science Collaboration (2015), *Science*; Wasserstein and Lazar (2016), *The American Statistician*; Amrhein, Greenland, and McShane (2019), *Nature*. {#tbl-p-timeline}
 
 The failure of so many published findings to hold up when other researchers repeated them is called the **replication crisis**. The lesson for your own work: report the p-value *with* the size of the effect and a confidence interval, never on its own. And treat *p* = 0.051 and *p* = 0.049 as what they are: almost exactly the same amount of evidence.
+
+::: {.callout-note appearance="simple"}
+## Watch: What a p-value means
+
+A three-minute video on what a p-value does and does not tell you, built up from a world where the null hypothesis is true. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-045.mp4 title="What a p-value means" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-045.mp4 title="What a p-value means" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+A p-value is one of the most used numbers in science, and one of the most misread. Let's build it from the ground up, with one question from the chapter.
+
+Median male age varies across North Carolina's counties. Group them into regions, and the West looks oldest. But any sample wobbles. If you drew the counties' values again, the group averages would shift a little. So is the West really older, or is this just wobble?
+
+Every test starts from a null hypothesis: the boring claim that nothing is going on. Here, that the regions don't differ.
+
+Now imagine a world where the null is true. One way to picture it: shuffle the region labels at random across the counties, and compute the difference between groups again. Do that many times. Most shuffles give small differences. A few, by luck, give big ones. That pile of shuffled results shows what chance alone produces.
+
+Then look at the real result. The p-value is the share of that chance world that's at least as extreme as what you actually saw. For the North Carolina regions, ANOVA gives an F of 8.44, with a p-value of 0.0004. Chance alone almost never produces a difference that big.
+
+So what does a p of 0.03 mean? If the groups truly didn't differ, a result this extreme would happen about 3 percent of the time. It does not mean there's a 3 percent chance the null is true. And it says nothing about how big the difference is.
+
+By convention, p below 0.05 is called statistically significant. But that's a guide, not a bright line. A p of 0.049 and 0.051 are nearly the same evidence. Report the p-value with the size of the difference and a confidence interval.
+
+One more catch for maps: neighboring counties tend to be alike, so they aren't fully independent observations. That makes p-values look more certain than they are. Check spatial data for autocorrelation before you trust one.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-045.mp4>
+:::
+:::
 
 ## Variance: measuring spread {#sec-variance}
 
@@ -323,6 +399,45 @@ The bottom line: before you trust a p-value from map data, map the residuals and
 7.  Which test compares every pair of groups after an ANOVA? `r mcq(c("Shapiro-Wilk", answer = "Tukey's HSD", "Kruskal-Wallis", "Moran's I"))`
 
 8.  Neighboring counties being alike breaks ANOVA's assumption of: `r mcq(c("Normality", "Equal variances", answer = "Independence", "Large samples"))`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 18 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-046.mp4 title="Chapter 18 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-046.mp4 title="Chapter 18 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Statistical tests come with a lot of vocabulary, and small slips in wording change the meaning. These are the five that trip students up most.
+
+One. A p-value is not the chance the null is true. It's the chance of a result at least this extreme if the null were true. Read it in that order.
+
+Two. No evidence of a difference is not evidence of no difference. If p is above 0.05, you haven't shown the groups are the same. You just don't have enough evidence that they differ.
+
+Three. Significant doesn't mean big. With lots of data, a tiny difference can be significant. With little data, a large one can miss 0.05. Always report the size of the difference too.
+
+Four. ANOVA says at least one group differs, not which one. A large F and a small p tell you the groups aren't all equal. To find which pairs differ, follow up with TukeyHSD on the fitted model.
+
+Five. Places aren't independent. ANOVA assumes each observation is independent, but neighboring counties tend to be alike. That makes the p-value overconfident. With spatial data, test for spatial autocorrelation, which you'll learn in Chapter 22, before you lean on a p-value.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-046.mp4>
+:::
+:::
 
 ## Summary
 

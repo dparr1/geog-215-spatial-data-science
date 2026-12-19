@@ -29,6 +29,41 @@ In the last three chapters you used dplyr to filter, sort, and summarize the **n
 
 This chapter introduces **ggplot2**, the tidyverse package for graphs. Everything in it builds on one short template, and the same ideas carry straight over to the maps in the next chapter.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 9
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-022.mp4 title="Introduction to Chapter 9, Into the Tidyverse: Graphs with ggplot2" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-022.mp4 title="Introduction to Chapter 9, Into the Tidyverse: Graphs with ggplot2" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 9, Into the Tidyverse: Graphs with ggplot2. In this chapter, here are some key things to look for.
+
+This chapter introduces ggplot2, the tidyverse package for graphs. It is built on an idea called the grammar of graphics: every chart, from a scatterplot to a map, is made of the same few parts. Data. Aesthetics, which connect columns to things like position and color. And geoms, the marks that draw them.
+
+You'll build graphs in layers, adding one piece at a time with a plus sign. Scatterplots and trend lines. Bar charts and boxplots. Small multiples, one little chart for each airline.
+
+You'll learn the most important idea in the chapter: the difference between setting a color and mapping one. And you'll finish plots properly, with labels, your own colors, and ggsave, so the figure comes out the same every time you knit.
+
+Everything here carries straight over to the maps in the next chapter. Let's make some graphs.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-022.mp4>
+:::
+:::
+
 ::: {.callout-tip appearance="simple"}
 ## Warm-up: does this code run?
 
@@ -118,6 +153,47 @@ Swap in a data frame, a geom function, and the mappings, and you have a plot. Bu
 Two rules trip people up. First, the `+` must go at the *end* of a line, not the start of the next one; otherwise R thinks the command has ended. Second, ggplot2 uses `+` to add layers, while dplyr uses `|>` to pass data along. You can pipe data *into* `ggplot()`, but after that, every layer is joined with `+`.
 
 The argument names `data =` and `mapping =` are optional, so `ggplot(flights) + geom_point(aes(x = dep_delay, y = arr_delay))` works too. Most code you find online leaves them out.
+
+::: {.callout-note appearance="simple"}
+## Watch: The grammar of graphics in layers
+
+A two-minute video on building one ggplot layer by layer: data, aesthetics, geoms, then scales, facets, and labels. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-023.mp4 title="The grammar of graphics in layers" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-023.mp4 title="The grammar of graphics in layers" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Every ggplot is built from the same parts, stacked in layers. Let's build one from nothing and watch each layer change the picture.
+
+Layer one, data. ggplot, data equals october flights. You get an empty gray panel. ggplot knows the data, but not what to draw.
+
+Layer two, aesthetics. aes, x equals departure delay, y equals arrival delay. This maps columns to positions. Now the axes appear, with the right ranges, but still no marks.
+
+Layer three, a geom. Plus geom point. Now every flight is a point, and you can see the pattern: a rising band. Flights that leave late arrive late, by about the same amount.
+
+Layer four, another geom. Plus geom smooth draws a trend line on top. Because the mapping sits in ggplot, both layers use the same x and y.
+
+Now map a third column. Put color equals origin inside aes, and each airport gets its own color, a legend, and its own trend line. That's mapping: the color comes from the data.
+
+More layers. A scale controls which colors you get. A facet splits the plot into one small panel per group: facet wrap, tilde, carrier. And labs adds the title, axis labels and source.
+
+Data, aesthetics, geoms, then scales, facets and labels. Change one layer at a time, and you can build almost any chart.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-023.mp4>
+:::
+:::
 
 ## Scatterplots and aesthetics {#sec-scatterplots}
 
@@ -476,6 +552,45 @@ The points fall close to a straight line, because air time grows with distance a
 `r hide("Show hint for question 3")`
 Inside `aes()`, `"blue"` is treated as a data value, not a color. ggplot2 makes a legend entry called *blue* and uses its default color, a salmon pink. To make the points blue, set the color outside `aes()`: `geom_point(color = "blue")`.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 9 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-024.mp4 title="Chapter 9 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-024.mp4 title="Chapter 9 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. ggplot2 is friendly once it clicks. These are the five things that stop it clicking.
+
+One: setting versus mapping. Put color equals "blue" outside aes, in the geom, and every point is blue. That's setting. Put color equals origin inside aes, and the color comes from the data, with a legend. That's mapping. Now the classic mistake: aes, color equals "blue". Inside aes, "blue" is treated as data, so you get salmon-pink points and a legend that says blue.
+
+Two: plus, not pipe. dplyr uses the pipe to pass data along. ggplot2 uses plus to add layers. You can pipe data into ggplot, but after that, every layer gets a plus. And the plus goes at the end of a line, not the start of the next one, or R thinks you've finished.
+
+Three: fill versus color. For bars, boxes and polygons, fill colors the inside and color only colors the outline. For points and lines, use color.
+
+Four: geom bar versus geom col. geom bar counts the rows for you, so you map only x. If you already have a table of counts from summarize, use geom col and map both x and y.
+
+Five: where the mapping goes matters. A mapping in ggplot applies to every layer. A mapping in one geom applies only to that geom. Put color equals origin in geom point instead of ggplot, and you get one trend line instead of three.
+
+When a plot looks wrong, read the code layer by layer, and check what's inside aes.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-024.mp4>
+:::
+:::
 
 ## Summary
 

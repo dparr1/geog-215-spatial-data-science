@@ -32,6 +32,41 @@ The answer is *not* to jump straight to a model. First, get to know the data: ho
 
 Most examples in this chapter use the `nc` data that come with the sf package: North Carolina's 100 counties, with the number of births in each from 1974 to 1978 (`BIR74`) and from 1979 to 1984 (`BIR79`). The live code boxes use the `flights` data from Chapter 9.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 16
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-039.mp4 title="Introduction to Chapter 16, Exploratory Spatial Data Analysis" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-039.mp4 title="Introduction to Chapter 16, Exploratory Spatial Data Analysis" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 16, Exploratory Spatial Data Analysis. In this chapter, here are some key things to look for. Someone hands you a data table: a hundred rows, a dozen columns. Now what? Not a model. First, get to know the data.
+
+That's exploratory data analysis, or EDA. You'll start with the table itself: how many rows, how many are complete, how many columns, and the type of each one.
+
+You'll describe each variable's center, with the mean, median, or mode, and its spread, with the range, the interquartile range, or the standard deviation. And you'll learn when the median is the better choice.
+
+You'll show distributions with histograms, boxplots, and density plots, choose a bin width, and spot outliers.
+
+When the data are spatial, you add one more question: where do the values occur? That makes it ESDA. You'll map North Carolina births as a density, not a raw count, and ask whether high values cluster. Let's get to know the data.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-039.mp4>
+:::
+:::
+
 ## From EDA to ESDA {#sec-eda}
 
 ### The "understand" loop
@@ -385,6 +420,45 @@ And the question of whether nearby values are similar is measured with **spatial
 7.  The area under a density curve is equal to 1. `r torf(TRUE)`
 
 8.  A choropleth map should usually show raw counts rather than rates or densities. `r torf(FALSE)`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 16 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-040.mp4 title="Chapter 16 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-040.mp4 title="Chapter 16 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Exploring data feels informal, but a few choices shape what you see. These are the five that trip students up most.
+
+One. Mean or median? For North Carolina births by county, the mean is about one and a half times the median, and the standard deviation is bigger than the mean. Those are signs of right skew: most counties have few births, and a few big urban counties have many. For skewed data, report the median and the interquartile range.
+
+Two. The bin width is your choice, and it changes the picture. Too narrow, and you get dozens of thin spikes. Too wide, and the shape disappears. ggplot's default of 30 bins prints a message for a reason. Try a few widths before you settle.
+
+Three. A histogram and a map show different things. The histogram shows how values are spread, but not where they are. The map shows where, but it's hard to read the spread from it. ESDA uses both, side by side.
+
+Four. Map rates or densities, not raw counts. Counties with more people have more births, so a map of counts mostly shows population. Births per square kilometer, or per person, lets you compare counties fairly.
+
+Five. Don't delete outliers on sight. A boxplot flags values beyond one and a half times the interquartile range, and in births, Mecklenburg County stands out. That's a real place, not an error. Find out what explains an outlier before you decide what to do with it.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-040.mp4>
+:::
+:::
 
 ## Summary
 

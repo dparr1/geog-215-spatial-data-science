@@ -29,6 +29,41 @@ So far, every verb you have used gives back one row for each flight, or fewer fl
 
 The examples still use the **nycflights13** data, and the chapter ends with a question that looks simple but has a trap in it: how fast did planes fly each month?
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 8
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-019.mp4 title="Introduction to Chapter 8, Into the Tidyverse: summarize, group_by, and drop_na" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-019.mp4 title="Introduction to Chapter 8, Into the Tidyverse: summarize, group_by, and drop_na" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 8, Into the Tidyverse: summarize, group_by, and drop_na. In this chapter, here are some key things to look for.
+
+This chapter's verbs answer questions about lots of rows at once. summarize collapses many rows into a few numbers. group_by makes summarize give one answer for each group. And drop_na is a third way to deal with missing values.
+
+Here's a taste. The average departure delay in 2013 was 12.6 minutes. But the median was minus 2: more than half of all flights left early. A few very late flights pull the mean up. You'll learn when to report each.
+
+You'll find out which month had the worst delays, and which plane was late most often, and why the answer to that depends on how you define late.
+
+And the chapter ends with a question that looks simple and has a trap in it: how fast did planes fly each month? The obvious answer is wrong, and you'll see why. Let's summarize.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-019.mp4>
+:::
+:::
+
 ::: {.callout-tip appearance="simple"}
 ## Warm-up: why doesn't this code work?
 
@@ -189,6 +224,45 @@ flights |>
 ```
 
 `summarize()` removes one level of grouping for you, so after `group_by(month) |> summarize(...)` the result is no longer grouped. After `group_by(origin, month)`, it is still grouped by `origin`, and dplyr prints a message to say so.
+
+::: {.callout-note appearance="simple"}
+## Watch: Split, apply, combine
+
+A two-minute video on how group_by() and summarize() split the rows into groups, apply a summary to each, and combine the answers. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-020.mp4 title="Split, apply, combine" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-020.mp4 title="Split, apply, combine" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+group_by and summarize work as a team. Their pattern has a name: split, apply, combine. Let's watch it happen.
+
+Start with summarize alone. flights, pipe, summarize, delay equals mean of departure delay, with na dot rm equals TRUE. That collapses all 336,776 flights into one row and one number: 12.6 minutes.
+
+Now put group_by month in front. Step one, split. group_by sorts the flights into 12 piles, one for each month.
+
+Step two, apply. summarize runs the same calculation on each pile separately: the mean delay for January, then February, and so on.
+
+Step three, combine. The 12 answers are stacked into a new data frame, with one row per month. The month column stays, so you can tell the rows apart. Sort it, and July is the worst, at 21.7 minutes, then June. October and November are the best, around 6.
+
+Add n, open and close brackets, to count the flights in each group. And you can group by more than one column: by airport and month gives 36 rows.
+
+One thing to know. group_by on its own doesn't change what you see, but the data frame now carries a hidden note saying it's grouped. Every later verb works group by group until you ungroup.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-020.mp4>
+:::
+:::
 
 ## Removing missing values with drop_na() {#sec-drop-na}
 
@@ -362,6 +436,45 @@ flights |>
 `r hide("Show hint for question 5")`
 `group_by()` doesn't change the rows. It only notes which group each row is in. It takes `summarize()` to collapse each group into one row.
 `r unhide()`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 8 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-021.mp4 title="Chapter 8 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-021.mp4 title="Chapter 8 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. These are the five mix-ups I see most in Chapter 8.
+
+One: the answer is NA. mean of departure delay, without na dot rm equals TRUE, returns NA, because the cancelled flights have no delay, and any calculation with an unknown number gives an unknown answer. Add na dot rm equals TRUE inside the function.
+
+Two: na dot rm and drop_na are not the same. na dot rm skips missing values inside one calculation. drop_na removes whole rows for every step after it. The difference shows up in n: with na dot rm, n still counts the cancelled flights; after drop_na, it doesn't. And drop_na with no columns named removes rows with an NA anywhere. Always name the columns you need.
+
+Three: still grouped. After group_by, a mutate that calculates a mean gives each flight its month's mean, not the year's. If you're done working by group, add ungroup.
+
+Four: the average of averages. Calculate each flight's speed, then average them by month, and January comes out at 370 miles per hour. But that gives a 30-minute hop the same weight as a 6-hour flight. Add up the distances and the air times first, then divide, and January is 394. Sum first, then divide.
+
+Five: object not found. If R says it can't find a column, like distance, check the end of each line. A missing pipe ends the chain early, and the next verb runs with no data frame at all. Every line but the last needs a pipe at the end.
+
+Name your columns, ungroup when you're done, and sum before you divide.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-021.mp4>
+:::
+:::
 
 ## Summary
 

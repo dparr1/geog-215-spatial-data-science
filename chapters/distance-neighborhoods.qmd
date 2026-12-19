@@ -26,6 +26,41 @@ How far is Chapel Hill from Charlotte? About 179 km in a straight line, but more
 
 This chapter has two parts. The first is about **distance**: what it means, why it matters, and the main ways to measure it. The second uses distance, and shared borders, to decide which features are **neighbors**, and stores those relationships in a **neighborhood weight matrix**. That matrix is the input to nearly every spatial statistic in the rest of this book, starting with spatial autocorrelation in Chapter 22.
 
+::: {.callout-note appearance="simple"}
+## Watch: Introduction to Chapter 21
+
+A short introduction to this chapter: the key ideas to look for as you read. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-050.mp4 title="Introduction to Chapter 21, Distance and Neighborhoods" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-050.mp4 title="Introduction to Chapter 21, Distance and Neighborhoods" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Chapter 21, Distance and Neighborhoods. In this chapter, here are some key things to look for. How far is Chapel Hill from Charlotte? About 179 kilometers in a straight line, more like 230 by road, and two and a half hours by car. Which answer is right depends on your question.
+
+In the first half, you'll tell physical from social distance, and meet distance decay. You'll calculate Euclidean, Manhattan, and great circle distances, and know when to use network distance or travel time instead.
+
+In the second half, you'll use distance and shared borders to decide who counts as a neighbor: by a distance band, by the k nearest neighbors, or by rook or queen contiguity.
+
+You'll store those relationships in a neighborhood weight matrix, and row-standardize it. That matrix is the input to nearly every spatial statistic that follows, starting with Chapter 22.
+
+And you'll build neighbors and weights in R with spdep. Let's decide who's near whom.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-050.mp4>
+:::
+:::
+
 ## Distance is a fundamental geographic concept {#sec-distance-concept}
 
 Distance shapes the relationships and interactions among people, things, and places: where you shop, who you know, which clinic you can reach. Geographers work with two ideas of distance:
@@ -337,6 +372,45 @@ Nothing requires the entries of a weight matrix to be geographic. They just reco
 7.  In a row-standardized weight matrix, each row sums to: `r fitb("1")`
 
 8.  Which spdep function builds contiguity neighbors from polygons? `r mcq(c("knearneigh()", "dnearneigh()", answer = "poly2nb()", "nb2listw()"))`
+
+::: {.callout-note appearance="simple"}
+## Watch: Chapter 21 muddiest points
+
+Now that you've worked through the chapter, this two-minute video goes over the things students most often find confusing in it. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-format="html"}
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/V215-051.mp4 title="Chapter 21 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/V215-051.mp4 title="Chapter 21 muddiest points" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Neighbor definitions look like a setup step, but they change every result that follows. These are the five that trip students up most.
+
+One. Rook or queen? Rook neighbors must share an edge. Queen neighbors can share an edge or just a corner. On a grid, a cell has four rook neighbors and eight queen neighbors. For Wake County, six counties share an edge. Nash touches it only at a corner, so it's a queen neighbor but not a rook neighbor.
+
+Two. Distance bands and k nearest neighbors trade off. A distance band keeps the distance fixed and lets the count vary, so points near the edge may get no neighbors at all. k nearest neighbors keeps the count fixed and lets the distance vary, so a remote point's neighbors may be far away.
+
+Three. k nearest neighbors can be one-way. If A is one of B's four nearest, B isn't always one of A's. That asymmetry is normal, not a bug.
+
+Four. Use the right distance for your coordinates. Euclidean distance assumes projected coordinates. On longitude and latitude, use great circle distance, or project first. And some features may have no neighbors at all, like an island county. In spdep, zero.policy equals TRUE handles them.
+
+Five. Row-standardizing makes each row add up to 1. Then multiplying the weight matrix by a variable gives each place's neighborhood average, called the spatial lag. Different neighbor choices give different matrices, and can give different results, so justify yours and try more than one.
+
+These five come from the chapter's own warnings. Swap in anything you saw students miss this fall.
+
+</details>
+:::
+
+::: {.content-visible unless-format="html"}
+Watch it online: <https://geog215.org/videos/V215-051.mp4>
+:::
+:::
 
 ## Summary
 
