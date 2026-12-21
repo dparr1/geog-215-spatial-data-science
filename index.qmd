@@ -25,6 +25,41 @@ I'm here to support you every step of the way. Please reach out with any questio
 
 *Dr. Parr*
 
+::: {.content-visible when-format="html"}
+## Meet Rastie
+
+A short welcome video: Rastie the dragon, your guide through the textbook, shows what this semester is about. The video has captions, and the transcript is below it.
+
+::: {.content-visible when-profile="geog215"}
+{{< video /videos/rastie-welcome.mp4 title="Welcome to GEOG 215, with Rastie the dragon" aspect-ratio="16x9" >}}
+:::
+
+::: {.content-hidden when-profile="geog215"}
+{{< video https://geog215.org/videos/rastie-welcome.mp4 title="Welcome to GEOG 215, with Rastie the dragon" aspect-ratio="16x9" >}}
+:::
+
+<details>
+<summary>Read the transcript</summary>
+
+Every great adventure starts with a book. This one is the Introduction to Spatial Data Science, built for GEOG 215.
+
+Meet Rastie, your guide. And if it all feels like a lot at first? Even dragons hide under the textbook sometimes.
+
+But you won't do this alone. Rastie and friends work through the code and the labs together.
+
+Out in the world, spatial data is everywhere. Every tree, every trail, every place has a location. Because everything happens somewhere, and where it happens matters.
+
+And when the ideas finally click, it feels a little like magic. Rastie will be right there, pointing the way, chapter by chapter.
+
+In class, we ask questions, try things out, and learn by doing. Together, we turn data into maps that tell real stories. We celebrate the wins, big and small.
+
+And at the end of the day, rest up. Tomorrow, there's more to explore.
+
+Welcome to GEOG 215.
+
+</details>
+:::
+
 ## On this site
 
 | | |
@@ -49,10 +84,11 @@ Sign in inside the app by typing the 6-digit code from the sign-in email (the li
 
 ## Course at a glance
 
-- **Meets:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Genome Sciences Building G200
+- **Meets:** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm, Greenlaw Hall, Room 101
+- **Dates:** January 6 to April 28, 2027
 - **Credit hours:** 3. No prerequisites.
 - **Gen Ed:** IDEAs in Action FC-QUANT; Making Connections SS, QI
 - **Assignments and grades:** on Canvas. Announcements and discussion are on Microsoft Teams.
-- **Final exam:** Friday, December 11, noon–3 pm, in our classroom
+- **Final exam (Project 4 presentations):** Wednesday, April 28, 2027, 8–11 am, in our classroom
 
 :::

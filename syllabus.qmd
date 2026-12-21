@@ -15,10 +15,10 @@
 University of North Carolina at Chapel Hill · Spring 2027
 
 ::: {.callout-note appearance="simple"}
-Dates are subject to change. Changes to course dates are announced in class, on Canvas, and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
+Dates are subject to change. Changes to course dates are announced in class, on [Canvas](https://uncch.instructure.com/courses/139131), and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
 :::
 
-Exercises, slides, and projects are on **Canvas**, and announcements and discussion are on **Microsoft Teams** (the link is below and on Canvas).
+Exercises, slides, and projects are on [**Canvas**](https://uncch.instructure.com/courses/139131), and announcements and discussion are on **Microsoft Teams** (the link is below and on Canvas).
 
 ## Instructor
 
@@ -27,7 +27,11 @@ Exercises, slides, and projects are on **Canvas**, and announcements and discuss
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
 **Teams:** [chat with Dr. Parr](https://teams.microsoft.com/l/chat/0/0?users=daveparr@ad.unc.edu)\
 **Zoom:** [unc.zoom.us/my/daveparr](https://unc.zoom.us/my/daveparr)\
-**Office hours:** Mondays 10–11 am (in my office), Tuesdays 4–5 pm (Zoom), Wednesdays 1:30–2:30 pm (in my office)
+**Office hours:**
+
+- Mondays 10–11 am (in my office)
+- Tuesdays 4–5 pm (Zoom)
+- Wednesdays 1:30–2:30 pm (in my office)
 
 Note that I won't have office hours on Wellness Days or other days with no classes.
 
@@ -39,7 +43,7 @@ Teaching assistants and undergraduate learning assistants also hold office hours
 - **Meeting times:** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm
 - **Meeting dates:** January 6 to April 28, 2027
 - **Location:** Greenlaw Hall Rm 101
-- **Assignments, readings, and more:** Canvas
+- **Assignments, readings, and more:** [Canvas](https://uncch.instructure.com/courses/139131)
 - **Discussion board:** [Microsoft Teams: GEOG 215 Spring 2027 Spatial Data Science (Parr)](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
 - **Final exam time (Project 4 presentations):** Wednesday, April 28, 2027, 8–11 am, in our classroom
 - **Credit hours:** 3
@@ -136,7 +140,7 @@ These are the types of questions you should be able to answer after completing t
 
 You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic. The 30-minute exams are on paper. The [Schedule](schedule.qmd) tags every class *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
 
-- **Canvas** ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and grades, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
+- [**Canvas**](https://uncch.instructure.com/courses/139131) ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and grades, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
 - **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
@@ -208,7 +212,7 @@ There is a good deal of choice in how much you wish to learn and how hard you wa
 Final grades are awarded by the bundles below. You must meet **every** requirement in a row to earn that grade.
 
 ::: grade-bundles
-| Final grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
+| Final <br>grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
 |:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
 | A | 18 | 4 | 2 | 2 | 90% on 4 | 3 |
 | A- | 17 | 4 | 1 | 2 | 85% on 4 | 4 |
@@ -247,7 +251,7 @@ For an A in the class, you also need all four projects at *Satisfactory* or bett
 
 ### Learning experiments
 
-Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The *Learning Experiments Guide* on Canvas has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
+Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
 
 ### Exams
 
@@ -260,6 +264,8 @@ The grade bundles look at your combined exam scores (for example, an A needs hig
 ### Revising work
 
 Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after you first turned the work in** (2 tokens per resubmission).
+
+The course end date affects late work and revision deadlines: the late-work and 4-week revision windows can't run past the end of the course, so plan any late work or revisions near the end of the semester with that in mind.
 
 ## Tokens
 
