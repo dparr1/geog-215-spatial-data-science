@@ -279,7 +279,7 @@ Tokens are not grades: **apart from attendance, you can't trade tokens for a bet
 
 - Turn in an exercise or project late, at a varying cost in tokens (see below).
 - Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after you first turned the work in.
-- Replace an absence from class (2 tokens).
+- Replace an absence from class (3 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
 ### Late work {#late-work}
