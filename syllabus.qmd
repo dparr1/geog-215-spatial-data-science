@@ -212,7 +212,7 @@ There is a good deal of choice in how much you wish to learn and how hard you wa
 Final grades are awarded by the bundles below. You must meet **every** requirement in a row to earn that grade.
 
 ::: grade-bundles
-| Final grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
+| Final <br>grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
 |:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
 | A | 18 | 4 | 2 | 2 | 90% on 4 | 3 |
 | A- | 17 | 4 | 1 | 2 | 85% on 4 | 4 |
@@ -251,7 +251,7 @@ For an A in the class, you also need all four projects at *Satisfactory* or bett
 
 ### Learning experiments
 
-Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The *Learning Experiments Guide* on Canvas has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
+Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
 
 ### Exams
 
@@ -264,6 +264,8 @@ The grade bundles look at your combined exam scores (for example, an A needs hig
 ### Revising work
 
 Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after you first turned the work in** (2 tokens per resubmission).
+
+The course end date affects late work and revision deadlines: the late-work and 4-week revision windows can't run past the end of the course, so plan any late work or revisions near the end of the semester with that in mind.
 
 ## Tokens
 

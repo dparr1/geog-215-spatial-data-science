@@ -31,5 +31,9 @@
 .grade-bundles table th,
 .grade-bundles table td {
   padding: 0.4rem 0.25rem;
-  hyphens: auto;
+  /* Wrap only between words, never inside one (no hyphenation). If the
+     columns can't fit, the table scrolls sideways instead. */
+  hyphens: manual;
+  word-break: normal;
+  overflow-wrap: normal;
 }

@@ -1,0 +1,174 @@
+# Learning Experiments Guide {.unnumbered}
+
+```{=html}
+<!--
+  From the Google Doc "GEOG 215 Learning Experiments Guide" in the course
+  Drive folder (1u-ncsWprmysntZNfiMw8bPsVBFFUm6YWBeDUyaz2dtE). The Doc is the
+  master: update this page from it when it changes. Linked from the
+  syllabus (Grading > Learning experiments).
+-->
+```
+
+**Design your own study experiments, share them with your quad, and report back.** Spring 2027
+
+Six times this semester you design a small experiment on **how you learn**, share the plan with your quad, run it for two weeks on your GEOG 215 work, and report back to your quad. This guide gives you ten ideas to start from and the steps for designing your own. The [design card](#design-card) at the end of this page is all you need to write down.
+
+## Purpose
+
+This course is about answering questions with data. Learning experiments ask that question about you: **what actually helps you learn spatial data science?**
+
+- Strategies that feel productive, like rereading and highlighting, often help the least. Strategies that feel harder, like testing yourself and spacing your practice, often help the most (Dunlosky et al., 2013). The only way to know what works for you is to try it and measure.
+- Designing an experiment uses the same skills as your projects: a clear question, a prediction, one thing you change, a number you can measure, and an honest look at the result.
+- Your quad sees four different experiments every two weeks. By April you have evidence from about two dozen experiments, not just your own six.
+
+**Skills you'll practice:** turning a vague problem into a testable question; choosing a measure; planning and keeping a habit; reporting a result honestly, including results that didn't go your way.
+
+## Task
+
+### The two-week cycle
+
+1. **Design** your experiment on a [design card](#design-card). Start from one of the ten ideas below, a quadmate's strategy, or your own.
+2. **Share** your design with your quad on a share day (every other Friday). A quadmate checks it with the four quad-check questions and initials your card. Post a photo of your card in your quad's group chat so everyone can find it.
+3. **Run** it for two weeks on your real GEOG 215 work: readings, quizzes, exercises, projects. Use the strategy **at least three times**, and write your number in the results log each time.
+4. **Report back** to your quad on the next share day: what you tried, your prediction, your number before and after, what got in the way, and whether you'll keep, tweak or drop it.
+5. **Design the next one.** Keep a strategy that worked and test a tweak, try one a quadmate swears by, or try something new.
+
+### Calendar
+
+Share days are at the start of class on these Fridays (8 minutes). The report-back for one experiment and the design share for the next happen on the same day.
+
+| Round | Design and share your plan | Run it (what else is going on) | Report back |
+| :---- | :---- | :---- | :---- |
+| 1 | Fri Jan 22 (in class, at the Project 1 kickoff) | Jan 22 to Feb 5 (Exam 1 is in this window) | Fri Feb 5 |
+| 2 | Fri Feb 5 | Feb 5 to Feb 19 (Exam 2) | Fri Feb 19 |
+| 3 | Fri Feb 19 | Feb 19 to Mar 5 (Exam 3, Project 2) | Fri Mar 5 |
+| 4 | Fri Mar 5 | Mar 5 to Mar 19 (one class week plus spring break) | Fri Mar 19 |
+| 5 | Fri Mar 19 | Mar 19 to Apr 2 (Exam 4, Project 3 drafts) | Fri Apr 2 |
+| 6 | Fri Apr 2 | Apr 2 to Apr 16 (Project 3 final and talks, Exam 5) | Fri Apr 16 |
+| Look back |  |  | Fri Apr 23: which strategy will you keep? |
+
+### What happens on a share day (8 minutes)
+
+| Minutes | What happens |
+| :---- | :---- |
+| 0 to 4 | **Report back.** Each person gets 1 minute: what you tried, your prediction, your number before and after, keep, tweak or drop. Quadmates may ask one question. |
+| 4 to 7 | **Design check.** Swap design cards with a partner in your quad. Read their card, ask the four quad-check questions, write one suggestion, and initial it. |
+| 7 to 8 | **Share a tip.** The Facilitator posts your quad's best tip of the round on Poll Everywhere. |
+
+Missed a share day? Post your report and your next design card in your quad's group chat by Monday, and ask a quadmate to do the quad check there.
+
+### Ten ideas to start from
+
+Each idea is a starting point. Make it your own: change when, how often, or what you measure. You can use an idea more than once (for example, keep spaced practice and add a tweak), but at least **three** of your six experiments should use different strategies.
+
+| # | Strategy | What you do | A number you could track |
+| :---- | :---- | :---- | :---- |
+| 1 | **Brain dump** (retrieval practice) | After you read a chapter, close it and write down everything you remember for 5 minutes. Then open it and check what you missed. | Chapter quiz score on the first try |
+| 2 | **Spread it out** (spaced practice) | Split your study time into three short sessions (20 to 30 minutes) on different days instead of one long one. | Chapter quiz score, or minutes to finish an exercise |
+| 3 | **Predict, then run** | Before you run a code chunk, write one line saying what you expect it to do or print. Then run it and compare. | Share of predictions that were right, or errors before your code runs |
+| 4 | **Mix it up** (interleaving) | In one study session, mix kinds of problems: redo one question from an older exercise between new ones, without looking at your old answer. | Old questions right with no notes |
+| 5 | **Explain it out loud** | Explain your code line by line to a friend, a rubber duck, or a voice memo before you turn it in. | Mistakes you catch before turning it in |
+| 6 | **Write the quiz** | Write three quiz questions (with answers) for each chapter you read. Swap them with a quadmate and answer theirs. | Score on your quadmate's questions; Check your understanding questions right |
+| 7 | **Copy, then change** | Type out a worked example from the chapter (no copy and paste), then redo it in a blank chunk with one thing changed: another county, variable or map style. | Minutes to finish the matching exercise |
+| 8 | **Phone in another room** | Study in 25-minute blocks with your phone out of reach and one tab open, then take a 5-minute break. | Minutes to finish an exercise, or blocks finished per week |
+| 9 | **Read the error first** | When code fails, read the whole error, write in your own words what you think it means, and check one likely cause before you search or ask. Ask for help after 15 to 30 minutes stuck. | Minutes stuck per error |
+| 10 | **Sketch it first** | Before you make a graph or map, sketch it on paper: what goes on each axis, what the colors mean, what the title says. Or draw a concept map of a chapter after reading it. | Rounds of changes before you're happy with a figure; confidence 1 to 5 |
+
+### Design your own in six steps
+
+#### 1. Start with a problem, not a strategy
+
+What's getting in your way right now? For example: *"I read the chapter but can't remember the functions," "I spend an hour stuck on one error," "my quiz scores are fine but I freeze on exams," "I start exercises the night before."*
+
+#### 2. Choose one change
+
+Pick **one** thing to do differently, small enough to do at least three times in two weeks. Ideas can come from the list above, a quadmate, the UNC Learning Center, a tutor, or something you've always wondered about. If you change three things at once, you won't know which one helped.
+
+#### 3. Write a prediction
+
+Use the form *"If I \_\_\_\_, then \_\_\_\_ will \_\_\_\_."* A good prediction could turn out wrong, and you'd be able to tell. "If I study better, I'll do better" can't be wrong, so it can't teach you anything.
+
+#### 4. Pick one number, and find your baseline
+
+Choose something you can count or score: a quiz score, minutes to finish an exercise, errors before your code runs, minutes stuck, questions right with no notes, or confidence from 1 to 5. Then write your **baseline**: what that number was over the last two weeks, or on your first session before you start the strategy.
+
+#### 5. Plan when and where
+
+Tie the strategy to something you already do: *"Right after Monday's class, in the library, I'll ..."* Plans with a time and place are much more likely to happen than "I'll try to ...".
+
+#### 6. Keep it fair
+
+- Compare like with like: quiz scores on chapters of similar difficulty, or exercises of similar length.
+- Write down anything else that changed (an exam week, being sick, a new job). It's part of your result.
+- Two weeks and three tries is a small sample. Say how sure you are, just as you would in a project.
+
+### Quad check: four questions for every design
+
+| Question | What to look for |
+| :---- | :---- |
+| **Is it one change?** | One strategy, not a whole new routine. |
+| **Can it happen three times in two weeks?** | A specific time and place, not "when I have time". |
+| **Can you measure the number?** | A score, a count or a time, with a baseline written down. |
+| **What might get in the way?** | An exam week, a busy weekend, a habit to break. What's the backup plan? |
+
+### Example: a weak and a strong design
+
+| Prompt | Design your learning experiment. |
+| :---- | :---- |
+| **Weak** | "I'm going to study more and use better strategies so I do better on the exam." |
+| **Strong** | "**Problem:** I forget which dplyr function does what. **Strategy:** brain dump (idea 1). **Plan:** right after I read each chapter, on Sunday and Wednesday nights, I'll write every function I remember for 5 minutes, then check. **Prediction:** If I brain-dump after reading, my chapter quiz score on the first try will go up. **Number:** first-try quiz score; baseline 6/10 on Ch 6 and 7." |
+| **Why it's stronger** | One change, a time and place, a prediction that could be wrong, and a number with a baseline. Two weeks later it gives a clear answer, even if the answer is "it didn't help." |
+
+## Criteria for success
+
+Learning experiments are **not graded on whether your strategy works**. A strategy that didn't help is a useful result, and it's exactly what your quad needs to hear. What matters is that you design it, run it honestly, and share.
+
+A complete experiment:
+
+- Has a design card with all six parts filled in, including a baseline.
+- Was shared with your quad on the share day (or in the group chat by Monday) and has a quadmate's initials.
+- Was used at least three times in the two weeks, with your number in the results log each time.
+- Was reported back to your quad: prediction, number before and after, what got in the way, keep, tweak or drop.
+- Over the semester: at least three different strategies across your six experiments.
+
+::: {.callout-tip}
+
+## Your data, your choice
+
+You decide how much to share. "My quiz scores went up by about two points" or "it went up" is enough; you never have to share a grade or a personal reason. Keep your design cards (paper, a notes app, or a copy of the design card below). You'll need all six for the look-back on Fri Apr 23.
+:::
+
+## The look-back (Fri Apr 23)
+
+- Which experiment changed your number the most? Which surprised you, in either direction?
+- Which quadmate's strategy would you most like to try?
+- Write a one-sentence plan for next semester: *"In \_\_\_\_, I will \_\_\_\_ when \_\_\_\_."*
+
+**Reference:** Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest, 14*(1), 4–58.
+
+## Design card {#design-card}
+
+| 1. The problem (what's getting in my way?) |  |
+| :---- | :---- |
+| **2. My strategy** (idea # from the list, a quadmate's, or my own) |  |
+| **3. Exactly what I'll do, when, and how often** (at least 3 times) |  |
+| **4. My prediction:** If I \_\_\_\_, then \_\_\_\_ will \_\_\_\_. |  |
+| **5. The number I'll track, and my baseline** (what it is now) |  |
+| **6. Quad check** (a quadmate's initials and one suggestion) |  |
+
+### Results log
+
+| Date | What I did | My number | Notes |
+| :---- | :---- | :---- | :---- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+### Report back (share day)
+
+| Before vs after |  |
+| :---- | :---- |
+| **Was my prediction right?** |  |
+| **What got in the way?** |  |
+| **Keep, tweak or drop?** |  |
