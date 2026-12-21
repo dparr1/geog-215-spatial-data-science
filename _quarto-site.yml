@@ -28,12 +28,12 @@ book:
         - syllabus.qmd
         - schedule.qmd
         - checklist.qmd
-        - learning-experiments.qmd
-        - quad-handbook.qmd
         - office-hours.qmd
         - policies.qmd
         - ai-policy.qmd
         - student-services.qmd
+        - learning-experiments.qmd
+        - quad-handbook.qmd
         - privacy.qmd
         - about.qmd
     # Each chapter is followed by its (unnumbered) chapter quiz page.
