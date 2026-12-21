@@ -191,7 +191,7 @@ You do each of the four projects on your own, but never alone: you work inside a
 - **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects.
 - **Everyone has a role.** Each member takes a support role for each project (Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach), and the roles rotate so you hold each one over the semester.
 
-The instructor forms quads before the Project 1 kickoff (Friday, January 22). Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work.
+The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work.
 
 ## Grading: how this class works
 

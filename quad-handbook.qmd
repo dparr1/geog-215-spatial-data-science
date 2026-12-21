@@ -25,10 +25,11 @@ In this course you do **four individual projects**, and you do them inside a **q
 
 ### Forming quads
 
-- The instructor forms quads before the Project 1 kickoff (Fri Jan 22), using the course survey to mix schedules, experience and majors. Depending on class size, some quads have three members.
+- The instructor forms quads using the course survey to mix schedules, experience and majors. Depending on class size, some quads have three members. Your quad meets for the first time in class on Fri Jan 15, a week before the Project 1 kickoff (Fri Jan 22): you get to know each other, trade the errors you hit that week, and write your team contract (Form A).
 - Quads stay together through Projects 1 to 3. At the Project 4 kickoff (Wed Apr 7) the instructor may re-form some quads; any new quad writes a new contract.
 - If a quad drops below three members, the instructor merges or rebalances quads.
 - Laptops are used in class only on Wednesdays (lab day); Mondays and Fridays are screen-free. Plan code checks and knitting for Wednesday class or outside class, and bring printed drafts to peer reviews that fall on a Monday or Friday.
+- Your quad is your study group all semester, not only during projects. Once a week, at the time in your contract, hold a short check-in (5 to 10 minutes, in person or in your group chat): what is each of you working on this week (exercise, reading, project), where is anyone stuck, and who can help. The Facilitator for the current project runs it (before Jan 22, Member 1). Talking through an exercise error together is fine; the exercise you turn in is your own work (see [Helping without doing someone's work](#helping-without-doing-someones-work)). Weekly check-ins are not graded.
 
 ### Support roles rotate
 

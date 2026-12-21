@@ -134,7 +134,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, January 15]{.sds-class-day} [Class 5]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Discussion: common error messages and how to read them; the debugging routine. Exercise Q&A.
+[Screen-free]{.sds-laptop} **In class:** Discussion: common error messages and how to read them; the debugging routine. Meet your quad: first quad meeting, trade this week's errors, write your team contract (Form A) and set a weekly check-in.
 
 **Due by 5 pm:** Exercise: [R Basics](chapters/r-basics-exercise.qmd) (Ch 3); Exercise: [Indexing](chapters/indexing-vectors-data-frames-exercise.qmd) (Ch 4)
 
@@ -154,7 +154,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, January 22]{.sds-class-day} [Class 7]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** Project 1 kickoff: meet your quad, brainstorm questions (browse candidate datasets as homework). Learning experiments launch: design your first one. Unit 1 review game.
+[Screen-free]{.sds-laptop} **In class:** Project 1 kickoff with your quad (support roles start), brainstorm questions (browse candidate datasets as homework). Learning experiments launch: design your first one. Unit 1 review game.
 
 **Due by 5 pm:** Exercise: [Blocks, Loops and Functions](chapters/blocks-loops-functions-exercise.qmd) (Ch 5)
 
