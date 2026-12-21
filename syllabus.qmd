@@ -18,9 +18,9 @@ University of North Carolina at Chapel Hill · Spring 2027
 Dates are subject to change. Changes to course dates are announced in class, on [Canvas](https://uncch.instructure.com/courses/139131), and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
 :::
 
-Exercises, slides, and projects are on [**Canvas**](https://uncch.instructure.com/courses/139131), and announcements and discussion are on **Microsoft Teams** (the link is below and on Canvas).
-
 ## Instructor
+
+![](images/dave-parr-instructor.jpg){fig-alt="Photo of Dr. David Parr: a smiling man with a gray beard and a ball cap, with the ocean and a rocky coastline behind him." width="160" style="float: right; margin: 0 0 1rem 1.5rem; border-radius: 50%;"}
 
 **Dr. David Parr** (please call me Dr. Parr or Professor Parr)\
 **Office:** 317B Carolina Hall\
@@ -91,10 +91,6 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | **Friday, April 16** | **Exam 5 in class** |
 | Monday, April 26 | Last day of class |
 | **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
-
-### Exercise and project deadlines
-
-All exercises and projects are submitted on Canvas, and every deadline is **5 pm Eastern**. Exercise due dates are on the [Schedule](schedule.qmd#sec-exercises) page, and each project has milestones and a final due date (see the project sheet). The late policy for Exercises is that the first 4 days late are free, and after that late work costs Tokens (see [Late work](#late-work)). Project late policies depend on the project part - see Project instructions for late rules.
 
 ## Learning objectives
 
@@ -186,6 +182,17 @@ This class is built around 4 core principles (see below). To honor those princip
 
 - **Accessible, Human Support (Collaboration Over Individual Effort):** You should never feel like you are struggling alone. Your professor and TAs will maintain approachable office hours, respond reliably to messages, and actively foster a classroom culture where asking for help is normalized and respected.
 
+### Quads
+
+You do each of the four projects on your own, but never alone: you work inside a **quad**, a team of three or four classmates who support each other all semester.
+
+- **Your project is your own.** Each student does an individual project, with their own question, code, and writing, and is graded on their own work.
+- **Your quad gives feedback.** Quadmates talk through ideas, help each other get unstuck, and give feedback on each other's drafts at every milestone. When a quadmate's suggestion changes your project, record it in the feedback log in your project file. Talking through an error or commenting on a draft is fine; writing code or text for a teammate is not.
+- **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects.
+- **Everyone has a role.** Each member takes a support role for each project (Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach), and the roles rotate so you hold each one over the semester.
+
+The instructor forms quads before the Project 1 kickoff (Friday, January 22). Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work.
+
 ## Grading: how this class works
 
 ### Specifications grading
@@ -243,7 +250,7 @@ Most students need about 1 hour to complete an exercise, though some need longer
 
 ### Projects and presentations
 
-Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of four students who give each other support and feedback), and each project has milestones along the way. All four projects count the same.
+Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of three or four students who give each other support and feedback; see [Quads](#quads)), and each project has milestones along the way. All four projects count the same.
 
 Each project also has project presentations, and every student will have the opportunity to present at least twice. For an A in the class, you need at least 2 presentations. Presentations may be in front of the entire class, or they may be for smaller groups.
 

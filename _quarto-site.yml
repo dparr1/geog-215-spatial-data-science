@@ -2,7 +2,8 @@
 # Used for geog215.org (`--profile geog215` turns this on too).
 book:
   # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, and Textbook.
-  # Welcome, Syllabus, Schedule, Checklist, Learning Experiments Guide, Policies,
+  # Welcome, Syllabus, Schedule, Checklist, Learning Experiments Guide,
+  # Quad Handbook, Policies,
   # AI policy, Student Services,
   # Privacy policy, and About are public on geog215.org; every other page
   # (Office Hours and the textbook) asks students to sign in (see PUBLIC_PAGES in
@@ -28,6 +29,7 @@ book:
         - schedule.qmd
         - checklist.qmd
         - learning-experiments.qmd
+        - quad-handbook.qmd
         - office-hours.qmd
         - policies.qmd
         - ai-policy.qmd
