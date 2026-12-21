@@ -1,0 +1,110 @@
+# Quad Handbook {.unnumbered}
+
+```{=html}
+<!--
+  From the Google Doc "GEOG_215_Quad_Handbook" in the course Drive folder
+  (12Q9a-bff7Ifm1bRrwAZojZEgbvWeQr3ELFmWkx42LGc). The Doc is the master:
+  update this page from it when it changes. Linked from the syllabus
+  (Class expectations > Quads).
+-->
+```
+
+**For all four projects.** Spring 2027 · Dr. David Parr
+
+In this course you do **four individual projects**, and you do them inside a **quad**: a support team of four (sometimes three) classmates. Your quad works together in class, gives you feedback at every milestone, helps you get unstuck, and presents with you. This handbook explains how quads work. The forms it mentions (A to E) are handed out separately, and each project sheet says which form is due when.
+
+## Purpose
+
+**Why individual projects?** Each of you builds every skill yourself: your own question, your own code, your own writing. Your grade depends on your own work.
+
+**Why quads?** Data scientists rarely work alone. They review each other's code, critique each other's graphs, and rehearse each other's talks. Giving good feedback is a skill, and explaining someone else's analysis is one of the best tests of whether you understand your own. Your quad also means you always have three people to ask before you get stuck for long.
+
+**Why random presenters?** Your quad presents twice: at one of Sessions 1 to 3 (the instructor assigns each quad its session) and at Session 4. Each time, the quad presents together on one member's project, and the instructor draws that member at random. So every student needs a finished talk, and every member needs to know their teammates' projects well enough to answer questions about them.
+
+## How quads work
+
+### Forming quads
+
+- The instructor forms quads using the course survey to mix schedules, experience and majors. Depending on class size, some quads have three members. Your quad meets for the first time in class on Fri Jan 15, a week before the Project 1 kickoff (Fri Jan 22): you get to know each other, trade the errors you hit that week, and write your team contract (Form A).
+- Quads stay together through Projects 1 to 3. At the Project 4 kickoff (Wed Apr 7) the instructor may re-form some quads; any new quad writes a new contract.
+- If a quad drops below three members, the instructor merges or rebalances quads.
+- Laptops are used in class only on Wednesdays (lab day); Mondays and Fridays are screen-free. Plan code checks and knitting for Wednesday class or outside class, and bring printed drafts to peer reviews that fall on a Monday or Friday.
+- Your quad is your study group all semester, not only during projects. Once a week, at the time in your contract, hold a short check-in (5 to 10 minutes, in person or in your group chat): what is each of you working on this week (exercise, reading, project), where is anyone stuck, and who can help. The Facilitator for the current project runs it (before Jan 22, Member 1). Talking through an exercise error together is fine; the exercise you turn in is your own work (see [Helping without doing someone's work](#helping-without-doing-someones-work)). Weekly check-ins are not graded.
+
+### Support roles rotate
+
+Each member takes one support role per project. Your **roster number** is your place in your quad's alphabetical list of first names, written on the team contract. Roles rotate so that you hold each one over the semester. **In a three-person quad, the Facilitator also covers the extra role.**
+
+| Roster number | Project 1 | Project 2 | Project 3 | Project 4 |
+| :---- | :---- | :---- | :---- | :---- |
+| Member 1 | Facilitator | Code Reviewer | Design Reviewer | Presentation Coach |
+| Member 2 | Code Reviewer | Design Reviewer | Presentation Coach | Facilitator |
+| Member 3 | Design Reviewer | Presentation Coach | Facilitator | Code Reviewer |
+| Member 4 (4-person quads) | Presentation Coach | Facilitator | Code Reviewer | Design Reviewer |
+
+| Role | What you do for the quad |
+| :---- | :---- |
+| Facilitator | Runs the quad's check-ins, keeps everyone on the timeline, and is the quad's contact with the instructor. |
+| Code Reviewer | Before each milestone, knits every teammate's .Rmd on their own computer from a fresh R session and reports anything that breaks. |
+| Design Reviewer | Gives every teammate feedback on their graphs and maps: graph or map choice, labels, units, color-blind-safe colors. |
+| Presentation Coach | Runs the readiness rehearsal, times every talk, and fills in Form D. |
+
+**Everyone, whatever their role:** comes to check-ins, writes feedback (Form B) on every teammate's Milestone 2 draft, gives their own talk in the rehearsal, and learns enough about each teammate's project to answer a question about it.
+
+### Helping without doing someone's work
+
+| Fine | Not fine |
+| :---- | :---- |
+| Talking through question ideas and data sources | Writing code or text for a teammate |
+| Looking at a teammate's error message together and pointing to the chapter or function that would help | Copying a teammate's code or paragraphs into your file |
+| Commenting on a draft: what's unclear, what's missing, what would make a graph clearer | Turning in a map, graph or analysis a teammate made |
+| Two members using the same data source, each with their own question and analysis | Two members turning in the same question and analysis |
+
+When a teammate's idea changes your project, record it in your **feedback log**. Using feedback well is part of your grade; it is not cheating.
+
+### The feedback log
+
+The last section of every project .Rmd is a feedback log like this one. Add rows as you go.
+
+| Date | From | What they suggested | What I did |
+| :---- | :---- | :---- | :---- |
+| Jan 27 | Sam | My question was too broad; narrow it to summer months | Changed the question to June to August |
+| Feb 5 | Ari | Bar colors are hard to tell apart in grayscale | Switched to a viridis palette |
+| Feb 5 | Jordan | Say what one row is in the data section | Added a sentence and the glimpse() output |
+| ... |  |  |  |
+
+### Presentation sessions
+
+1. In a presenting quad, every student turns in their own slides (or map) with the final, so any member's project can be presented.
+2. All members of the quad come to the front (or stand at their station) together.
+3. At the start of the session the instructor draws, at random and in front of the class, one **presenter** and one **alternate** for each quad, all at once.
+4. The presenter presents **their own project**. If the presenter is absent, the alternate presents their own project instead. If both are absent, the instructor draws again from the members present.
+5. Questions can go to **any** member of the quad about the presented project, for example: what feedback did you give, and what changed?
+6. When your quad presents, everyone in it is assessed on the presentation, drawn or not: on having your talk ready and rehearsed, and on being there and ready to answer (see each project's rubric).
+7. An excused absence (illness, university-approved travel, emergency) is not penalized. Tell the instructor and your quad as early as you can.
+
+### Learning experiments
+
+Every two weeks you also design a small learning experiment of your own: one study strategy, a prediction, and one number to track. The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas, the steps for designing your own, and the design card.  
+On share days (Fri Feb 5, Feb 19, Mar 5, Mar 19, Apr 2 and Apr 16, the first 8 minutes of class) your quad runs a quick round: each member reports back for 1 minute, then pairs swap their next design cards and check them with the four quad-check questions. The Facilitator keeps time and posts the quad's best tip on Poll Everywhere. If someone misses a share day, they post their report and next design card in the quad's group chat by Monday, and a quadmate does the quad check there. Experiments are not graded and don't count toward quad support.
+
+### How the quad parts are graded
+
+Every project has four parts: milestones, your project, presentation and quad support. It gets one mark: Excellent (3) when all the parts that apply are complete and successful (three parts when your quad doesn't present that project), Satisfactory (2) when you miss pieces of a part or one full part, Revision Needed (1) when major parts are missing or there is a serious conceptual or technical error (you can resubmit the parts marked for revision; a Satisfactory project can be resubmitted only if you met every milestone), or Not Assessable (0) when a large part is missing. Quad support is the feedback you gave, your feedback log, and your teammates' peer evaluations of you. A teammate's project never changes your project grade. All four projects count the same, and an Excellent project earns a token. Your course grade comes from the [grade bundles](syllabus.qmd#grade-bundles) in the syllabus; for an A you need Satisfactory or better on all four projects, Excellent on at least 2, and 2 project presentations. A presentation counts for every member of the presenting quad who meets the Presentation part, drawn or not.
+
+### When something goes wrong
+
+1. **Talk** at the next check-in, using the contract. Describe what happened, not what kind of person someone is. Agree on a specific fix and a date.
+2. **Write it down** on the check-in form.
+3. **Ask for help.** If the fix hasn't happened by the agreed date, any member can email the instructor or come to office hours. Asking is never penalized.
+4. **Instructor decides,** for example by moving a student to another quad.
+
+::: {.callout-warning}
+
+## Signs it's time to ask for help early
+
+- A member has missed two check-ins in a row.
+- Someone's feedback is always "looks good".
+- You're avoiding raising something because it feels awkward.
+- Someone is struggling personally: point them to the Dean of Students or CAPS and let the instructor know.
+:::
