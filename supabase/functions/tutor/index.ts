@@ -1,5 +1,6 @@
-// Supabase Edge Function `tutor`: the "Ask the tutor" chat on the course site
-// (assets/tutor.html). Answers with Claude, from passages of the site's own
+// Supabase Edge Function `tutor`: the "Ask the tutor" chat on the course sites
+// (assets/tutor.html on geog215.org, geog370.org and geog491.org; one function
+// for all three, with each course's name in its rules, prompt.ts). Answers with Claude, from passages of the site's own
 // pages (table tutor_chunks, loaded by scripts/build-tutor-index.py).
 //
 //   { action: "status", course }
@@ -27,7 +28,7 @@
 // the database): `supabase functions deploy tutor --no-verify-jwt`.
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
-import { SYSTEM_PROMPT } from "./prompt.ts";
+import { systemPrompt } from "./prompt.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -194,7 +195,7 @@ async function ask(req: Request, body: Record<string, unknown>) {
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      system: SYSTEM_PROMPT,
+      system: systemPrompt(realCourse),
       output_config: { effort: "low" },
       messages: buildMessages(history ?? [], materialBlock(chunks ?? []), page),
     });
