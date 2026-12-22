@@ -50,6 +50,9 @@ a new question or cell on the admin page.
 | `assets/polls.html` | Poll and survey banner, the poll itself, and the students' **Polls** list (see [Polls and surveys](#polls-and-surveys)). |
 | `assets/notifications.html` | The students' **Notifications** button: turns announcements on or off on that device (see [Push notifications](#push-notifications-announcements)). |
 | `supabase/functions/push/` | The `push` Edge Function that sends announcements. |
+| `assets/tutor.html` | The students' **Ask the tutor** chat (see [Course tutor](#course-tutor)). |
+| `supabase/functions/tutor/` | The `tutor` Edge Function: searches the site's pages and asks Claude. `prompt.ts` holds the tutor's rules. |
+| `scripts/build-tutor-index.py` | Splits the site's pages into passages and loads them into the tutor's search table (run by `.github/workflows/tutor-index.yml`). |
 | `admin/index.html` | Your admin page at https://geog215.org/admin/ (geog215.org only, never daveparr.com). |
 
 ## One-time setup
@@ -604,6 +607,76 @@ for both sites; they're separate apps.
   focus modes and notification settings can also hide them.
 - **Removed** in the Sent table counts devices that turned notifications off
   or deleted the app; that's normal.
+
+## Course tutor
+
+**Ask the tutor** (bottom-right, on every page after sign-in) is an AI chat
+for the course. It answers from this site's own pages, coaches instead of
+doing students' work (it asks what they've tried and gives one hint at a
+time), shares campus support (CAPS 919-966-3658, 988, 911) when a student
+raises a health or safety concern, and refers students to Dr. Parr or a TA,
+with their emails and office hours from the Office Hours page, when it isn't
+sure or the question is about grades, deadlines, extensions or absences.
+
+How it works:
+
+- **Pages:** `scripts/build-tutor-index.py` turns the chapters, appendices,
+  course pages and glossary into about 1,300 short passages (quizzes and
+  answer choices are left out) and loads them into `tutor_chunks`. The
+  **Tutor index** GitHub Action runs it on every push to `main` that changes
+  a page, so the tutor always reads the current site, Office Hours included.
+- **A question:** the `tutor` Edge Function checks the student (signed in,
+  on the roster, agreed to the privacy policy, tutor on, under the daily
+  limit), finds the 6 best-matching passages plus the current page and the
+  Office Hours page, and sends them with the chat so far to **Claude Haiku
+  5.5** (`claude-haiku-5-5`). Every message and reply is saved in
+  `tutor_messages`, flagged `safety`, `referred`, `declined` or `error`.
+- **Cost:** about 10,000 input and 700 output tokens per question, about
+  $0.0015. 200 students asking 5 questions a week for 15 weeks is about
+  $22. The Tutor tab shows an estimate from the actual tokens.
+- **The rules** are in `supabase/functions/tutor/prompt.ts`. Change them
+  there and redeploy the function.
+
+### Setting it up (once)
+
+1. **Database:** run section 16 of `setup.sql` in the SQL Editor.
+2. **Claude API key:** at https://platform.claude.com, make an API key (set
+   a monthly spend limit on the workspace). In the Supabase dashboard,
+   **Edge Functions > Secrets**, add `ANTHROPIC_API_KEY`. Never put it in
+   this repo. Optional: `TUTOR_MODEL` to use another model.
+3. **Edge Function:** deploy with **Verify JWT off** (the function checks
+   the student itself; the new `sb_secret_` keys aren't JWTs):
+   ```
+   supabase functions deploy tutor --no-verify-jwt --project-ref liihdtyoqneslfbfgqml
+   ```
+   It saves replies with the project's default secret key, which Supabase
+   gives every Edge Function (`SUPABASE_SECRET_KEYS`).
+4. **Index key:** in Supabase **Settings > API Keys**, make a secret key
+   named `tutor-index`. In GitHub, **Settings > Secrets and variables >
+   Actions**, add it as `SUPABASE_SECRET_KEY`. Then run the **Tutor index**
+   action once (**Actions > Tutor index > Run workflow**).
+5. **Test** while it's off for students: instructors always see **Ask the
+   tutor**. When it's right, turn it on in the admin page's **Tutor** tab.
+
+### Admin page: Tutor tab
+
+On/off for students, the daily message limit per student (default 30),
+usage and estimated cost, and every conversation with the student's name,
+filterable by flag (health or safety, referred, declined, error) and
+student, with CSV export and **Delete this term's chats**. Health or safety
+conversations have a red edge; check them often.
+
+### Troubleshooting
+
+- **No Ask the tutor button:** it shows for instructors always, and for
+  students only when it's on, they're active on the roster and they've
+  agreed to the current privacy policy. The button's check is cached for 10
+  minutes per browser tab.
+- **"The tutor is busy" / errors:** check the function's logs (**Edge
+  Functions > tutor > Logs**) and that `ANTHROPIC_API_KEY` is set and the
+  Claude account has credit.
+- **Answers miss a page:** check the Tutor tab's passage count and "last
+  loaded" time; re-run the **Tutor index** action.
 
 ## Adding another class
 

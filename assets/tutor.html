@@ -1,0 +1,322 @@
+<!--
+  "Ask the tutor" (geog215.org only; added after the body by the `geog215`
+  profile, _quarto-geog215.yml, after the sign-in gate has loaded).
+
+  A signed-in student who has agreed to the privacy policy gets an "Ask the
+  tutor" button in the bottom-right corner. It opens a chat with the course
+  tutor: the `tutor` Edge Function (supabase/functions/tutor/) answers with
+  Claude from passages of this site's pages, coaching instead of doing the
+  work, and points students to campus support or to course staff when needed.
+  Every message and reply is saved (table tutor_messages) and shown on the
+  admin page's Tutor tab.
+
+  The button appears only when the tutor is on for the course (admin page,
+  Tutor tab), or for instructors, so they can try it first. The conversation
+  carries over from page to page in the same browser tab; "New chat" starts
+  over.
+
+  Everything waits for the gate's "sds:unlocked" event, so nothing here runs
+  on public pages, for signed-out readers, for class demo guests, or on
+  daveparr.com (no gate).
+-->
+<style>
+  #sds-corner > #sds-tutor-btn {
+    color: #fff; background: #13294B; border-color: #13294B; font-weight: 600;
+  }
+  #sds-corner > #sds-tutor-btn:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px; }
+
+  #sds-tutor-dialog { width: min(640px, calc(100vw - 24px)); height: min(720px, calc(100vh - 32px)); }
+  #sds-tutor-dialog[open] { display: flex; flex-direction: column; }
+  #sds-tutor-dialog .sds-tutor-head {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 10px;
+    border-bottom: 1px solid #e4e7eb;
+  }
+  #sds-tutor-dialog .sds-tutor-head h2 { margin: 0; font-size: 1.1rem; border: 0; padding: 0; }
+  #sds-tutor-dialog .sds-tutor-head p { margin: 4px 0 0; font-size: 0.8rem; color: #52606d; }
+  #sds-tutor-dialog .sds-tutor-head .sds-tutor-tools { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+  #sds-tutor-dialog .sds-tutor-tools button {
+    padding: 5px 10px; font: inherit; font-size: 0.82rem; font-weight: 600; border-radius: 6px;
+    color: #2C5080; background: transparent; border: 1px solid #2C5080; cursor: pointer;
+  }
+  #sds-tutor-log {
+    flex: 1; overflow-y: auto; padding: 12px 16px; background: #f7f9fb;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sds-tutor-msg {
+    max-width: 88%; padding: 9px 12px; border-radius: 10px; font-size: 0.93rem; line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .sds-tutor-msg p { margin: 0 0 0.5em; }
+  .sds-tutor-msg p:last-child { margin-bottom: 0; }
+  .sds-tutor-msg pre {
+    margin: 0.4em 0; padding: 8px 10px; background: #eef1f4; border-radius: 6px;
+    font-size: 0.85rem; white-space: pre-wrap;
+  }
+  .sds-tutor-msg code { font-size: 0.88em; background: #eef1f4; padding: 0 3px; border-radius: 3px; }
+  .sds-tutor-msg pre code { background: none; padding: 0; }
+  .sds-tutor-msg a { color: #2C5080; text-decoration: underline; }
+  .sds-tutor-student { align-self: flex-end; background: #DCEBF7; color: #13294B; }
+  .sds-tutor-tutor { align-self: flex-start; background: #fff; border: 1px solid #d9dee3; color: #1f2933; }
+  .sds-tutor-tutor.sds-tutor-wait { color: #52606d; font-style: italic; }
+  .sds-tutor-hello { color: #52606d; font-size: 0.88rem; margin: 4px 0; }
+  .sds-tutor-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #sds-tutor-form { padding: 10px 16px 12px; border-top: 1px solid #e4e7eb; background: #fff; }
+  #sds-tutor-form textarea {
+    width: 100%; box-sizing: border-box; min-height: 3.2em; max-height: 10em; padding: 8px 10px;
+    font: inherit; font-size: 0.95rem; border: 1px solid #bcc5ce; border-radius: 6px; resize: vertical;
+  }
+  #sds-tutor-form .sds-tutor-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  #sds-tutor-form .sds-tutor-row small { color: #52606d; font-size: 0.78rem; flex: 1; }
+  #sds-tutor-form .sds-tutor-row small.sds-error { color: #b42318; }
+  #sds-tutor-send {
+    padding: 7px 16px; font: inherit; font-size: 0.9rem; font-weight: 600; border-radius: 6px;
+    color: #fff; background: #2C5080; border: 1px solid #2C5080; cursor: pointer;
+  }
+  #sds-tutor-send:disabled { opacity: 0.6; cursor: wait; }
+  @media (max-width: 560px) {
+    #sds-tutor-dialog { width: 100vw; height: 100vh; max-height: 100vh; max-width: 100vw; border-radius: 0; margin: 0; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const STATUS_KEY = "sds-tutor-status:";
+  const CONV_KEY = "sds-tutor-conv:";
+  const STATUS_MAX_AGE = 10 * 60 * 1000;
+  const CRISIS = "In an emergency, call 911. For a mental health crisis, call CAPS any time at " +
+    "919-966-3658, or call or text 988.";
+  let auth = null;
+  let state = { instructor: false, enabled: false };
+  let busyNow = false;
+
+  // ---- Light Markdown: paragraphs, **bold**, `code`, ```blocks```, links ------
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function inline(s) {
+    let t = esc(s);
+    t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+    t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (m, text, url) => {
+      const internal = url.startsWith("/") || /^https:\/\/geog215\.org\//.test(url);
+      return '<a href="' + url + '"' + (internal ? "" : ' target="_blank" rel="noopener"') + ">" + text + "</a>";
+    });
+    t = t.replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+    t = t.replace(/([\w.+-]+@[\w-]+\.[\w.]+\w)/g, '<a href="mailto:$1">$1</a>');
+    return t;
+  }
+  function render(md) {
+    const parts = String(md || "").split(/```[\w-]*\n?/);
+    let html = "";
+    parts.forEach((part, i) => {
+      if (i % 2 === 1) { html += "<pre><code>" + esc(part.replace(/\n$/, "")) + "</code></pre>"; return; }
+      part.split(/\n{2,}/).forEach((para) => {
+        if (!para.trim()) return;
+        const lines = para.split("\n");
+        if (lines.every((l) => /^\s*([-*]|\d+\.)\s+/.test(l))) {
+          const ordered = /^\s*\d+\./.test(lines[0]);
+          html += (ordered ? "<ol>" : "<ul>") +
+            lines.map((l) => "<li>" + inline(l.replace(/^\s*([-*]|\d+\.)\s+/, "")) + "</li>").join("") +
+            (ordered ? "</ol>" : "</ul>");
+        } else {
+          html += "<p>" + lines.map(inline).join("<br>") + "</p>";
+        }
+      });
+    });
+    return html;
+  }
+
+  // ---- The chat ------------------------------------------------------------------
+  function addMessage(role, text, extraClass) {
+    const div = document.createElement("div");
+    div.className = "sds-tutor-msg sds-tutor-" + role + (extraClass ? " " + extraClass : "");
+    const who = document.createElement("span");
+    who.className = "sds-tutor-sr";
+    who.textContent = role === "student" ? "You said: " : "Tutor: ";
+    div.appendChild(who);
+    const body = document.createElement("div");
+    if (role === "student") body.textContent = text; else body.innerHTML = render(text);
+    div.appendChild(body);
+    $("sds-tutor-log").appendChild(div);
+    $("sds-tutor-log").scrollTop = $("sds-tutor-log").scrollHeight;
+    return div;
+  }
+
+  function hello() {
+    const log = $("sds-tutor-log");
+    log.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "sds-tutor-hello";
+    p.innerHTML = "Ask about the textbook, an R error, or the course. I'll help you work it out " +
+      "yourself rather than give answers, and I'll point you to Dr. Parr or a TA when I'm not sure." +
+      (state.enabled ? "" : " <strong>Only instructors can see the tutor until it is turned on " +
+        "(admin page, Tutor tab).</strong>");
+    log.appendChild(p);
+  }
+
+  function note(text, isError) {
+    const n = $("sds-tutor-note");
+    n.textContent = text || "";
+    n.className = isError ? "sds-error" : "";
+  }
+
+  function usage(used, limit) {
+    if (state.instructor && !limit) return note("");
+    if (limit) note(used + " of " + limit + " messages today. Chats are saved; course staff can read them.");
+  }
+
+  async function loadHistory() {
+    hello();
+    const conv = sessionStorage.getItem(CONV_KEY + auth.course);
+    if (!conv) return;
+    const { data, error } = await auth.client.rpc("tutor_history", { p_conversation: conv, p_limit: 30 });
+    if (error || !data) return;
+    data.forEach((m) => addMessage(m.role, m.content));
+  }
+
+  const REASONS = {
+    limit: "You've reached today's limit of messages for the tutor. It resets at midnight. " +
+      "For more help today, email a TA or Dr. Parr (see the Office Hours page).",
+    off: "The tutor isn't available for this course right now.",
+    not_enrolled: "The tutor is only for students signed in to this course who have agreed to the privacy policy.",
+    not_signed_in: "Please sign in again, then try once more.",
+    empty: "Type a question first.",
+  };
+
+  async function send(event) {
+    if (event) event.preventDefault();
+    if (busyNow) return;
+    const box = $("sds-tutor-input");
+    const message = box.value.trim();
+    if (!message) return note(REASONS.empty, true);
+    busyNow = true;
+    $("sds-tutor-send").disabled = true;
+    addMessage("student", message);
+    box.value = "";
+    const wait = addMessage("tutor", "Thinking\u2026", "sds-tutor-wait");
+    note("");
+    try {
+      const { data, error } = await auth.client.functions.invoke("tutor", {
+        body: {
+          action: "ask", course: auth.course, message,
+          page: location.pathname, conversation: sessionStorage.getItem(CONV_KEY + auth.course),
+        },
+      });
+      wait.remove();
+      if (error || !data) throw error || new Error("No answer");
+      if (data.error) {
+        addMessage("tutor", REASONS[data.reason] || "Sorry, something went wrong. Please try again.");
+        if (data.reason === "off") sessionStorage.removeItem(STATUS_KEY + auth.course);
+        usage(data.used_today, data.daily_limit);
+      } else {
+        sessionStorage.setItem(CONV_KEY + auth.course, data.conversation);
+        addMessage("tutor", data.reply);
+        usage(data.used_today, data.daily_limit);
+      }
+    } catch (e) {
+      wait.remove();
+      addMessage("tutor", "Sorry, I couldn't reach the tutor. Check your connection and try again. " + CRISIS);
+    } finally {
+      busyNow = false;
+      $("sds-tutor-send").disabled = false;
+      box.focus();
+    }
+  }
+
+  function newChat() {
+    sessionStorage.removeItem(CONV_KEY + auth.course);
+    hello();
+    note("");
+    $("sds-tutor-input").focus();
+  }
+
+  function buildUi() {
+    const dlg = document.createElement("dialog");
+    dlg.id = "sds-tutor-dialog";
+    dlg.className = "sds-dialog";
+    dlg.setAttribute("aria-labelledby", "sds-tutor-title");
+    dlg.innerHTML = `
+      <div class="sds-tutor-head">
+        <div>
+          <h2 id="sds-tutor-title">Course tutor</h2>
+          <p>An AI tutor that answers from this course's pages. It can be wrong: check the textbook,
+             and ask Dr. Parr or a TA when it matters. Not for emergencies: call 911, or CAPS
+             at 919-966-3658, any time.</p>
+        </div>
+        <div class="sds-tutor-tools">
+          <button type="button" id="sds-tutor-new">New chat</button>
+          <button type="button" id="sds-tutor-close">Close</button>
+        </div>
+      </div>
+      <div id="sds-tutor-log" role="log" aria-live="polite" aria-label="Conversation with the tutor" tabindex="0"></div>
+      <form id="sds-tutor-form">
+        <label class="sds-tutor-sr" for="sds-tutor-input">Your question</label>
+        <textarea id="sds-tutor-input" maxlength="4000" rows="2"
+          placeholder="Ask a question. Say what you've tried so far."></textarea>
+        <div class="sds-tutor-row">
+          <small id="sds-tutor-note" role="status"></small>
+          <button type="submit" id="sds-tutor-send">Send</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dlg);
+    $("sds-tutor-close").addEventListener("click", () => dlg.close());
+    $("sds-tutor-new").addEventListener("click", newChat);
+    $("sds-tutor-form").addEventListener("submit", send);
+    $("sds-tutor-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e);
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  async function open() {
+    if (!$("sds-tutor-dialog")) buildUi();
+    const dlg = $("sds-tutor-dialog");
+    if (!dlg.open) dlg.showModal();
+    await loadHistory();
+    $("sds-tutor-input").focus();
+  }
+
+  function addButton() {
+    const corner = $("sds-corner");
+    if (!corner || $("sds-tutor-btn")) return;
+    const btn = document.createElement("button");
+    btn.id = "sds-tutor-btn";
+    btn.type = "button";
+    btn.textContent = "Ask the tutor";
+    btn.title = "Chat with the course tutor about the textbook and R";
+    btn.addEventListener("click", open);
+    corner.insertBefore(btn, corner.firstChild);
+  }
+
+  // ---- Is the tutor on for me? (remembered for 10 minutes in this tab) ---------
+  async function checkStatus() {
+    const key = STATUS_KEY + auth.course;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (saved && Date.now() - saved.at < STATUS_MAX_AGE) return saved;
+    } catch (_) { /* ask again */ }
+    const { data, error } = await auth.client.functions.invoke("tutor", {
+      body: { action: "status", course: auth.course },
+    });
+    if (error || !data) return null;
+    const s = { at: Date.now(), available: !!data.available, enabled: !!data.enabled, instructor: !!data.instructor };
+    sessionStorage.setItem(key, JSON.stringify(s));
+    return s;
+  }
+
+  async function start(detail) {
+    if (auth || !detail || !detail.client) return;
+    auth = detail;
+    const s = await checkStatus().catch(() => null);
+    if (!s || !s.available) return;
+    state = s;
+    addButton();
+    if (new URLSearchParams(location.search).get("sds-tutor") === "open") open();
+  }
+
+  document.addEventListener("sds:unlocked", (e) => start(e.detail));
+  if (window.sdsAuth) start(window.sdsAuth);
+})();
+</script>

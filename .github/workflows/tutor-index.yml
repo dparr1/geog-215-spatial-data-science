@@ -1,0 +1,51 @@
+name: Refresh the tutor's search index
+
+# After every push to main that changes a page, splits the geog215.org pages
+# into passages and loads them into Supabase (table tutor_chunks), so the
+# "Ask the tutor" chat answers from the current text. See
+# scripts/build-tutor-index.py and supabase/setup.sql section 16.
+#
+# Needs the repository secret SUPABASE_SECRET_KEY: a Supabase secret key
+# (sb_secret_..., Supabase dashboard > Settings > API Keys) named tutor-index.
+# Pull requests only check that the index builds; they upload nothing.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "**.qmd"
+      - "glossary.yml"
+      - "_quarto-site.yml"
+      - "scripts/build-tutor-index.py"
+      - ".github/workflows/tutor-index.yml"
+  pull_request:
+    paths:
+      - "scripts/build-tutor-index.py"
+      - ".github/workflows/tutor-index.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutor-index-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Build (pull requests)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/build-tutor-index.py --dry-run
+      - name: Build and load into Supabase
+        if: github.event_name != 'pull_request'
+        env:
+          SUPABASE_URL: https://liihdtyoqneslfbfgqml.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python3 scripts/build-tutor-index.py

@@ -61,6 +61,11 @@
 --      has finished a quiz (Eastern time). The quiz page shows the streak with
 --      an animated number after the first quiz of the day; the admin page's
 --      Quiz scores tab shows everyone's.
+--  16. Course tutor (section 16): the "Ask the tutor" chat on the textbook
+--      pages. The tutor Edge Function (supabase/functions/tutor) searches
+--      tutor_chunks (the site's pages, loaded by scripts/build-tutor-index.py)
+--      and asks Claude; every message is saved in tutor_messages for the
+--      admin page's Tutor tab. Off for students until turned on there.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -3201,7 +3206,10 @@ revoke all on function public.set_leaderboard_name(boolean, text) from public, a
 grant execute on function public.set_leaderboard_name(boolean, text) to authenticated;
 
 -- Admin page, Weekly quiz tab: every student in the course and term with
--- their totals for the week holding p_week (this week when null).
+-- their totals for the week holding p_week (this week when null). It replaces
+-- the older version made in section 5d, whose columns differ, so drop that
+-- first (otherwise re-running this file stops here).
+drop function if exists public.admin_quiz_week(text, text, date);
 create or replace function public.admin_quiz_week(p_course text, p_term text, p_week date default null)
 returns table (
   code text, student_name text, email text, note text, active boolean, show_on_leaderboard boolean,
@@ -4194,3 +4202,544 @@ grant execute on function public.admin_quiz_day_streaks(text, text) to authentic
 -- Who has opened what:
 --
 --   select * from public.instructor_progress order by course, term, student_name, page;
+
+
+-- 16. Course tutor ------------------------------------------------------------------
+-- An "Ask the tutor" chat on the site, for signed-in students who have agreed
+-- to the current privacy policy (section 14). The `tutor` Edge Function
+-- (supabase/functions/tutor/) answers with Claude, using passages of the
+-- site's own pages that match the question.
+--
+--   courses.tutor_enabled      off until you turn it on (admin page, or the
+--                              SQL under "Everyday tasks"). Instructors can
+--                              always use it, so you can test it first.
+--   courses.tutor_daily_limit  messages a student can send per day (Eastern
+--                              time). Default 30.
+--   tutor_chunks               the site's pages split into short passages,
+--                              loaded by the deploy (scripts/build-tutor-index.py)
+--                              with a secret key. Students can't read the table;
+--                              the function searches it for them.
+--   tutor_messages             every student message and tutor reply: who,
+--                              course, term, conversation, page, flags
+--                              ('safety', 'referred', 'declined', 'error') and
+--                              tokens used. Students see only their own; the
+--                              admin page's Tutor tab shows everyone's.
+--
+-- How a question flows: the Edge Function calls tutor_start() as the student
+-- (it checks enrollment, consent, the on/off switch and the daily limit, and
+-- saves the question), then tutor_search() and tutor_history() as the
+-- student, calls Claude, and saves the reply with tutor_save_reply(), which
+-- only the function's secret key can call.
+
+alter table public.courses add column if not exists tutor_enabled boolean not null default false;
+alter table public.courses add column if not exists tutor_daily_limit integer not null default 30;
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conrelid = 'public.courses'::regclass and conname = 'courses_tutor_daily_limit_check') then
+    alter table public.courses add constraint courses_tutor_daily_limit_check
+      check (tutor_daily_limit between 0 and 500);
+  end if;
+end;
+$$;
+
+-- 16a. Passages of the site's pages ---------------------------------------------
+create table if not exists public.tutor_chunks (
+  id         bigint generated always as identity primary key,
+  course     text not null references public.courses (course) on update cascade on delete cascade,
+  page       text not null,                  -- e.g. '/chapters/joins' (as normalize_page writes it)
+  page_title text not null default '',
+  section    text not null default '',       -- the ## heading the passage sits under
+  url        text not null default '',       -- full link, with #anchor when there is one
+  seq        integer not null default 0,     -- order within the page
+  body       text not null check (length(body) <= 20000),
+  tsv        tsvector generated always as (
+               setweight(to_tsvector('english', coalesce(page_title, '') || ' ' || coalesce(section, '')), 'A')
+               || setweight(to_tsvector('english', body), 'B')) stored,
+  loaded_at  timestamptz not null default now()
+);
+
+create index if not exists tutor_chunks_tsv_idx on public.tutor_chunks using gin (tsv);
+create index if not exists tutor_chunks_page_idx on public.tutor_chunks (course, page, seq);
+
+alter table public.tutor_chunks enable row level security;
+revoke all on table public.tutor_chunks from anon, authenticated;
+
+-- Replaces every passage of one course in one go (the deploy calls this with
+-- a secret key after each push to main). p_chunks is a JSON array of
+-- {page, page_title, section, url, seq, body}. Returns how many were loaded.
+create or replace function public.tutor_load_chunks(p_course text, p_chunks jsonb)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+  v_n      integer;
+begin
+  if not exists (select 1 from public.courses c where c.course = v_course) then
+    raise exception 'No course has the code %.', p_course;
+  end if;
+  if jsonb_typeof(p_chunks) is distinct from 'array' then
+    raise exception 'p_chunks must be a JSON array.';
+  end if;
+  delete from public.tutor_chunks t where t.course = v_course;
+  insert into public.tutor_chunks (course, page, page_title, section, url, seq, body)
+  select v_course,
+         public.normalize_page(x ->> 'page'),
+         left(coalesce(x ->> 'page_title', ''), 300),
+         left(coalesce(x ->> 'section', ''), 300),
+         left(coalesce(x ->> 'url', ''), 500),
+         coalesce((x ->> 'seq')::integer, 0),
+         left(x ->> 'body', 20000)
+  from jsonb_array_elements(p_chunks) x
+  where nullif(btrim(coalesce(x ->> 'body', '')), '') is not null;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+revoke all on function public.tutor_load_chunks(text, jsonb) from public, anon, authenticated;
+grant execute on function public.tutor_load_chunks(text, jsonb) to service_role;
+
+-- 16b. The chat log ---------------------------------------------------------------
+create table if not exists public.tutor_messages (
+  id              bigint generated always as identity primary key,
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  course          text not null references public.courses (course) on update cascade,
+  term            text not null,
+  from_instructor boolean not null default false,  -- an instructor testing the tutor
+  conversation_id uuid not null,
+  role            text not null check (role in ('student', 'tutor')),
+  content         text not null check (length(content) <= 12000),
+  page            text,
+  flags           text[] not null default '{}',
+  model           text,
+  input_tokens    integer,
+  output_tokens   integer,
+  created_at      timestamptz not null default now()
+);
+
+create index if not exists tutor_messages_conversation_idx
+  on public.tutor_messages (conversation_id, id);
+create index if not exists tutor_messages_daily_idx
+  on public.tutor_messages (user_id, course, created_at) where role = 'student';
+create index if not exists tutor_messages_admin_idx
+  on public.tutor_messages (course, term, created_at desc);
+
+alter table public.tutor_messages enable row level security;
+revoke all on table public.tutor_messages from anon, authenticated;
+
+-- Start of today, Eastern time (the daily limit resets at midnight there).
+create or replace function public.tutor_day_start()
+returns timestamptz
+language sql
+stable
+set search_path = ''
+as $$
+  select ((now() at time zone 'America/New_York')::date)::timestamp at time zone 'America/New_York';
+$$;
+
+revoke all on function public.tutor_day_start() from public, anon, authenticated;
+
+-- Called by the Edge Function as the student. Checks that they may use the
+-- tutor now and, if so, saves their message. Always returns one row:
+--   ok = false with reason 'not_signed_in', 'not_enrolled' (includes no
+--   consent yet), 'off', 'limit' or 'empty'; or ok = true with the message id,
+--   the conversation id (a new one when p_conversation is null or isn't
+--   theirs), course, term, and how many messages they have sent today.
+create or replace function public.tutor_start(
+  p_course text, p_message text, p_page text default null, p_conversation uuid default null)
+returns table (
+  ok boolean, reason text, message_id bigint, conversation_id uuid,
+  course text, term text, used_today integer, daily_limit integer
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course     text;
+  v_term       text;
+  v_instructor boolean := false;
+  v_enabled    boolean;
+  v_limit      integer;
+  v_used       integer;
+  v_conv       uuid := p_conversation;
+  v_id         bigint;
+  v_msg        text := btrim(coalesce(p_message, ''));
+begin
+  if auth.uid() is null then
+    return query select false, 'not_signed_in', null::bigint, null::uuid, null::text, null::text, 0, 0;
+    return;
+  end if;
+
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    v_course := nullif(lower(btrim(coalesce(p_course, ''))), '');
+    if v_course is null or not public.is_instructor(v_course) then
+      return query select false, 'not_enrolled', null::bigint, null::uuid, null::text, null::text, 0, 0;
+      return;
+    end if;
+    v_instructor := true;
+    select r.term into v_term from public.roster r
+    where r.course = v_course order by r.added_at desc limit 1;
+    v_term := coalesce(v_term, 'Test');
+  end if;
+
+  select c.tutor_enabled, c.tutor_daily_limit into v_enabled, v_limit
+  from public.courses c where c.course = v_course;
+
+  select count(*)::int into v_used from public.tutor_messages m
+  where m.user_id = auth.uid() and m.course = v_course and m.role = 'student'
+    and m.created_at >= public.tutor_day_start();
+
+  if not coalesce(v_enabled, false) and not v_instructor then
+    return query select false, 'off', null::bigint, null::uuid, v_course, v_term, v_used, v_limit;
+    return;
+  end if;
+  if not v_instructor and v_used >= v_limit then
+    return query select false, 'limit', null::bigint, null::uuid, v_course, v_term, v_used, v_limit;
+    return;
+  end if;
+  if v_msg = '' then
+    return query select false, 'empty', null::bigint, null::uuid, v_course, v_term, v_used, v_limit;
+    return;
+  end if;
+
+  -- Only continue a conversation that is this student's own.
+  if v_conv is not null and not exists (
+       select 1 from public.tutor_messages m
+       where m.conversation_id = v_conv and m.user_id = auth.uid()) then
+    v_conv := null;
+  end if;
+  v_conv := coalesce(v_conv, gen_random_uuid());
+
+  insert into public.tutor_messages (user_id, course, term, from_instructor, conversation_id,
+                                     role, content, page)
+  values (auth.uid(), v_course, v_term, v_instructor, v_conv,
+          'student', left(v_msg, 4000), public.normalize_page(p_page))
+  returning id into v_id;
+
+  return query select true, null::text, v_id, v_conv, v_course, v_term, v_used + 1, v_limit;
+end;
+$$;
+
+revoke all on function public.tutor_start(text, text, text, uuid) from public, anon;
+grant execute on function public.tutor_start(text, text, text, uuid) to authenticated;
+
+-- Called by the Edge Function as the student: the passages that best match
+-- the question, for the student's course. kind = 'match' (up to p_limit best
+-- matches anywhere), 'page' (up to 2 best from the page they asked on, when
+-- not already matched), or 'staff' (the Office Hours page, always included so
+-- the tutor can give current emails and hours).
+create or replace function public.tutor_search(
+  p_course text, p_query text, p_page text default null, p_limit integer default 6)
+returns table (
+  kind text, page text, page_title text, section text, url text, body text, rank real
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text := nullif(lower(btrim(coalesce(p_course, ''))), '');
+  v_page   text := public.normalize_page(p_page);
+  v_q      tsquery;
+  v_limit  integer := least(greatest(coalesce(p_limit, 6), 1), 12);
+begin
+  if not public.is_current_user_approved(v_course) then
+    raise exception 'Not signed in to this course.' using errcode = '42501';
+  end if;
+
+  -- Any word of the question can match (OR), ranked by how well they match.
+  select to_tsquery('english', string_agg(quote_literal(w.lexeme) || ':*', ' | '))
+    into v_q
+  from unnest(to_tsvector('english', left(coalesce(p_query, ''), 2000))) w
+  where length(w.lexeme) > 1;
+
+  return query
+  with matched as (
+    select t.id, t.page, t.page_title, t.section, t.url, t.body, t.seq,
+           ts_rank_cd(t.tsv, v_q, 1)::real as rank
+    from public.tutor_chunks t
+    where v_q is not null and t.course = v_course and t.tsv @@ v_q
+    order by rank desc, t.id
+    limit v_limit
+  ),
+  on_page as (
+    select t.id, t.page, t.page_title, t.section, t.url, t.body, t.seq,
+           (case when v_q is null then 0 else ts_rank_cd(t.tsv, v_q, 1) end)::real as rank
+    from public.tutor_chunks t
+    where t.course = v_course and t.page = v_page
+      and t.id not in (select m.id from matched m)
+    order by rank desc, t.seq
+    limit 2
+  ),
+  staff as (
+    select t.id, t.page, t.page_title, t.section, t.url, t.body, t.seq, 0::real as rank
+    from public.tutor_chunks t
+    where t.course = v_course and t.page = '/office-hours'
+      and t.id not in (select m.id from matched m union all select p.id from on_page p)
+  )
+  select 'match', m.page, m.page_title, m.section, m.url, m.body, m.rank from matched m
+  union all
+  select 'page', p.page, p.page_title, p.section, p.url, p.body, p.rank from on_page p
+  union all
+  select 'staff', s.page, s.page_title, s.section, s.url, s.body, s.rank
+  from (select * from staff order by seq) s;
+end;
+$$;
+
+revoke all on function public.tutor_search(text, text, text, integer) from public, anon;
+grant execute on function public.tutor_search(text, text, text, integer) to authenticated;
+
+-- Called by the Edge Function as the student: the last p_limit messages of
+-- one of their own conversations, oldest first. Also lets the chat panel
+-- show a conversation again after a page change.
+create or replace function public.tutor_history(p_conversation uuid, p_limit integer default 12)
+returns table (id bigint, role text, content text, page text, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select x.id, x.role, x.content, x.page, x.created_at
+  from (
+    select m.id, m.role, m.content, m.page, m.created_at
+    from public.tutor_messages m
+    where m.conversation_id = p_conversation and m.user_id = auth.uid()
+    order by m.id desc
+    limit least(greatest(coalesce(p_limit, 12), 1), 50)
+  ) x
+  order by x.id;
+$$;
+
+revoke all on function public.tutor_history(uuid, integer) from public, anon;
+grant execute on function public.tutor_history(uuid, integer) to authenticated;
+
+-- Called by the Edge Function with its secret key (never by a browser): saves
+-- the tutor's reply to the student message p_message_id, and adds p_flags to
+-- that student message too, so the admin page can filter on them.
+create or replace function public.tutor_save_reply(
+  p_message_id bigint, p_content text, p_flags text[] default '{}',
+  p_model text default null, p_input_tokens integer default null, p_output_tokens integer default null)
+returns bigint
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  q     public.tutor_messages;
+  v_id  bigint;
+  v_fl  text[] := coalesce(array(
+          select distinct f from unnest(coalesce(p_flags, '{}')) f
+          where f in ('safety', 'referred', 'declined', 'error')), '{}');
+begin
+  select * into q from public.tutor_messages m where m.id = p_message_id and m.role = 'student';
+  if q.id is null then
+    raise exception 'No student message %.', p_message_id;
+  end if;
+  update public.tutor_messages m
+     set flags = array(select distinct f from unnest(m.flags || v_fl) f)
+   where m.id = q.id;
+  insert into public.tutor_messages (user_id, course, term, from_instructor, conversation_id,
+                                     role, content, page, flags, model, input_tokens, output_tokens)
+  values (q.user_id, q.course, q.term, q.from_instructor, q.conversation_id,
+          'tutor', left(coalesce(p_content, ''), 12000), q.page, v_fl, left(p_model, 100),
+          p_input_tokens, p_output_tokens)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+revoke all on function public.tutor_save_reply(bigint, text, text[], text, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.tutor_save_reply(bigint, text, text[], text, integer, integer)
+  to service_role;
+
+-- 16c. Admin page: Tutor tab -------------------------------------------------------
+-- The tutor's switch and daily limit for a course.
+create or replace function public.admin_tutor_settings(p_course text)
+returns table (course text, tutor_enabled boolean, tutor_daily_limit integer,
+               chunks integer, pages integer, index_loaded_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select c.course, c.tutor_enabled, c.tutor_daily_limit,
+           (select count(*)::int from public.tutor_chunks t where t.course = c.course),
+           (select count(distinct t.page)::int from public.tutor_chunks t where t.course = c.course),
+           (select max(t.loaded_at) from public.tutor_chunks t where t.course = c.course)
+    from public.courses c where c.course = any (v_courses)
+    order by c.course;
+end;
+$$;
+
+revoke all on function public.admin_tutor_settings(text) from public, anon;
+grant execute on function public.admin_tutor_settings(text) to authenticated;
+
+create or replace function public.admin_set_tutor(
+  p_course text, p_enabled boolean default null, p_daily_limit integer default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  if p_course is null then
+    raise exception 'Pick a course.';
+  end if;
+  update public.courses c
+     set tutor_enabled = coalesce(p_enabled, c.tutor_enabled),
+         tutor_daily_limit = coalesce(p_daily_limit, c.tutor_daily_limit)
+   where c.course = any (v_courses);
+end;
+$$;
+
+revoke all on function public.admin_set_tutor(text, boolean, integer) from public, anon;
+grant execute on function public.admin_set_tutor(text, boolean, integer) to authenticated;
+
+-- Every message, newest first, with the student's name. p_flag limits it to
+-- conversations with that flag (e.g. 'safety'); p_code to one student.
+create or replace function public.admin_tutor_messages(
+  p_course text default null, p_term text default null, p_flag text default null,
+  p_code text default null, p_limit integer default 1000)
+returns table (
+  id bigint, course text, term text, student_name text, email text, code text,
+  from_instructor boolean, conversation_id uuid, role text, content text, page text,
+  flags text[], model text, input_tokens integer, output_tokens integer, created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select m.id, m.course, m.term,
+           coalesce(r.student_name, case when m.from_instructor then 'Instructor (test)' end, u.email),
+           coalesce(r.email, lower(u.email)), r.code, m.from_instructor,
+           m.conversation_id, m.role, m.content, m.page, m.flags, m.model,
+           m.input_tokens, m.output_tokens, m.created_at
+    from public.tutor_messages m
+    left join auth.users u on u.id = m.user_id
+    left join lateral (
+      select r.student_name, r.email, r.code from public.roster r
+      where r.user_id = m.user_id and r.course = m.course and r.term = m.term
+      order by r.added_at desc limit 1) r on true
+    where m.course = any (v_courses) and (p_term is null or m.term = p_term)
+      and (p_code is null or r.code = p_code)
+      and (p_flag is null or m.conversation_id in (
+             select f.conversation_id from public.tutor_messages f
+             where f.course = m.course and p_flag = any (f.flags)))
+    order by m.created_at desc, m.id desc
+    limit least(greatest(coalesce(p_limit, 1000), 1), 20000);
+end;
+$$;
+
+revoke all on function public.admin_tutor_messages(text, text, text, text, integer) from public, anon;
+grant execute on function public.admin_tutor_messages(text, text, text, text, integer) to authenticated;
+
+-- Totals per student for the term: messages, conversations, flags, tokens.
+create or replace function public.admin_tutor_usage(p_course text default null, p_term text default null)
+returns table (
+  code text, student_name text, questions integer, conversations integer,
+  safety integer, referred integer, input_tokens bigint, output_tokens bigint,
+  first_at timestamptz, last_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, r.student_name,
+           count(*) filter (where m.role = 'student')::int,
+           count(distinct m.conversation_id)::int,
+           count(*) filter (where m.role = 'student' and 'safety' = any (m.flags))::int,
+           count(*) filter (where m.role = 'student' and 'referred' = any (m.flags))::int,
+           coalesce(sum(m.input_tokens), 0)::bigint,
+           coalesce(sum(m.output_tokens), 0)::bigint,
+           min(m.created_at), max(m.created_at)
+    from public.tutor_messages m
+    join public.roster r on r.user_id = m.user_id and r.course = m.course and r.term = m.term
+    where m.course = any (v_courses) and (p_term is null or m.term = p_term)
+    group by r.code, r.student_name
+    order by r.student_name;
+end;
+$$;
+
+revoke all on function public.admin_tutor_usage(text, text) from public, anon;
+grant execute on function public.admin_tutor_usage(text, text) to authenticated;
+
+-- Delete a term's chats (for example, one semester after it ends, as the
+-- privacy page promises). Returns how many messages were deleted.
+create or replace function public.admin_delete_tutor_messages(p_course text, p_term text)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+  v_n integer;
+begin
+  if p_course is null or p_term is null then
+    raise exception 'Pick a course and a term.';
+  end if;
+  delete from public.tutor_messages m where m.course = any (v_courses) and m.term = p_term;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+revoke all on function public.admin_delete_tutor_messages(text, text) from public, anon;
+grant execute on function public.admin_delete_tutor_messages(text, text) to authenticated;
+
+-- Removing a student from a course and term (admin_delete_student, or deleting
+-- the roster row by hand) removes their tutor chats there too.
+create or replace function public.sds_delete_tutor_messages()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.tutor_messages m
+    where m.user_id = old.user_id and m.course = old.course and m.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_tutor_messages() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_tutor_messages on public.roster;
+create trigger sds_delete_tutor_messages
+  after delete on public.roster
+  for each row execute function public.sds_delete_tutor_messages();
