@@ -28,7 +28,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 - **The work:** 20 short exercises, 4 individual projects done with support from your quad, and 5 short paper exams.
 - **No points:** you choose the grade you're working for, and your grade is the [grade bundle](#grade-bundles) you complete. [How Grading Works](grading.qmd) has the details.
 - **Deadlines** are 5 pm Eastern. Work has 4 free late days, then costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**.
-- **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each).
+- **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each). A University Approved Absence gives you the 3 tokens to replace it.
 - **AI** may help you think, not do the work for you. See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
 
 ## Instructor
@@ -203,19 +203,19 @@ Every student starts with **1 token** and earns more with *Excellent* projects a
 - **Deadlines:** exercises and projects are due at **5 pm Eastern** on Canvas.
 - **Late work:** days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time.
 - **Revising:** you can resubmit work up to 4 weeks after it was first due.
-- **End of the semester:** nothing can be turned in late or resubmitted after **5 pm on Monday, April 26, 2027**. Project 4, due at 8 am on April 28, can't be late or resubmitted.
+- **End of the semester:** nothing can be turned in late or resubmitted after **5 pm on Monday, April 26, 2027**. The one exception is Project 4, which is due at 8 am on April 28, the final exam time, and can't be late or resubmitted.
 - **Negative tokens:** you can go below zero, but at the end of the semester the work that used the most tokens stops counting until your balance is back to zero.
 
 The full rules are on [How Grading Works](grading.qmd#tokens).
 
 ## Attendance
 
-Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere, in-class assignments, or exit tickets on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page.
+Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page.
 
-- **An absence** is a class where you don't turn in that day's exit ticket, poll, or in-class assignment.
-- **University Approved Absences** (see the [Policies](policies.qmd) page) don't count as absences. Tell the instructor about them in advance.
-- **Absence limits** are part of the [grade bundles](#grade-bundles): for example, an A allows no more than 3 absences. C and D have no limit.
+- **An absence** is a class where you don't turn in the exit ticket or answer Poll Everywhere during class.
+- **Absence limits** are part of the [grade bundles](#grade-bundles): for example, an A allows no more than 3 absences. C and below have no limit.
 - **You can replace an absence for 3 tokens.**
+- **University Approved Absences** (see the [Policies](policies.qmd) page): you get 3 tokens for each approved absence, which you can use to replace it.
 
 If you miss class for any reason, you are still responsible for what was covered, including lecture material, discussions, assessments, and assignment requirements. Reach out to your classmates for details on what you missed.
 
