@@ -413,7 +413,7 @@ The grade bundles look at your combined exam scores (for example, an A needs hig
 
 ### Revising work
 
-Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after you first turned the work in** (2 tokens per resubmission).
+Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after the work was first due** (2 tokens per resubmission). The window starts on the due date, not the day you turned the work in, so late work has less time left to revise.
 
 The course end date affects late work and revision deadlines: the late-work and 4-week revision windows can't run past the end of the course, so plan any late work or revisions near the end of the semester with that in mind.
 
@@ -451,7 +451,7 @@ And if your balance is negative at the end of the semester, the work that cost t
 **Use tokens to:**
 
 - Turn in an exercise or project late, at a varying cost in tokens (see below).
-- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after you first turned the work in.
+- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after the work was first due.
 - Replace an absence from class (3 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
