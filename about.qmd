@@ -37,3 +37,7 @@ The music in the course videos is **"Cheery Monday"** by [Kevin MacLeod](https:/
 - **Track:** [Cheery Monday on incompetech.com](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700065&Search=Search)
 - **ISRC:** USUAN1700065
 - **License:** [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## About the Narration
+
+The narration in the chapter videos for Chapters 6 to 23 is a computer-generated voice, made with the open-source [Kokoro](https://github.com/hexgrad/kokoro) text-to-speech model (voice "Heart", [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)). It reads the same words as each video's captions and transcript.
