@@ -200,6 +200,16 @@
   }
   .q-text { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
   .q-card textarea { min-height: 90px; }
+  /* Tutor tab: one card per conversation. */
+  .t-card { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .t-card.safety { border-left: 4px solid var(--danger); }
+  .t-card.referred { border-left: 4px solid var(--warn); }
+  .t-card .t-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem; }
+  .t-card .t-head .t-when { color: var(--muted); font-size: 0.82rem; }
+  .t-msg { margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .t-msg.student { background: var(--neutral-bg); }
+  .t-msg.tutor { border: 1px solid var(--border); }
+  .t-msg .t-who { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
   .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
   .q-actions .spacer { flex: 1; }
   .q-answered-by { font-size: 0.8rem; color: var(--muted); }
@@ -312,6 +322,7 @@
       <button role="tab" data-tab="students" aria-selected="true">Students</button>
       <button role="tab" data-tab="consent" aria-selected="false">Consent<span class="count" id="consent-count" hidden></span></button>
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
+      <button role="tab" data-tab="tutor" aria-selected="false">Tutor<span class="count" id="tutor-count" hidden></span></button>
       <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
       <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
       <button role="tab" data-tab="demo" aria-selected="false">Class demo<span class="count info" id="demo-count" hidden>On</span></button>
@@ -862,6 +873,60 @@
       </div>
     </div>
 
+    <!-- Course tutor (section 16 of setup.sql; supabase/functions/tutor/) -->
+    <div class="panel" data-panel="tutor" hidden>
+      <p class="hint">The <strong>Ask the tutor</strong> chat on the textbook pages. It answers with Claude Haiku from
+        passages of this site's pages, coaches students instead of doing their work, shares campus support when a
+        student raises a health or safety concern, and refers them to you or a TA when it isn't sure. Only students
+        on the roster who have agreed to the privacy policy can use it. Instructors can always use it, so you can try
+        it while it's off for students. Every message is saved here.</p>
+      <p class="msg" id="tutor-msg"></p>
+      <div id="tutor-body">
+        <p id="tutor-status" style="margin:0 0 14px"></p>
+        <div class="toolbar">
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn" type="button" id="tutor-toggle">Turn on for students</button>
+          </div>
+          <div>
+            <label for="tutor-limit">Messages per student per day</label>
+            <input id="tutor-limit" type="number" min="0" max="500" step="1" style="width:6em">
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="tutor-limit-save">Save limit</button>
+          </div>
+        </div>
+        <div class="stats" id="tutor-stats"></div>
+        <div class="toolbar">
+          <div>
+            <label for="tutor-filter">Show</label>
+            <select id="tutor-filter">
+              <option value="">All conversations</option>
+              <option value="safety">Health or safety concerns</option>
+              <option value="referred">Referred to you or a TA</option>
+              <option value="declined">Declined to do the work</option>
+              <option value="error">Errors</option>
+            </select>
+          </div>
+          <div>
+            <label for="tutor-student">Student</label>
+            <select id="tutor-student"><option value="">Everyone</option></select>
+          </div>
+          <div>
+            <label for="tutor-search">Search</label>
+            <input id="tutor-search" type="search" placeholder="Words in a message">
+          </div>
+          <div>
+            <button class="btn secondary" type="button" id="tutor-csv"
+              title="Download the messages shown as a CSV file">Export to CSV</button>
+          </div>
+        </div>
+        <div class="q-list" id="tutor-list"></div>
+        <p class="hint" style="margin-top:18px">The privacy page says how long chats are kept. To delete every chat
+          from the term picked at the top: <button class="btn secondary" type="button" id="tutor-delete">Delete this
+          term's chats</button></p>
+      </div>
+    </div>
+
     <!-- Videos (YouTube viewing; section 13 of setup.sql) -->
     <div class="panel" data-panel="videos" hidden>
       <div class="toolbar">
@@ -1113,6 +1178,7 @@
     keysMsg("");
     loadKeys().catch((e) => keysMsg("Couldn't list the keys: " + e.message, true));
     loadDemo();
+    loadTutor();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
         videos, videoViews, consents, consentVersion, dayStreaks] = await Promise.all([
@@ -3164,6 +3230,181 @@
     });
   }
 
+  // ---- Course tutor (setup.sql section 16) ---------------------------------
+  // Settings, usage and every message of the "Ask the tutor" chat.
+  let tutorSettings = null;
+  let tutorMessages = [];
+  // Claude Haiku 5.5 prices, US$ per million tokens (prompts under 100K tokens).
+  const TUTOR_PRICE = { input: 0.10, output: 0.50 };
+
+  function tutorMsg(text, isError) {
+    $("tutor-msg").className = isError ? "msg error" : "msg";
+    $("tutor-msg").textContent = text || "";
+  }
+
+  async function loadTutor() {
+    if (!scope.course) return;
+    try {
+      const [settings, messages] = await Promise.all([
+        rpc("admin_tutor_settings", { p_course: scope.course }),
+        rpc("admin_tutor_messages", { p_course: scope.course, p_term: scope.term || null, p_limit: 5000 }),
+      ]);
+      tutorSettings = (settings || [])[0] || null;
+      tutorMessages = messages || [];
+      tutorMsg("");
+      $("tutor-body").hidden = false;
+    } catch (e) {
+      tutorSettings = null;
+      tutorMessages = [];
+      $("tutor-body").hidden = true;
+      tutorMsg(/admin_tutor/.test(e.message)
+        ? "The tutor isn't set up yet. Run section 16 of supabase/setup.sql in the Supabase SQL Editor."
+        : "Couldn't load the tutor: " + e.message, true);
+    }
+    renderTutor();
+  }
+
+  // Conversations, newest first, each with its messages oldest first.
+  function tutorConversations() {
+    const byConv = new Map();
+    for (const m of tutorMessages) {
+      if (!byConv.has(m.conversation_id)) byConv.set(m.conversation_id, []);
+      byConv.get(m.conversation_id).push(m);
+    }
+    return [...byConv.values()].map((msgs) => {
+      msgs.sort((a, b) => a.id - b.id);
+      const flags = new Set(msgs.flatMap((m) => m.flags || []));
+      return { msgs, flags, first: msgs[0], last: msgs[msgs.length - 1] };
+    }).sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
+  }
+
+  function filteredTutorConversations() {
+    const flag = $("tutor-filter").value;
+    const who = $("tutor-student").value;
+    const q = $("tutor-search").value.trim().toLowerCase();
+    return tutorConversations().filter((c) =>
+      (!flag || c.flags.has(flag)) &&
+      (!who || (c.first.code || "instructor") === who) &&
+      (!q || c.msgs.some((m) => m.content.toLowerCase().includes(q))));
+  }
+
+  const TUTOR_FLAGS = {
+    safety: '<span class="badge danger">Health or safety</span>',
+    referred: '<span class="badge warn">Referred</span>',
+    declined: '<span class="badge neutral">Declined the work</span>',
+    error: '<span class="badge danger">Error</span>',
+  };
+
+  function renderTutor() {
+    const t = tutorSettings;
+    const convs = tutorConversations();
+    const safety = convs.filter((c) => c.flags.has("safety")).length;
+    $("tutor-count").hidden = !safety;
+    $("tutor-count").textContent = safety || "";
+    if (!t) return;
+
+    $("tutor-status").innerHTML = (t.tutor_enabled
+      ? '<span class="badge ok">On</span> Students in this course see <strong>Ask the tutor</strong> on every textbook page.'
+      : '<span class="badge neutral">Off</span> Only instructors see the tutor.') +
+      (t.chunks
+        ? ` It searches ${esc(t.chunks)} passages from ${esc(t.pages)} pages, last loaded ${esc(clock(t.index_loaded_at))}.`
+        : " <strong>Its search index is empty:</strong> it fills in after the next push to main " +
+          "(GitHub Actions, \u201cRefresh the tutor's search index\u201d).");
+    $("tutor-toggle").textContent = t.tutor_enabled ? "Turn off for students" : "Turn on for students";
+    if (document.activeElement !== $("tutor-limit")) $("tutor-limit").value = t.tutor_daily_limit;
+
+    const student = tutorMessages.filter((m) => m.role === "student");
+    const inTok = tutorMessages.reduce((n, m) => n + (Number(m.input_tokens) || 0), 0);
+    const outTok = tutorMessages.reduce((n, m) => n + (Number(m.output_tokens) || 0), 0);
+    const cost = (inTok * TUTOR_PRICE.input + outTok * TUTOR_PRICE.output) / 1e6;
+    const people = new Set(student.filter((m) => !m.from_instructor).map((m) => m.code)).size;
+    const stat = (n, l) => `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`;
+    $("tutor-stats").innerHTML = stat(student.length, "questions asked") + stat(people, "students") +
+      stat(convs.length, "conversations") + stat(safety, "health or safety concerns") +
+      stat(convs.filter((c) => c.flags.has("referred")).length, "referred to staff") +
+      stat("$" + cost.toFixed(2), "estimated Claude cost");
+
+    // Student picker: everyone who has used the tutor.
+    const sel = $("tutor-student");
+    const keep = sel.value;
+    const names = new Map();
+    for (const c of convs) names.set(c.first.code || "instructor", c.first.student_name || "Instructor (test)");
+    sel.innerHTML = '<option value="">Everyone</option>' + [...names].sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([code, name]) => `<option value="${esc(code)}">${esc(name)}</option>`).join("");
+    sel.value = names.has(keep) ? keep : "";
+
+    const shown = filteredTutorConversations();
+    $("tutor-list").innerHTML = shown.length ? shown.map((c) => {
+      const cls = c.flags.has("safety") ? "safety" : c.flags.has("referred") ? "referred" : "";
+      const pageUrl = c.first.page === "/" ? "/" : c.first.page + (/\.[a-z]+$/.test(c.first.page) ? "" : ".html");
+      const page = c.first.page ? ` on <a href="${esc(siteUrl().replace(/\/+$/, "") + pageUrl)}" target="_blank" rel="noopener">${esc(c.first.page)}</a>` : "";
+      return `<div class="t-card ${cls}">
+        <div class="t-head"><strong>${esc(c.first.student_name || "Instructor (test)")}</strong>
+          <span class="t-when">${esc(clock(c.first.created_at))}${page}</span>
+          ${[...c.flags].map((f) => TUTOR_FLAGS[f] || "").join(" ")}</div>
+        ${c.msgs.map((m) => `<div class="t-msg ${m.role}"><span class="t-who">${m.role === "student" ? "Student" : "Tutor"} \u00b7 ${esc(clock(m.created_at))}</span>${esc(m.content)}</div>`).join("")}
+      </div>`;
+    }).join("") : `<p class="empty">${tutorMessages.length ? "No conversations match." : "No one has used the tutor yet."}</p>`;
+  }
+
+  async function setTutor(args, done) {
+    ["tutor-toggle", "tutor-limit-save"].forEach((id) => ($(id).disabled = true));
+    try {
+      await rpc("admin_set_tutor", Object.assign({ p_course: scope.course }, args));
+      tutorMsg(done);
+      await loadTutor();
+    } catch (e) {
+      tutorMsg(e.message, true);
+    }
+    ["tutor-toggle", "tutor-limit-save"].forEach((id) => ($(id).disabled = false));
+  }
+
+  function exportTutorCsv() {
+    const convs = filteredTutorConversations();
+    if (!convs.length) { banner("No messages to export.", true); return; }
+    const head = ["Name", "Email", "Term", "Conversation", "When", "Who", "Message", "Page", "Flags",
+      "Input tokens", "Output tokens"];
+    const lines = convs.flatMap((c, i) => c.msgs.map((m) => [m.student_name || "Instructor (test)", m.email || "",
+      m.term, convs.length - i, localStamp(m.created_at), m.role === "student" ? "Student" : "Tutor", m.content,
+      m.page || "", (m.flags || []).join("; "), m.input_tokens ?? "", m.output_tokens ?? ""]));
+    const csv = "\ufeff" + [head, ...lines].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, scope.term, "tutor-chats"].filter(Boolean).join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + lines.length + (lines.length === 1 ? " message." : " messages."));
+  }
+
+  function wireTutor() {
+    $("tutor-toggle").addEventListener("click", () => {
+      const on = !(tutorSettings && tutorSettings.tutor_enabled);
+      setTutor({ p_enabled: on }, on ? "The tutor is on. Students see it on their next page (within 10 minutes)."
+        : "The tutor is off for students. They stop seeing it within 10 minutes.");
+    });
+    $("tutor-limit-save").addEventListener("click", () => {
+      const n = Number($("tutor-limit").value);
+      if (!Number.isInteger(n) || n < 0 || n > 500) { tutorMsg("Type a whole number from 0 to 500.", true); return; }
+      setTutor({ p_daily_limit: n }, "Saved: " + n + " messages per student per day.");
+    });
+    ["tutor-filter", "tutor-student", "tutor-search"].forEach((id) => $(id).addEventListener("input", renderTutor));
+    $("tutor-csv").addEventListener("click", exportTutorCsv);
+    $("tutor-delete").addEventListener("click", async () => {
+      if (!scope.term) { tutorMsg("Pick a term at the top first.", true); return; }
+      if (!confirm("Delete every tutor chat from " + scope.term + "? This can't be undone.")) return;
+      try {
+        const n = await rpc("admin_delete_tutor_messages", { p_course: scope.course, p_term: scope.term });
+        tutorMsg("Deleted " + n + " messages.");
+        await loadTutor();
+      } catch (e) {
+        tutorMsg(e.message, true);
+      }
+    });
+  }
+
   // ---- Class demo (setup.sql section 12) ----------------------------------
   // A shared code that lets guests read the book without an account. The gate
   // (assets/auth-gate.html) checks it with demo_access_ok() on every page.
@@ -3447,6 +3688,7 @@
     wirePush();
     wireKeys();
     wireDemo();
+    wireTutor();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
   }
