@@ -271,7 +271,7 @@ No class and nothing due. Rest, or get ahead on reading.
 
 ## Any time {#sec-any-time}
 
-- **Resubmissions:** you can resubmit work up to 4 weeks after you first turned it in (2 tokens each; see [Tokens](syllabus.qmd#tokens)).
+- **Resubmissions:** you can resubmit work up to 4 weeks after it was first due (2 tokens each; see [Tokens](syllabus.qmd#tokens)).
 - **Late work:** the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time.
 - **Stuck?** Try for 15 to 30 minutes, then ask: come to [office hours](office-hours.qmd) or ask your quad.
 
