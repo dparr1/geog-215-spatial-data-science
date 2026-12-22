@@ -443,7 +443,6 @@ And if your balance is negative at the end of the semester, the work that cost t
 **Earn tokens by:**
 
 - Being in the course: every student starts with 1 token.
-- Turning in Exercises three or more days early.
 - Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
 - Coming to class and participating: exit tickets on Mondays and Fridays, and Poll Everywhere on Wednesdays.
 - At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
