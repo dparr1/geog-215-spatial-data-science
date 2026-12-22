@@ -1,0 +1,25 @@
+<!--
+  Grade bundles table, included in syllabus.qmd and grading.qmd so the two
+  pages can't drift apart. Row colors come from assets/grade-table.css
+  (matched by row position). The leading underscore keeps Quarto from
+  rendering this file as its own page.
+-->
+
+You must meet **every** requirement in a row to earn that grade. If you miss one requirement, your grade is the highest row where you meet every requirement.
+
+::: grade-bundles
+| Final <br>grade | Exercises complete (of 20) | Projects scored S or higher (of 4) | Projects scored E (of 4) | Project presentations (of 2) | Average of your best exams (of 5) | Absences allowed, no more than… |
+|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
+| A | 18 | 4 | 2 | 2 | best 4: 90% or higher | 3 |
+| A- | 17 | 4 | 1 | 2 | best 4: 85% or higher | 4 |
+| B+ | 15✩ | 3 | 0 | 1 | best 4: 80% or higher | 5 |
+| B | 14✩ | 2 | 0 | 1 | best 4: 75% or higher | 6 |
+| C+ | 12✩ | 1 | 0 | – | best 4: 70% or higher | 7 |
+| C | 10✩ | – | – | – | best 3: 65% or higher | no limit |
+| D | 5 | – | – | – | best 2: 50% or higher | no limit |
+| F | – | – | – | – | – | – |
+:::
+
+– means the grade has no requirement in that column.\
+✩ For B+ and below, a *Satisfactory* project can take the place of a complete exercise.\
+**Exam average:** take your best exam scores (your best 4 of the 5 for an A), add them up, and divide by how many you used. For an A, that average must be **90% or higher**. For example, 100% + 100% + 80% + 80% = 360%, and 360% ÷ 4 = **90%**, so it meets the A requirement.

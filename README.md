@@ -24,7 +24,9 @@ heading when each page loads (full site only).
 | Page | File | Sign-in on geog215.org |
 |---|---|---|
 | Welcome (home page) | `index.qmd` | Public |
-| Syllabus | `syllabus.qmd` | Public |
+| Start Here: intro, textbook, principles, quads, and AI videos | `start-here.qmd` | Public |
+| Syllabus (grade bundles table in `_grade-bundles.qmd`, included here and in How Grading Works) | `syllabus.qmd` | Public |
+| How Grading Works: marks, revising, tokens, late work, grading videos | `grading.qmd` | Public |
 | AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
 | Policies: course and University policies | `policies.qmd` | Public |
 | Student Services | `student-services.qmd` | Public |

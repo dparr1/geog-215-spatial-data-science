@@ -3,10 +3,13 @@
 ```{=html}
 <!--
   From the Spring 2027 GEOG 215 Course Resources Google Doc (draft revised
-  11/30/2026). Update this page from that doc each semester. Course staff
-  and their office hours are on office-hours.qmd (sign-in required); the
-  day-by-day plan and exercise due dates are on schedule.qmd. University
-  and course policies are on policies.qmd, student services on
+  11/30/2026). Update this page from that doc each semester. Dec 2026: the
+  intro videos and full core principles moved to start-here.qmd, and the
+  grading details (marks, tokens, late work, revising) to grading.qmd; the
+  grade bundles table is in _grade-bundles.qmd (included in both pages).
+  Course staff and their office hours are on office-hours.qmd (sign-in
+  required); the day-by-day plan and due dates are on schedule.qmd.
+  University and course policies are on policies.qmd, student services on
   student-services.qmd.
 -->
 ```
@@ -18,34 +21,15 @@ University of North Carolina at Chapel Hill · Spring 2027
 Dates are subject to change. Changes to course dates are announced in class, on [Canvas](https://uncch.instructure.com/courses/139131), and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
 :::
 
-## Welcome
+## The short version
 
-Start here: a short welcome video from Dr. Parr about what this class is about, how a week runs, and where to find everything. Each video on this page has captions, and its transcript is below it.
-
-{{< video /videos/intro-welcome.mp4 title="Welcome to GEOG 215" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Hi, I'm Dr. Parr, and welcome to GEOG 215, Introduction to Spatial Data Science. In the next two minutes, I'll tell you what this class is about, how it runs, and why I think you're going to enjoy it.
-
-Almost every question that matters happens somewhere. Which neighborhoods get the hottest in summer? Where are the food deserts in North Carolina? Is that a cluster of cases real or just chance? Spatial data is how we answer questions like these, with data tied to places on Earth.
-
-In this class, you'll learn to write code in R, even if you've never coded before, clean up and reshape real data, make maps that tell a story, and test whether the patterns you see on a map are real.
-
-This course has six units. Each one goes with part of our free online textbook. We start with R, and then move into the tidyverse. Then maps, spatial analysis, and statistics, and we finish with where you can go next.
-
-Here's how a week works. Mondays and Fridays are screen-free. We talk, sketch, and work through problems together. Wednesday is lab day. Bring your laptop and we code together. And then exams are short, 30 minutes and on paper.
-
-Over the semester, you'll do 20 short exercises, four projects on questions you choose, and five short exams. And you won't do it alone. You'll be in a quad, a team of classmates who can support you and support each other all semester.
-
-If you're thinking, "I'm not really a computer person," I hear that a lot. In my experience, nearly every student who sticks with it can do this work. Ask questions, come to office hours, and keep going.
-
-You'll find everything on Canvas, our Teams site, and our textbook website, geog215.org. And my office hours are open for any reason at all. Come by and chat. I encourage every student to come by at least once during the semester.
-
-Next, watch the short videos on grading, late work, and AI. I'm really glad you're here. See you in class.
-
-</details>
+- **New here?** Watch the short videos on [Start Here](start-here.qmd) first.
+- **Class meets** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm, in Greenlaw 101. **Laptops on Wednesdays only**; Mondays and Fridays are screen-free.
+- **The work:** 20 short exercises, 4 individual projects done with support from your quad, and 5 short paper exams.
+- **No points:** you choose the grade you're working for, and your grade is the [grade bundle](#grade-bundles) you complete. [How Grading Works](grading.qmd) has the details.
+- **Deadlines** are 5 pm Eastern. Work has 4 free late days, then costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**.
+- **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each). A University Approved Absence gives you the 3 tokens to replace it.
+- **AI** may help you think, not do the work for you. See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
 
 ## Instructor
 
@@ -99,40 +83,7 @@ The course has six units. Each unit goes with a part of the [textbook](preface.q
 | **5. Statistics and Science** | Chapters 18 to 22: [Comparing Groups: p-values and ANOVA](chapters/anova.qmd), [Linear Regression](chapters/regression.qmd), [Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd), [Distance and Neighborhoods](chapters/distance-neighborhoods.qmd), [Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd) | Exam 5: Friday, April 16 |
 | **6. Next Steps** | Chapters 23 and 24: [Interactive Map Dashboards](chapters/dashboards.qmd), [What's Next in Spatial Data Science](chapters/whats-next.qmd) | Project 4: Spatial Data Science Project (Units 5 and 6) |
 
-This video tours the online textbook: signing in, finding your way around a chapter, live R code, key terms, asking a question about a sentence, quizzes, and reading settings.
-
-{{< video /videos/intro-textbook.mp4 title="Your online textbook" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Our textbook isn't a book you can buy. It's a free interactive website built for this class at geog215.org. In the next four minutes, I'll show you how to get around it and the features that will save you time.
-
-Go to geog215.org on your browser and open the textbook. You'll sign in with the email address that's on the class list. You'll get an email with a sign-in link and a six-digit code. You can use either one to log in. If you have any trouble, reach out to me and let me know. And then the first time you log in, you'll see a consent form that explains what course data this site keeps. No grades are kept on the site.
-
-Every page has the same layout. The sidebar on the left lists every unit and chapter. It's the table of contents. The outline on the right lists every section of the page that you're currently reading and helps you navigate through the page. And the search box at the top finds any word or function in the book.
-
-Read the chapters in order because each one builds on the last. Every unit opens with a short page about what's coming. And every chapter tells you how long it takes to read so you can plan your week.
-
-Every chapter follows the same pattern. There are learning objectives at the top. They make a great checklist when you review for an exam. "Think about it" boxes ask you to pause and consider a question to check your understanding. And "Check your understanding" questions let you test yourself as many times as you like. And each chapter ends with a summary and exercise and further readings.
-
-Here's my favorite feature. Many code boxes are live. If you press Run Code, real R runs right in your web browser. Nothing to install. Change the code and run it again. Break it on purpose and read the error message. That's a great way to learn. And click the copy button to put the code on your clipboard, ready for RStudio, where you'll do your exercises.
-
-Key terms have a dotted line underneath the first time they show up in a section. You can hover over a key term, tap it, or reach it with the Tab key, and you'll see a short definition. Every term is also collected in the glossary at the end of the book.
-
-Stuck on a sentence? If you highlight it, you can ask a question. An "Ask a question" button will show up. Your question goes straight to the course staff. And you'll find the answer under "My questions" in the bottom right corner of the page.
-
-After each chapter, take its quiz. Quizzes are practice, so take them as many times as you like. And Units 1 to 5 also end with a unit quiz for review for the exams. Our dragon reacts to every answer and cheers you on. And each week, the top ten quiz scores go on a leaderboard. You show up as "a classmate" unless you choose to show your name. But why not? Be proud of your achievement.
-
-The book is in a font called Atkinson Hyperlegible, a font designed so that letters like capital I, a lowercase l, and the number 1 are hard to mix up. But you can change it. The Aa button next to the search lets you pick Lexend, a book serif, or OpenDyslexic, whichever is easiest for you to read. You can also change the text size, and your choices are saved for next time.
-
-And add the site to your phone's home screen. It opens like an app with its own GEOG 215 icon. Pages you've already read even work without internet. And if you'd rather read it on paper, there's a PDF of the whole book without the live code and quizzes.
-
-The site also has the syllabus; the day-to-day schedule, which you can add to your own calendar; office hours for members of the staff; and appendices on managing your files and fixing the most common R problems.
-
-So read a little before every class. Run the code, take the quiz, and ask when you're stuck. See you at geog215.org.
-
-</details>
+The [Start Here](start-here.qmd) page has a video tour of the online textbook.
 
 ## Class schedule
 
@@ -177,7 +128,7 @@ Students who achieve a higher level of mastery (with a minimum grade of **B**) w
 
 Students who achieve the highest level of mastery (with a grade of **A**) will also demonstrate the ability to:
 
-- Design, develop, and implement an R program for a scientific spatial research project in a collaborative format that includes data preparation, data analysis, and visualization.
+- Design, develop, and implement an R program for a scientific spatial research project, with support and feedback from your quad, that includes data preparation, data analysis, and visualization.
 - Reflect on learning spatial data science, showing critical thinking skills and problem-solving abilities.
 
 Students who do not meet any of the learning objectives will receive an F for the course.
@@ -196,6 +147,7 @@ These are the types of questions you should be able to answer after completing t
 2.  How can mathematical models and quantitative analysis be used to summarize or synthesize data into knowledge and predictions?
 3.  What methodology can we apply to validate or reject mathematical models or to express our degree of confidence in them?
 
+
 ## Computers and software
 
 You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic. The 30-minute exams are on paper. The [Schedule](schedule.qmd) tags every class *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
@@ -204,7 +156,7 @@ You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a m
 - **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
-- [**Gradescope**](https://www.gradescope.com/) (optional; [Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): uploading in-class assignments and quizzes.
+- [**Gradescope**](https://www.gradescope.com/) ([Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): where your paper exams are graded, and where you see your exam scores and feedback.
 - [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens on Wednesdays (laptop days).
 - **Pen and pencil:** bring something to write with!
 
@@ -212,298 +164,60 @@ The course [textbook](preface.qmd) is on this site, and other readings are poste
 
 ## Class expectations
 
-This class is built around 4 core principles (see below). To honor those principles, the expectations for students is that you'll engage honestly in the class, work to support your classmates. Your engagement is measured by how effectively you help the people sitting next to you as much as your individual work.
-
-This video explains the four principles and what they look like day to day.
-
-{{< video /videos/policy-core-principles.mp4 title="Our core principles" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Hi, I'm Dr. Parr. This class runs on four principles. They shape everything from how I grade to how we spend class time.
-
-They are learning over grades, process over product, curiosity over content, and collaboration over individual effort. Notice each one says "over," not "instead of." The second thing still matters. The first thing comes first.
-
-First, learning over grades. A grade is a snapshot of one semester. What you learn stays with you for life. So focus on mastering the ideas, not chasing points. In return, my feedback will tell you how to improve, and mistakes are treated as normal steps, not final verdicts.
-
-Second, process over product. There's no such thing as a perfect first try. What matters is getting better at how you approach a problem: how you troubleshoot, and how you think through a workflow. So when you're stuck, we won't just hand you the answer. We'll walk through it with you so you're your own problem solver, and your problem solving gets stronger.
-
-The third aspect is curiosity over content. "Why" is the most important letter in the alphabet. Bring your own questions, the places, the topics you care about, into your work. And there are no dumb questions here. We'll leave room for that. We'll leave room in class for your questions.
-
-And fourth, collaboration over individual effort. Nobody masters complex tools alone. Treat your classmates as collaborators, not competitors. Work through problems together and share what you figure out. And you should never feel like you're struggling alone. Asking for help is normal and expected here.
-
-Here's what it looks like day to day. Come prepared with the reading done so class can be about the why. You spend class time thinking, talking, and critiquing together. And we do hands-on work side by side, so help is right there when you need it.
-
-These principles are a promise that goes both ways: what I expect from you, and what you can expect from me, the TAs, and the ULAs. Let's make a great semester together.
-
-</details>
-
-**Our Core Principles**
-
-- **Learning Over Grades:** Grades are, at best, a snapshot of your work in a single semester, whereas genuine learning is a lifelong process of growth and understanding. Prioritize mastering the concepts over chasing points.
-
-- **Process Over Product:** There is no such thing as perfection in technical work. Focus on refining how you approach problems, debug errors, and think through workflows—not just on the final output.
-
-- **Curiosity Over Content:** Facts and technical methods matter, but a willingness to ask meaningful, deep questions matters more. *Why* is the most important letter in the alphabet—bring your curiosity to every dataset and problem.
-
-- **Collaboration Over Individual Effort:** Nobody masters complex tools alone, and the greatest purpose in a learning community is to make each other stronger. Reach out to your peers and your faculty early and often.
-
-**Expectations for Students**
-
-- **Arrive Prepared to Build:** Because our sessions focus on active inquiry rather than passive lectures, complete the readings and pre-class preparation before walking in. Coming ready lets us spend our time exploring *why* things work and supporting one another.
-
-- **Honor "Screens-Down" Time:** Understanding technology includes knowing when to step away from it. Mondays and Fridays are screen-free: during conceptual discussions, problem-framing, and peer critiques, laptops close and phones go away so we can think clearly and connect face-to-face. Wednesdays are for building in code together.
-
-- **Lift Up Your Peers:** Treat your classmates as collaborators, not competitors. Talk through bugs together, share discoveries out loud, and invest in helping the people around you succeed.
-
-- **Make the Work Personal:** Technical tools come alive when you connect them to questions you genuinely care about. Bring your own perspective, local observations, and curiosity into our exercises so your work reflects what matters to you.
-
-**Expectations for Professor Parr and the Teaching Assistants**
-
-- **Feedback That Fuels Growth (Learning Over Grades):** You will receive actionable, timely feedback focused on helping you understand *how* to improve—not just a number attached to a rubric. We treat mistakes, broken code, and early drafts as normal steps in learning rather than permanent verdicts on your ability.
-
-<!-- -->
-
-- **Coaching Over Fixing (Process Over Product):** When you get stuck, we will not simply hand you the corrected code or the final answer. Instead, we will walk through your workflow with you, ask diagnostic questions, and model how to debug and reason through complex problems so your problem-solving process grows stronger.
-
-- **Welcoming Your Questions (Curiosity Over Content):** There are no "dumb" or off-script questions here. We commit to honoring your curiosity, explaining the *why* behind technical methods, and leaving room in class to explore questions that connect to your own interests and real-world observations.
-
-- **Accessible, Human Support (Collaboration Over Individual Effort):** You should never feel like you are struggling alone. Your professor and TAs will maintain approachable office hours, respond reliably to messages, and actively foster a classroom culture where asking for help is normalized and respected.
+This class is built around four core principles: **learning over grades**, **process over product**, **curiosity over content**, and **collaboration over individual effort**. In practice, that means you come to class prepared, honor screen-free time on Mondays and Fridays, and work to support your classmates as well as yourself. Your engagement is measured by how well you help the people sitting next to you, as much as by your own work. The [Start Here](start-here.qmd) page has a video on the principles and the full list of what you can expect from us and what we expect from you.
 
 ### Quads
 
 You do each of the four projects on your own, but never alone: you work inside a **quad**, a team of three or four classmates who support each other all semester.
 
-This video explains what a quad is, the four support roles, the one firm line on helping, and how quad presentations work.
-
-{{< video /videos/policy-quads.mp4 title="Your quad" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Hi, I'm Dr. Parr. In this class, you'll do projects inside a quad. Here's what that means.
-
-A quad is a team of four classmates, sometimes three, that I put together before the first project. Now, every project that you work on is your own project: your question, your analysis, your writing. We won't be doing group projects. But your quad is your support team. They give you feedback at every milestone, they help you get unstuck, and they will also present with you.
-
-Why quads? Because people who work with maps and data rarely work alone. They check each other's work, critique each other's maps and graphs, and rehearse each other's talks, and explaining someone else's analysis is one of the best tests of whether you understand your own.
-
-On each project, everyone takes one support role, and the roles rotate so you can try them all. The facilitator runs check-ins and keeps the quad on schedule. The technical reviewer checks that everyone's code or workflow runs. The design reviewer gives feedback on graphs and maps, and the presentation coach runs the rehearsal and times the talks.
-
-There's one firm line. Helping is great. Talk through ideas, look at an error message together, comment on a draft, but doing someone else's work isn't. Never do a teammate's code, GIS work, or writing, and never copy theirs.
-
-When it's your quad's turn to present, I will draw one member of the quad at random, and that person will present their own project. But everyone else will also be ready to answer questions about their teammates' projects. At least you should know them well enough that you can answer that question.
-
-If your quad isn't working, talk about it at your next check-in. Write down what you agreed, and if it still isn't fixed, come see me. Asking for help is never penalized. And it's normal that some groups have trouble, and that's okay. That's part of learning.
-
-The Quad Handbook is on Canvas, and it's on our course website. I can't wait to see what you can do. I'm excited.
-
-</details>
-
 - **Your project is your own.** Each student does an individual project, with their own question, code, and writing, and is graded on their own work.
 - **Your quad gives feedback.** Quadmates talk through ideas, help each other get unstuck, and give feedback on each other's drafts at every milestone. When a quadmate's suggestion changes your project, record it in the feedback log in your project file. Talking through an error or commenting on a draft is fine; writing code or text for a teammate is not.
-- **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects.
+- **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects. The presentation counts for every member who meets the Presentation part.
 - **Everyone has a role.** Each member takes a support role for each project (Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach), and the roles rotate so you hold each one over the semester.
 
-The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work.
-
-## Grading: how this class works
-
-This video explains specifications grading, the four marks, grade bundles, revising your work, and tokens. The details for this class are in the sections below.
-
-{{< video /videos/policy-grading.mp4 title="How grading works" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Hi there, I'm Dr. Parr. In this video, I'll explain how grading works in this class. It's probably different from any class you've taken, so stick with me. Once it clicks, I think you'll find it simpler and a lot less stressful.
-
-Now, most classes give you points. Lose a point here, half a point there, and at the end you get a weighted average that's hard to explain. We don't do that. Instead, each piece of work is checked against a clear list of specifications. Did it meet the standard? Or not yet.
-
-Most work gets one of four marks. E, or Excellent, is exemplary work that shows you've mastered the material: you've gone above and beyond the requirements. S, or Satisfactory, work meets the specifications, maybe with a few minor slip-ups. R, or Revision needed, means a major gap or error, and you can fix it. An N, Not assessable, means that there isn't enough there to assess how much you've learned.
-
-Now, some smaller pieces of work are even simpler: either it's done and meets the standard and it counts, or it's not yet, and you can revise it again. Your syllabus says which work is marked this way.
-
-So how does this work become a letter grade? With bundles. Each letter grade is a bundle of requirements: so many assignments at Satisfactory or better, so many projects, quizzes or exams, and a limit on absences. The higher the grade, the more you show that you've learned. And you can choose which grade bundle you're working for.
-
-Your syllabus has a bundle table. Each row is a grade and each column is a requirement. Find the grade that you're aiming for and read across. That row is your to-do list for the semester.
-
-Here's the important part. You need every requirement in a row. Say you've got everything for a B, but you're one assignment short. That isn't a B minus, it's whatever the next row down is. The specifications are there for a reason, so plan ahead and keep an eye on every column to make sure you meet the requirements.
-
-Nobody gets everything right the first time, so you can revise. Turn it in, get feedback, fix it, and resubmit. Work that isn't satisfactory yet can be resubmitted, and your syllabus lists anything else you can revise. Each resubmission costs two tokens, and you have four weeks, generally, from when it was first due to turn it back in, although there are some limits in terms of the end of the semester timeline.
-
-Tokens give you flexibility. Everyone starts with one, and you earn more with excellent projects and by showing up and taking part in class. You can spend them on late work or resubmissions and to replace an absence. Tokens aren't grades. Apart from absences, you can't trade them for a better grade.
-
-Why grade this way? Because I care much more about what you learn than points. Pick the bundle that fits best for your goals this semester, plan for it, and come talk to me anytime. The full table for your class is in the syllabus.
-
-</details>
-
-### Specifications grading
-
-This course uses an approach to assessing learning called ***specifications grading***. Instead of grading each assignment with points, everything is assessed against a rubric (below), based on whether you demonstrate the stated learning goals. Assignments are "bundled" into tiers that reflect a hierarchy of learning goals, and final grades are based on which bundles you satisfactorily complete. The grades are not the goal of the course: they indicate which learning goals you have shown that you accomplished.
-
-Since this approach is new to most students, Dr. Parr will take however much time is needed to make sure you understand the expectations and are poised to succeed at your chosen level. His goal is to help every student reach Satisfactory or better on every part of the course they take on, and to be transparent about expectations throughout the semester, including the specific expectations for each assignment.
-
-### Course assessment components
-
-| Component             | Total |
-|:----------------------|:-----:|
-| Exercises             |  20   |
-| Projects              |   4   |
-| Project presentations |   4   |
-| Exams                 |   5   |
-
-You do not need to complete every component to pass this class. See the grade bundles below.
-
-### Grade bundles
-
-There is a good deal of choice in how much you wish to learn and how hard you want to work to show and apply that learning. You might decide that passing with a D is enough for your goals, and that is perfectly appropriate and worthy of respect, especially if it lets you put your time into other things. If you aim for an A and want to learn as much as you can, know that you are taking on that work, and make sure you are in a personal and academic situation to reach that level of engagement.
-
-Final grades are awarded by the bundles below. You must meet **every** requirement in a row to earn that grade.
-
-::: grade-bundles
-| Final <br>grade | Exercises complete (20) | Projects scored S or higher (4) | Projects scored E (4) | Project presentations (4) | Combined exams, higher than… (5) | Absences allowed, no more than… |
-|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|:---------:|
-| A | 18 | 4 | 2 | 2 | 90% on 4 | 3 |
-| A- | 17 | 4 | 1 | 2 | 85% on 4 | 4 |
-| B+ | 15✩ | 3 | 0 | 1 | 80% on 4 | 5 |
-| B | 14✩ | 2 | 0 | 1 | 75% on 4 | 6 |
-| C+ | 12✩ | 1 | 0 | – | 70% on 4 | 7 |
-| C | 10✩ | – | – | – | 65% on 3 | – |
-| D | 5 | – | – | – | 50% on 2 | – |
-| F | – | – | – | – | – | – |
-:::
-
-✩ A Satisfactory project can substitute for a complete exercise.
-
-**Exercises** are scored 2 (complete), 1 (needs revision), or 0 (missing or not assessable). Exercises can't be scored Excellent, and an exercise counts as complete in the grade bundles when it scores 2.
-
-**Projects** are assessed on this scale:
-
-- **E (3): Excellent.** All the parts of the project that apply to you are complete and successful. Mastery of the material.
-- **S (2): Satisfactory.** Satisfactory work with some minor errors, omissions, or misunderstandings.
-- **R (1): Revision needed.** Major parts of the project are missing, and/or the work has a serious conceptual or technical error. You can resubmit the parts that need revision.
-- **N (0): Not assessable.** A large part of the project is missing, so there is not enough material to grade.
-
-### Exercises
-
-**Exercises** put spatial data science into practice: they are where you develop your skills in R, programming, and working with spatial data. There are 20 chapter exercises, about two a week, and each goes with a chapter of the online textbook. Exercises are posted on Canvas with detailed instructions and must be submitted on Canvas by **5 pm Eastern** on the due date. To count toward your grade, an exercise must meet the specifications laid out in it. If your work doesn't meet the specifications, you'll get corrective feedback and an opportunity to resubmit it. Work turned in late can also be resubmitted.
-
-Most students need about 1 hour to complete an exercise, though some need longer. Scheduling 2 to 3 hours each week for exercises, on top of the reading, should give you enough time. If you finish early, use the extra time to practice with the software. The practice will make you more proficient later on!
-
-### Projects and presentations
-
-Four **projects** build on the skills from the exercises: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, with support from your **quad** (a group of three or four students who give each other support and feedback; see [Quads](#quads)), and each project has milestones along the way. All four projects count the same.
-
-Each project also has project presentations, and every student will have the opportunity to present at least twice. For an A in the class, you need at least 2 presentations. Presentations may be in front of the entire class, or they may be for smaller groups.
-
-For an A in the class, you also need all four projects at *Satisfactory* or better, with at least two at *Excellent*. A *Satisfactory* project is one where you meet the requirements for a solid project. An *Excellent* project is one that includes meeting the milestones and supporting your quad with meaningful feedback along the way. See the instructions in each project for more guidance!
+The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work, and the [Start Here](start-here.qmd) page has a video about quads.
 
 ### Learning experiments
 
 Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
 
-### Exams
+## Grading
 
-There are five **exams**, one at the end of each of Units 1 to 5. Each exam is on paper and takes the first 30 minutes of a class meeting. Bring a pen or pencil; no laptops or phones. Exams are graded in Gradescope, where you'll see your score and feedback; scores also go to Canvas. There is no written final exam; our final exam time is used for Project 4 presentations.
+This class uses ***specifications grading***: instead of points, each piece of work is checked against clear specifications, and your final grade comes from the **grade bundle** you complete. [How Grading Works](grading.qmd) explains the marks, revising, tokens, and late work, with short videos.
 
-Attendance at exams is mandatory. Exceptions are allowed only for University Approved Absences or allowances from the instructor given *before* the scheduled exam. Students who miss an exam will not receive points for that exam.
+| Component             | Total | How it's marked |
+|:----------------------|:-----:|:----------------|
+| Exercises             |  20   | 2 complete, 1 needs revision, 0 missing |
+| Projects              |   4   | E Excellent, S Satisfactory, R Revision needed, N Not assessable |
+| Project presentations |   2   | One in Projects 1 to 3 and one in Project 4, with your quad |
+| Exams                 |   5   | Percent score, on paper, 30 minutes |
 
-The grade bundles look at your combined exam scores (for example, an A needs higher than 90% on 4 of the 5 exams). For example, if you receive 100% on Exam 1 and Exam2 and 80% on Exam 3 and Exam 4, the average is 90%, which means that you've met the requirement. Students who score 90% or better on the first four exams do not need to take Exam 5.
+### Grade bundles {#grade-bundles}
 
-### Revising work
+{{< include _grade-bundles.qmd >}}
 
-Learning is a process, and nobody is perfect the first time. Being able to revise your work (within reason) and improve is a key part of the process, and knowing you can resubmit lowers the stress of learning. A project scored *Revision needed* can be resubmitted. A project scored *Satisfactory* can be resubmitted only if you met every milestone. Late work can be resubmitted too. You can resubmit up to **4 weeks after the work was first due** (2 tokens per resubmission). The window starts on the due date, not the day you turned the work in, so late work has less time left to revise.
+### Tokens and late work
 
-The course end date affects late work and revision deadlines: the late-work and 4-week revision windows can't run past the end of the course, so plan any late work or revisions near the end of the semester with that in mind.
+Every student starts with **1 token** and earns more with *Excellent* projects and by taking part in class. Tokens pay for late work, resubmissions (2 tokens each), and absences (3 tokens each).
 
-## Tokens
+- **Deadlines:** exercises and projects are due at **5 pm Eastern** on Canvas.
+- **Late work:** days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time.
+- **Revising:** you can resubmit work up to 4 weeks after it was first due.
+- **End of the semester:** nothing can be turned in late or resubmitted after **5 pm on Monday, April 26, 2027**. The one exception is Project 4, which is due at 8 am on April 28, the final exam time, and can't be late or resubmitted.
+- **Negative tokens:** you can go below zero, but at the end of the semester the work that used the most tokens stops counting until your balance is back to zero.
 
-Since most parts of the course are assessed against a rubric, it might feel stressful to strive for Satisfactory when the stakes of missing it seem high. To ease that stress, allow for flexibility, and above all to maximize opportunities for learning, every student starts the course with **1 virtual token** that can be exchanged for some leniency or a chance to revise. Your tokens are tracked in the Canvas gradebook, and there are lots of chances to earn more during the class.
-
-Tokens are not grades: **apart from attendance, you can't trade tokens for a better grade.**
-
-This one-minute video covers how you earn tokens and what you can spend them on.
-
-{{< video /videos/policy-tokens.mp4 title="Tokens in one minute" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Hi, I'm Dr. Parr. Tokens are how this class builds in flexibility. Here's how they work in one minute.
-
-Every student starts the semester with one token. You can check your balance anytime on the Canvas gradebook. You earn more by scoring Excellent on a project, coming to class and taking part in class activities, and by going above and beyond, like asking great questions or sharing something cool.
-
-You spend them to turn work in late after the four free days, to revise and resubmit work for two tokens, or to replace an absence for three tokens. Tokens aren't grades. Apart from attendance, you can't trade them for a better grade.
-
-And if your balance is negative at the end of the semester, the work that cost the most tokens stops counting. So if you have a lot of negative tokens, you should plan on doing extra assignments to make up for it. So plan ahead and your tokens will be there when life happens. If you have any questions about it, please let me know.
-
-</details>
-
-**Earn tokens by:**
-
-- Being in the course: every student starts with 1 token.
-- Getting an *Excellent* mark on a project. (Exercises can't be scored Excellent and don't earn tokens.)
-- Coming to class and participating: exit tickets on Mondays and Fridays, and Poll Everywhere on Wednesdays.
-- At the instructor's discretion: for example, asking questions or participating in class, bringing in relevant learning activities, or showing cool class-related things.
-
-**Use tokens to:**
-
-- Turn in an exercise or project late, at a varying cost in tokens (see below).
-- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after the work was first due, or the end of the semester if that comes first.
-- Replace an absence from class (3 tokens).
-- At the instructor's discretion, for example for poor behavior in extreme circumstances.
-
-### Late work {#late-work}
-
-The deadline for exercises and projects is **5 pm Eastern** on Canvas, in the right assignment upload. You can use tokens to turn work in late.
-
-This video walks through the late-work ladder below, with examples.
-
-{{< video /videos/policy-late-work.mp4 title="Late work and tokens" aspect-ratio="16x9" >}}
-
-<details>
-<summary>Read the transcript</summary>
-
-Life happens. Here's how late work works in my classes, in about two minutes.
-
-Every assignment and every project is due at 5 p.m. Eastern time, not midnight. 5 p.m. Turn it in on Canvas, make sure you upload the right assignment, and double check that the right file went up.
-
-If you need more time, here's the ladder. The first four days late are free: no tokens, no penalty. Days 5 to 7 cost two tokens. Days 8 to 10 cost four tokens. Days 11 to 13 cost eight tokens. And after 13 days, you can't turn that assignment in for the first time.
-
-So an assignment due Friday at 5 can come in as late as Tuesday at 5, no cost. Projects follow the same rules, but a late milestone holds up your quad's feedback and may impact your ability to get an Excellent score on those projects.
-
-Late work never lowers your grade; it only costs tokens. Late work can still be revised and resubmitted, but your window's smaller. Even if you were late, turn it in. It's always better than not turning it in at all.
-
-If work comes in late for any reason (bad connection, the wrong upload, a Canvas glitch), it's late. And that's exactly what tokens are for, to help you when your work is late.
-
-If you end the semester with negative tokens, the assignment that used the most tokens for late work or resubmission stops counting, starting with the biggest, until you're back to zero, meaning that negative tokens can impact your grade because you used them to turn things in late or resubmit work.
-
-The best way to save your tokens is to plan ahead, so they're there when you really need them. And if something serious is going on in your life, email me before the deadline and we'll figure it out together. I'm happy to help you out, and I'm here for your support.
-
-</details>
-
-The same rules apply to exercises and projects:
-
-- **Days 1 to 4 late: free.** There is no penalty for the first four days. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost.
-- **Days 5 to 7 late: 2 tokens.**
-- **Days 8 to 10 late: 4 tokens.**
-- **Days 11 to 13 late: 8 tokens.**
-- **After 13 days:** you can't turn in an assignment for the first time. (Work you already turned in can still be resubmitted.)
-
-There is no grade penalty for turning in work late, only a token cost, and late work can be resubmitted. You can and should turn in your work even if it is late: it's better to do so.
-
-If you turn in work late for any reason (a poor internet connection, the wrong submission site, Canvas issues), it is late. Tokens are there to give you flexibility. If you run out of tokens, late work won't count toward your final grade.
-
-### Negative tokens
-
-If you have negative tokens at the end of the semester, the assignments that used the most tokens for late work or resubmission won't count toward your final grade. They are removed, starting with the one that used the most tokens, until your balance is zero or positive. If you didn't use tokens for late work or resubmission, negative tokens won't affect your grade.
+The full rules are on [How Grading Works](grading.qmd#tokens).
 
 ## Attendance
 
-Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere, in-class assignments, or exit tickets on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page. The class works best when students are here!
+Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page.
 
-If you miss class for any reason, you are still responsible for what was covered. **Students are responsible for learning the material covered in class sessions**, including lecture material, discussions, assessments, and assignment requirements. If you miss a class, reach out to your classmates for details on what you missed.
+- **An absence** is a class where you don't turn in the exit ticket or answer Poll Everywhere during class.
+- **Absence limits** are part of the [grade bundles](#grade-bundles): for example, an A allows no more than 3 absences. C and below have no limit.
+- **You can replace an absence for 3 tokens.**
+- **University Approved Absences** (see the [Policies](policies.qmd) page): you get 3 tokens for each approved absence, which you can use to replace it.
+
+If you miss class for any reason, you are still responsible for what was covered, including lecture material, discussions, assessments, and assignment requirements. Reach out to your classmates for details on what you missed.
 
 ## Artificial intelligence (AI) use
 
@@ -516,34 +230,11 @@ Carolina students are expected to follow these AI guidelines:
 
 The [AI policy](ai-policy.qmd) page has examples of allowable and non-allowable uses of AI in this class.
 
-This video explains how you can and can't use AI in this class, and why.
+The [Start Here](start-here.qmd) page has a short video on how you can and can't use AI in this class, and why.
 
-{{< video /videos/policy-ai.mp4 title="AI in this class" aspect-ratio="16x9" >}}
+## Honor Code
 
-<details>
-<summary>Read the transcript</summary>
-
-Let's talk about AI, tools like ChatGPT, Claude, Gemini, and Copilot. Here's how you can and can't use them in this class, and why.
-
-In a 2026 Gallup survey of US employers, 68% said that critical thinking is very important in new hires. Only 30% said that about using AI tools, last of the eight skills they asked about. Employers can already write prompts. They want people who can look at an analysis, a map, or a block of code, and quickly tell whether it's right. You don't just need to know how to use AI, you need to be better than AI.
-
-So here's the rule for this class. AI should help you think, but not think for you.
-
-Some uses are allowed. Brainstorming project ideas after you've come up with your own, that's okay. Getting feedback on writing you've already drafted, making practice questions or flashcards, explaining a term or idea you're stuck on. Those are all good uses of AI. And tools recommended because of a disability. Always double check what AI tells you because it does make things up.
-
-Getting stuck on buggy code or a software tool that won't cooperate is a special case. First, spend 15 to 30 minutes trying it on your own. Read the error message, check your names, spelling, and settings. Go one step at a time and read the help pages. That struggle is how you learn. If you're still stuck after 30 minutes, then you may ask AI to explain the problem. Not to fix it for you, but to make sure you understand the fix.
-
-Other uses are not allowed. AI may not do your code for you, your GIS work, your writing, not even part of it. No AI agents or AI browsers should do the work for you. And don't use it to answer discussion prompts, design your presentations, summarize readings instead of reading them, or analyze your data for you. If AI does the work, you skip the learning, and I can't see what you understand.
-
-Three hard lines. Never use AI on an exam or a quiz. Never put personal or confidential data into it. And don't upload my slides, class materials, or your classmates' work without permission.
-
-When you do use AI, be open about it. Say that you used it, explain how, and cite it. Remember, you are always 100% responsible for what you turn in.
-
-If you're ever not sure whether something is allowed, just ask me. The full policy with lots of examples is on the AI policy page on the course website.
-
-Here's a disclaimer. AI tools were used in the production of this slide deck for proofreading and formatting. The accuracy and integrity of the data and insights presented, however, are the sole responsibility of me, the author.
-
-</details>
+All students are expected to follow the [UNC Honor Code](https://studentconduct.unc.edu/): don't lie, cheat, or steal in your academic work. What counts as cheating changes from one activity to another. In this class, talking through ideas and errors with your quad is encouraged, but writing code or text for someone else, copying theirs, or using AI beyond what the [AI policy](ai-policy.qmd) allows is not, and exams are always your own work. Follow the guidelines for each activity, and ask if you're unsure.
 
 ## Frequently asked questions
 
@@ -553,8 +244,8 @@ That's not really a question, but I hear it a lot from students who are nervous 
 **Is it okay to visit office hours?**\
 Yes! For any reason. Stop by to ask about the class, jobs, or life, or just to chat. Or just nerd out. Times and places are on the [Office Hours](office-hours.qmd) page.
 
-**What if I *almost* meet the requirements for the next grade bundle, like everything for a B except one exercise?**\
-Then you've earned a C, and there's nothing wrong with that. In some cases the instructor may consider a +/- grade (a C+ here), but don't count on it. The specifications are there for a reason.
+**What if I *almost* meet the requirements for a grade bundle, like everything for a B except one exercise?**\
+Then your grade is the highest row where you meet every requirement. In that example you'd have 13 exercises, which is enough for a C+, so you'd earn a C+. The specifications are there for a reason, so keep an eye on every column.
 
 **Can I really pick my grade and the work I want to do? Do I really not need to do everything?**\
 Yes! As long as your work is *Satisfactory* or *Excellent* by the specifications of each assignment, you're in good shape. If you're motivated for an A, you'll learn and do more. There's no reason anyone should fail this class, and those who want to learn the most can work toward an A.
