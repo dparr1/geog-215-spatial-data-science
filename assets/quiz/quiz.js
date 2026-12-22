@@ -260,6 +260,12 @@
       tone(ctx, { freq: 150, at: 0.19, dur: 0.38, type: "sawtooth", vol: 0.16, slideTo: 110 });
       tone(ctx, { freq: 78, at: 0.19, dur: 0.38, type: "square", vol: 0.06, slideTo: 55 });
     },
+    // A whoosh and a bright chime when the daily streak goes up.
+    streak(ctx) {
+      tone(ctx, { freq: 220, at: 0, dur: 0.35, type: "sawtooth", vol: 0.05, slideTo: 880 });
+      [[1046.5, 0.32], [1318.5, 0.42], [1568, 0.52]]
+        .forEach(([freq, at], i) => tone(ctx, { freq, at, dur: i === 2 ? 0.5 : 0.16, type: "triangle", vol: 0.18 }));
+    },
     // A short fanfare for finishing the quiz.
     finish(ctx) {
       [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36], [783.99, 0.52], [1046.5, 0.64]]
@@ -855,6 +861,7 @@
       const card = el("div", { class: "sds-q-card sds-q-done" }, `
         <h2>${headline}</h2>
         <p>You answered all ${n} questions correctly.</p>
+        <div class="sds-q-streak" hidden></div>
         <div class="sds-q-stats">
           <div class="sds-q-stat-score"><span class="n">${fmtScore(s.score)}</span><span class="l">points</span></div>
           <div><span class="n">${s.bestStreak}</span><span class="l">best streak</span></div>
@@ -875,6 +882,7 @@
       playSound("finish");
       if (!reduceMotion()) confetti(this.root);
       showLeaderboard(card.querySelector(".sds-q-board"), saved);
+      showStreak(card.querySelector(".sds-q-streak"), saved, (t) => this.announce(t));
     }
   }
 
@@ -925,6 +933,127 @@
     };
     render();
     box.hidden = false;
+  }
+
+  // ---- Daily streak ----------------------------------------------------------------
+  // Like Duolingo: how many days in a row the student has finished a quiz
+  // (Eastern time). After the first quiz of the day, the finish card shows the
+  // flame and the number rolling up from yesterday's streak to today's, with
+  // the last seven days as dots. Later quizzes the same day show a small,
+  // still line instead. On geog215.org the streak comes from Supabase
+  // (quiz_day_streak, section 15 of supabase/setup.sql); on daveparr.com,
+  // which has no sign-in, this browser keeps the quiz days itself.
+  const STREAK_KEY = "sds-quiz-days";
+  const MILESTONES = [7, 14, 30, 50, 100];
+
+  // Today's date in Chapel Hill (YYYY-MM-DD), whatever the student's time zone.
+  const easternDay = (date) => new Intl.DateTimeFormat("en-CA",
+    { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(date || new Date());
+  const addDays = (day, n) => {
+    const d = new Date(day + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+
+  // The same numbers as quiz_day_streak(), from days saved in this browser.
+  function localStreak() {
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem(STREAK_KEY) || "[]"); } catch (_) { days = []; }
+    if (!Array.isArray(days)) days = [];
+    const today = easternDay();
+    let todayCount = 0;
+    const counts = {};
+    for (const d of days) counts[d.day] = d.n;
+    counts[today] = (counts[today] || 0) + 1;
+    todayCount = counts[today];
+    const list = Object.keys(counts).sort();
+    try {
+      localStorage.setItem(STREAK_KEY, JSON.stringify(list.slice(-400).map((day) => ({ day, n: counts[day] }))));
+    } catch (_) { /* private browsing: the streak just isn't kept */ }
+    let best = 0, run = 0, prev = null;
+    for (const day of list) {
+      run = prev && addDays(prev, 1) === day ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = day;
+    }
+    return {
+      day_streak: run, best_day_streak: best, today_quizzes: todayCount, today,
+      recent_days: list.filter((d) => d > addDays(today, -7)),
+    };
+  }
+
+  async function getStreak(saved) {
+    const api = window.sdsProgress;
+    if (!api) return localStreak();          // daveparr.com: no sign-in
+    if (!api.streak) return null;            // an older sign-in gate
+    await saved;                             // count the quiz just finished
+    return api.streak().catch(() => null);
+  }
+
+  const FLAME_SVG = `<svg class="sds-q-flame" viewBox="0 0 64 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="sds-q-flame-out" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#e8590c"/><stop offset="1" stop-color="#ff922b"/></linearGradient>
+        <linearGradient id="sds-q-flame-in" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ffd43b"/><stop offset="1" stop-color="#fff3bf"/></linearGradient>
+      </defs>
+      <path class="sds-q-flame-outer" fill="url(#sds-q-flame-out)"
+        d="M32 2c4 14 22 22 22 44a22 22 0 0 1-44 0c0-10 5-17 10-22 0 8 3 12 7 13-2-13 2-25 5-35z"/>
+      <path class="sds-q-flame-inner" fill="url(#sds-q-flame-in)"
+        d="M32 38c2 7 12 11 12 22a12 12 0 0 1-24 0c0-6 3-9 6-12 0 4 2 6 4 6-1-6 0-11 2-16z"/>
+    </svg>`;
+
+  async function showStreak(box, saved, announce) {
+    if (!box) return;
+    const st = await getStreak(saved);
+    const n = st ? Number(st.day_streak) || 0 : 0;
+    if (!n || !box.isConnected) return;
+    const today = st.today || easternDay();
+    const best = Number(st.best_day_streak) || n;
+    const unit = (k) => k === 1 ? "day" : "days";
+
+    // Not the first quiz today: a small reminder only.
+    if (Number(st.today_quizzes) !== 1) {
+      box.className = "sds-q-streak sds-q-streak-small";
+      box.innerHTML = `${FLAME_SVG}<span><strong>${n}-${unit(1)} streak</strong> \u00b7 you've already kept it going today</span>`;
+      box.hidden = false;
+      return;
+    }
+
+    const recent = new Set(st.recent_days || []);
+    recent.add(today);
+    const dots = Array.from({ length: 7 }, (_, i) => {
+      const day = addDays(today, i - 6);
+      const name = new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+      const on = recent.has(day);
+      return `<li class="${on ? "is-on" : ""}${day === today ? " is-today" : ""}" style="--i:${i}">
+          <span class="sds-q-streak-dot">${on ? "\u2713" : ""}</span><span class="sds-q-streak-wd">${name.slice(0, 2)}</span></li>`;
+    }).join("");
+    const milestone = MILESTONES.includes(n);
+    const message = n === 1
+      ? "You started a daily streak! Finish a quiz tomorrow to keep it going."
+      : milestone ? `${n} days in a row. That\u2019s a milestone!`
+      : n === best ? `${n} days in a row: your longest streak yet!`
+      : `${n} days in a row. Come back tomorrow to make it ${n + 1}.`;
+    const said = `Daily streak: ${n} ${unit(n)}. ${message}`;
+    const short = `Daily streak: ${n} ${unit(n)}.`;
+
+    box.className = "sds-q-streak" + (milestone ? " is-milestone" : "");
+    box.innerHTML = `
+      <div class="sds-q-streak-main" aria-hidden="true">
+        ${FLAME_SVG}
+        <span class="sds-q-streak-num"><span class="sds-q-streak-old">${n - 1}</span><span class="sds-q-streak-new">${n}</span></span>
+      </div>
+      <p class="sds-q-streak-label" aria-hidden="true">day streak!</p>
+      <ol class="sds-q-streak-week" aria-hidden="true">${dots}</ol>
+      <p class="sds-q-streak-msg">${esc(message)}</p>
+      <p class="sds-sr-only">${esc(short)}</p>`;
+    box.hidden = false;
+    if (!reduceMotion()) {
+      box.classList.add("is-animating");
+      setTimeout(() => playSound("streak"), 450);
+    }
+    announce(said);
   }
 
   // ---- Celebration -----------------------------------------------------------------

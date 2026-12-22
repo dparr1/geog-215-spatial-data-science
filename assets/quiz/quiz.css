@@ -304,6 +304,83 @@
 .sds-q-stats .l { font-size: 0.82rem; color: var(--q-muted); }
 .sds-q-stats .sds-q-stat-score { border-color: var(--q-accent); }
 
+/* Daily streak on the finish card (Duolingo style): a flame, the number
+   rolling up from yesterday's streak, and the last seven days as dots. The
+   animations run only while .is-animating is set (not with reduced motion). */
+.sds-q-streak {
+  --q-flame: #c2410c;          /* 5.2:1 on white */
+  max-width: 26em; margin: 0 auto 20px; padding: 14px 16px 12px;
+  border: 2px solid #f59f00; border-radius: 16px;
+  background: linear-gradient(180deg, #fff8e6 0%, #ffffff 70%);
+}
+.sds-q-streak.is-milestone { border-color: #e8590c; box-shadow: 0 0 0 4px #ffe8cc; }
+.sds-q-streak-main { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.sds-q-flame { width: 58px; height: 72px; flex: none; transform-origin: 50% 90%; }
+.sds-q-streak-num {
+  display: inline-grid; overflow: hidden; height: 1.1em; line-height: 1.1;
+  font-size: 3.4rem; font-weight: 900; color: var(--q-flame); font-variant-numeric: tabular-nums;
+}
+.sds-q-streak-num > span { grid-area: 1 / 1; text-align: center; }
+.sds-q-streak-old { visibility: hidden; }
+.sds-q-done .sds-q-streak .sds-q-streak-label {
+  margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--q-flame); text-transform: lowercase;
+}
+.sds-q-streak-week {
+  list-style: none; display: flex; justify-content: center; gap: 6px; margin: 12px 0 8px; padding: 0;
+}
+.sds-q-streak-week li { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sds-q-streak-dot {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--q-border); background: var(--q-surface-2);
+  color: #fff; font-weight: 900; font-size: 0.9rem;
+}
+.sds-q-streak-week li.is-on .sds-q-streak-dot { background: #e8590c; border-color: #c2410c; }
+.sds-q-streak-week li.is-today .sds-q-streak-dot { box-shadow: 0 0 0 3px #ffd8a8; }
+.sds-q-streak-wd { font-size: 0.72rem; color: var(--q-muted); }
+.sds-q-done .sds-q-streak .sds-q-streak-msg { margin: 0; font-size: 0.92rem; color: #3d2b00; max-width: none; }
+
+/* Later quizzes the same day: one still line. */
+.sds-q-streak.sds-q-streak-small {
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  padding: 6px 14px; font-size: 0.92rem; color: #3d2b00;
+}
+.sds-q-streak-small .sds-q-flame { width: 20px; height: 25px; }
+.sds-q-streak-small strong { color: var(--q-flame); }
+
+.sds-q-streak.is-animating { animation: sds-q-streak-in 0.45s ease-out both; }
+.is-animating .sds-q-flame { animation: sds-q-ignite 0.7s 0.25s cubic-bezier(.3, 1.6, .5, 1) both,
+                                        sds-q-flicker 1.6s 1s ease-in-out infinite; }
+.is-animating .sds-q-flame-inner { animation: sds-q-flicker-in 0.9s 1s ease-in-out infinite; transform-origin: 50% 95%; }
+.is-animating .sds-q-streak-old { visibility: visible; animation: sds-q-roll-out 0.45s 0.9s ease-in both; }
+.is-animating .sds-q-streak-new { animation: sds-q-roll-in 0.6s 0.9s cubic-bezier(.3, 1.5, .5, 1) both; }
+.is-animating .sds-q-streak-num { animation: sds-q-num-pop 0.5s 1.35s ease-out both; }
+.is-animating .sds-q-streak-label { animation: sds-q-fade-up 0.4s 1.3s ease-out both; }
+.is-animating .sds-q-streak-week li { animation: sds-q-fade-up 0.3s calc(0.2s + var(--i) * 0.07s) ease-out both; }
+.is-animating .sds-q-streak-week li.is-today .sds-q-streak-dot {
+  animation: sds-q-dot-fill 0.5s 1.45s ease-out both;
+}
+.is-animating .sds-q-streak-msg { animation: sds-q-fade-up 0.4s 1.7s ease-out both; }
+.is-animating.is-milestone { animation: sds-q-streak-in 0.45s ease-out both, sds-q-glow 1.2s 1.5s ease-in-out 2; }
+
+@keyframes sds-q-streak-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@keyframes sds-q-ignite {
+  0% { opacity: 0; transform: scale(0.2) rotate(-12deg); }
+  60% { opacity: 1; transform: scale(1.25) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+@keyframes sds-q-flicker { 50% { transform: scale(1.04, 0.97) rotate(-2deg); } }
+@keyframes sds-q-flicker-in { 50% { transform: scale(0.9, 1.08); } }
+@keyframes sds-q-roll-out { to { transform: translateY(-110%); opacity: 0; } }
+@keyframes sds-q-roll-in { from { transform: translateY(110%); opacity: 0; } }
+@keyframes sds-q-num-pop { 40% { transform: scale(1.25); } }
+@keyframes sds-q-fade-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sds-q-dot-fill {
+  0% { background: var(--q-surface-2); border-color: var(--q-border); color: transparent; transform: scale(1); }
+  50% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes sds-q-glow { 50% { box-shadow: 0 0 0 10px #ffd8a8; } }
+
 /* Weekly leaderboard on the finish card (top 10 in the class, week ends Friday) */
 .sds-q-board {
   max-width: 26em; margin: 0 auto 20px; padding: 14px 16px 12px;

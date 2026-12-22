@@ -450,6 +450,13 @@
         <strong>Unit quiz</strong> column is the total for that unit's quizzes (separate from its chapters). <strong>Best streak</strong> is the most
         right answers in a row in any one quiz. Quizzes taken before scoring was added count 100 per right
         answer and &minus;100 per wrong one, with no streak bonus.</p>
+      <p class="hint"><strong>Daily streak</strong> is how many days in a row (Eastern time) the student has
+        finished at least one chapter or unit quiz, as students see it after their first quiz of the day. It stays
+        alive through the day after their last quiz day, so a streak shown here can still grow today.
+        <strong>Longest daily streak</strong> is their best run this term; <strong>Quiz days</strong> counts every day
+        with a finished quiz. Hover over a streak for the last quiz day.</p>
+      <p class="msg error" id="streaks-msg" hidden>Daily streaks need section 15 of supabase/setup.sql. Run it in the
+        Supabase SQL Editor, then Refresh.</p>
       <div class="table-wrap">
         <table>
           <thead id="scores-head"></thead>
@@ -945,6 +952,7 @@
   const state = {
     roster: [], activity: [], pages: [], quiz: [], code: [], titles: {},
     cq: [], cqQuestions: [],   // chapter quizzes: per student and chapter, per question
+    dayStreaks: {}, dayStreaksMissing: false,   // daily quiz streaks by roster code (section 15)
     // One student's quiz answers / code runs, loaded when picked: { code, rows }
     quizFor: null, codeFor: null,
     questions: [],   // every question for the course and term (all statuses)
@@ -1107,7 +1115,7 @@
     loadDemo();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
-        videos, videoViews, consents, consentVersion] = await Promise.all([
+        videos, videoViews, consents, consentVersion, dayStreaks] = await Promise.all([
         rpc("admin_roster", scopeArgs()),
         rpc("admin_activity", scopeArgs({ p_limit: 500 })),
         rpc("admin_pages", scopeArgs()),
@@ -1129,6 +1137,8 @@
         // Consent needs section 14 of setup.sql (same idea).
         rpc("admin_consents", scopeArgs()).catch((e) => ({ error: e.message })),
         rpc("admin_consent_version", { p_course: scope.course || null }).catch(() => null),
+        // Daily streaks need section 15 of setup.sql; until then the columns show dashes.
+        rpc("admin_quiz_day_streaks", scopeArgs()).catch(() => null),
       ]);
       state.roster = roster || [];
       state.activity = activity || [];
@@ -1150,6 +1160,9 @@
       state.consentError = consents && consents.error ? consents.error : "";
       state.consents = Array.isArray(consents) ? consents : [];
       state.consentVersion = consentVersion || null;
+      state.dayStreaksMissing = !Array.isArray(dayStreaks);
+      state.dayStreaks = {};
+      (dayStreaks || []).forEach((r) => { state.dayStreaks[r.code] = r; });
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
@@ -2101,9 +2114,23 @@
     return n < 0 ? `<span style="color:var(--danger)">${fmtScore(n)}</span>` : `<strong>${fmtScore(n)}</strong>`;
   }
 
+  // Daily quiz streak columns (section 15 of setup.sql): the current streak with
+  // a flame when it's still alive, the longest one, and the number of quiz days.
+  function dayStreakCells(code) {
+    const d = state.dayStreaks[code];
+    const dash = '<span class="muted-dash">–</span>';
+    if (!d) return `<td class="num">${dash}</td><td class="num">${dash}</td><td class="num">${dash}</td>`;
+    const n = Number(d.day_streak) || 0;
+    const last = d.last_quiz_day ? "Last quiz day: " + fmtDay(d.last_quiz_day, true) : "";
+    return `<td class="num" title="${esc(last)}">${n ? `<strong>${n}</strong> \u{1F525}` : "0"}</td>
+        <td class="num">${Number(d.best_day_streak) || 0}</td>
+        <td class="num">${Number(d.quiz_days) || 0}</td>`;
+  }
+
   // Leaderboard: every student, highest total first, with a column per chapter.
   function renderScores() {
     const note = $("scores-note").value;
+    $("streaks-msg").hidden = !state.dayStreaksMissing;
     const chs = chapters();
     const byStudent = {};
     state.cq.forEach((r) => { (byStudent[r.code] ||= {})[r.chapter] = r; });
@@ -2117,7 +2144,10 @@
 
     $("scores-head").innerHTML = `<tr><th class="num" data-sort-first="asc">Rank</th><th>Student</th><th class="num">Total</th>` +
       chs.map((c) => `<th class="num${c.unit ? " unit-quiz" : ""}">${esc(c.title)}</th>`).join("") +
-      `<th class="num">Quizzes finished</th><th class="num">Best streak</th></tr>`;
+      `<th class="num">Quizzes finished</th><th class="num">Best streak</th>` +
+      `<th class="num" title="Days in a row, up to today or yesterday, with at least one finished quiz (Eastern time)">Daily streak</th>` +
+      `<th class="num" title="Most days in a row with at least one finished quiz">Longest daily streak</th>` +
+      `<th class="num" title="Days with at least one finished quiz">Quiz days</th></tr>`;
 
     // Ties share a rank (1, 2, 2, 4); students with no answers get none.
     let rank = 0, prev = null;
@@ -2133,8 +2163,9 @@
         }).join("") + `
         <td class="num">${Number(r.s.cq_completed)}</td>
         <td class="num">${r.answered ? r.bestStreak : "–"}</td>
+        ${dayStreakCells(r.s.code)}
       </tr>`;
-    }).join("") : `<tr><td colspan="${chs.length + 5}" class="empty">No students yet.</td></tr>`;
+    }).join("") : `<tr><td colspan="${chs.length + 8}" class="empty">No students yet.</td></tr>`;
   }
 
   // ---- Weekly quiz -----------------------------------------------------------
