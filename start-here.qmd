@@ -1,0 +1,190 @@
+# Start Here {.unnumbered}
+
+```{=html}
+<!--
+  Course intro videos and the full core principles. Split out of
+  syllabus.qmd in Dec 2026 to keep the syllabus short. The grading, tokens,
+  and late-work videos are on grading.qmd. Video files are in videos/
+  (ids = file names, used by the viewing tracker).
+-->
+```
+
+Welcome to GEOG 215! Watch these short videos before the first week of class. Each video has captions, and its transcript is below it. The [Syllabus](syllabus.qmd) has the official course details, and [How Grading Works](grading.qmd) has the grading, token, and late-work rules, with their own videos.
+
+## Welcome to GEOG 215
+
+A short welcome from Dr. Parr about what this class is about, how a week runs, and where to find everything.
+
+{{< video /videos/intro-welcome.mp4 title="Welcome to GEOG 215" aspect-ratio="16x9" >}}
+
+<details>
+<summary>Read the transcript</summary>
+
+Hi, I'm Dr. Parr, and welcome to GEOG 215, Introduction to Spatial Data Science. In the next two minutes, I'll tell you what this class is about, how it runs, and why I think you're going to enjoy it.
+
+Almost every question that matters happens somewhere. Which neighborhoods get the hottest in summer? Where are the food deserts in North Carolina? Is that a cluster of cases real or just chance? Spatial data is how we answer questions like these, with data tied to places on Earth.
+
+In this class, you'll learn to write code in R, even if you've never coded before, clean up and reshape real data, make maps that tell a story, and test whether the patterns you see on a map are real.
+
+This course has six units. Each one goes with part of our free online textbook. We start with R, and then move into the tidyverse. Then maps, spatial analysis, and statistics, and we finish with where you can go next.
+
+Here's how a week works. Mondays and Fridays are screen-free. We talk, sketch, and work through problems together. Wednesday is lab day. Bring your laptop and we code together. And then exams are short, 30 minutes and on paper.
+
+Over the semester, you'll do 20 short exercises, four projects on questions you choose, and five short exams. And you won't do it alone. You'll be in a quad, a team of classmates who can support you and support each other all semester.
+
+If you're thinking, "I'm not really a computer person," I hear that a lot. In my experience, nearly every student who sticks with it can do this work. Ask questions, come to office hours, and keep going.
+
+You'll find everything on Canvas, our Teams site, and our textbook website, geog215.org. And my office hours are open for any reason at all. Come by and chat. I encourage every student to come by at least once during the semester.
+
+Next, watch the short videos on grading, late work, and AI. I'm really glad you're here. See you in class.
+
+</details>
+
+## Your online textbook
+
+A tour of the online textbook: signing in, finding your way around a chapter, live R code, key terms, asking a question about a sentence, quizzes, and reading settings.
+
+{{< video /videos/intro-textbook.mp4 title="Your online textbook" aspect-ratio="16x9" >}}
+
+<details>
+<summary>Read the transcript</summary>
+
+Our textbook isn't a book you can buy. It's a free interactive website built for this class at geog215.org. In the next four minutes, I'll show you how to get around it and the features that will save you time.
+
+Go to geog215.org on your browser and open the textbook. You'll sign in with the email address that's on the class list. You'll get an email with a sign-in link and a six-digit code. You can use either one to log in. If you have any trouble, reach out to me and let me know. And then the first time you log in, you'll see a consent form that explains what course data this site keeps. No grades are kept on the site.
+
+Every page has the same layout. The sidebar on the left lists every unit and chapter. It's the table of contents. The outline on the right lists every section of the page that you're currently reading and helps you navigate through the page. And the search box at the top finds any word or function in the book.
+
+Read the chapters in order because each one builds on the last. Every unit opens with a short page about what's coming. And every chapter tells you how long it takes to read so you can plan your week.
+
+Every chapter follows the same pattern. There are learning objectives at the top. They make a great checklist when you review for an exam. "Think about it" boxes ask you to pause and consider a question to check your understanding. And "Check your understanding" questions let you test yourself as many times as you like. And each chapter ends with a summary and exercise and further readings.
+
+Here's my favorite feature. Many code boxes are live. If you press Run Code, real R runs right in your web browser. Nothing to install. Change the code and run it again. Break it on purpose and read the error message. That's a great way to learn. And click the copy button to put the code on your clipboard, ready for RStudio, where you'll do your exercises.
+
+Key terms have a dotted line underneath the first time they show up in a section. You can hover over a key term, tap it, or reach it with the Tab key, and you'll see a short definition. Every term is also collected in the glossary at the end of the book.
+
+Stuck on a sentence? If you highlight it, you can ask a question. An "Ask a question" button will show up. Your question goes straight to the course staff. And you'll find the answer under "My questions" in the bottom right corner of the page.
+
+After each chapter, take its quiz. Quizzes are practice, so take them as many times as you like. And Units 1 to 5 also end with a unit quiz for review for the exams. Our dragon reacts to every answer and cheers you on. And each week, the top ten quiz scores go on a leaderboard. You show up as "a classmate" unless you choose to show your name. But why not? Be proud of your achievement.
+
+The book is in a font called Atkinson Hyperlegible, a font designed so that letters like capital I, a lowercase l, and the number 1 are hard to mix up. But you can change it. The Aa button next to the search lets you pick Lexend, a book serif, or OpenDyslexic, whichever is easiest for you to read. You can also change the text size, and your choices are saved for next time.
+
+And add the site to your phone's home screen. It opens like an app with its own GEOG 215 icon. Pages you've already read even work without internet. And if you'd rather read it on paper, there's a PDF of the whole book without the live code and quizzes.
+
+The site also has the syllabus; the day-to-day schedule, which you can add to your own calendar; office hours for members of the staff; and appendices on managing your files and fixing the most common R problems.
+
+So read a little before every class. Run the code, take the quiz, and ask when you're stuck. See you at geog215.org.
+
+</details>
+
+## Our core principles
+
+This class is built around four core principles. This video explains them and what they look like day to day.
+
+{{< video /videos/policy-core-principles.mp4 title="Our core principles" aspect-ratio="16x9" >}}
+
+<details>
+<summary>Read the transcript</summary>
+
+Hi, I'm Dr. Parr. This class runs on four principles. They shape everything from how I grade to how we spend class time.
+
+They are learning over grades, process over product, curiosity over content, and collaboration over individual effort. Notice each one says "over," not "instead of." The second thing still matters. The first thing comes first.
+
+First, learning over grades. A grade is a snapshot of one semester. What you learn stays with you for life. So focus on mastering the ideas, not chasing points. In return, my feedback will tell you how to improve, and mistakes are treated as normal steps, not final verdicts.
+
+Second, process over product. There's no such thing as a perfect first try. What matters is getting better at how you approach a problem: how you troubleshoot, and how you think through a workflow. So when you're stuck, we won't just hand you the answer. We'll walk through it with you so you're your own problem solver, and your problem solving gets stronger.
+
+The third aspect is curiosity over content. "Why" is the most important letter in the alphabet. Bring your own questions, the places, the topics you care about, into your work. And there are no dumb questions here. We'll leave room for that. We'll leave room in class for your questions.
+
+And fourth, collaboration over individual effort. Nobody masters complex tools alone. Treat your classmates as collaborators, not competitors. Work through problems together and share what you figure out. And you should never feel like you're struggling alone. Asking for help is normal and expected here.
+
+Here's what it looks like day to day. Come prepared with the reading done so class can be about the why. You spend class time thinking, talking, and critiquing together. And we do hands-on work side by side, so help is right there when you need it.
+
+These principles are a promise that goes both ways: what I expect from you, and what you can expect from me, the TAs, and the ULAs. Let's make a great semester together.
+
+</details>
+
+**Our Core Principles**
+
+- **Learning Over Grades:** Grades are, at best, a snapshot of your work in a single semester, whereas genuine learning is a lifelong process of growth and understanding. Prioritize mastering the concepts over chasing points.
+- **Process Over Product:** There is no such thing as perfection in technical work. Focus on refining how you approach problems, debug errors, and think through workflows, not just on the final output.
+- **Curiosity Over Content:** Facts and technical methods matter, but a willingness to ask meaningful, deep questions matters more. *Why* is the most important letter in the alphabet: bring your curiosity to every dataset and problem.
+- **Collaboration Over Individual Effort:** Nobody masters complex tools alone, and the greatest purpose in a learning community is to make each other stronger. Reach out to your peers and your faculty early and often.
+
+**Expectations for Students**
+
+- **Arrive Prepared to Build:** Because our sessions focus on active inquiry rather than passive lectures, complete the readings and pre-class preparation before walking in. Coming ready lets us spend our time exploring *why* things work and supporting one another.
+- **Honor "Screens-Down" Time:** Understanding technology includes knowing when to step away from it. Mondays and Fridays are screen-free: during conceptual discussions, problem-framing, and peer critiques, laptops close and phones go away so we can think clearly and connect face-to-face. Wednesdays are for building in code together.
+- **Lift Up Your Peers:** Treat your classmates as collaborators, not competitors. Talk through bugs together, share discoveries out loud, and invest in helping the people around you succeed.
+- **Make the Work Personal:** Technical tools come alive when you connect them to questions you genuinely care about. Bring your own perspective, local observations, and curiosity into our exercises so your work reflects what matters to you.
+
+**Expectations for Professor Parr and the Teaching Assistants**
+
+- **Feedback That Fuels Growth (Learning Over Grades):** You will receive actionable, timely feedback focused on helping you understand *how* to improve, not just a number attached to a rubric. We treat mistakes, broken code, and early drafts as normal steps in learning rather than permanent verdicts on your ability.
+- **Coaching Over Fixing (Process Over Product):** When you get stuck, we will not simply hand you the corrected code or the final answer. Instead, we will walk through your workflow with you, ask diagnostic questions, and model how to debug and reason through complex problems so your problem-solving process grows stronger.
+- **Welcoming Your Questions (Curiosity Over Content):** There are no "dumb" or off-script questions here. We commit to honoring your curiosity, explaining the *why* behind technical methods, and leaving room in class to explore questions that connect to your own interests and real-world observations.
+- **Accessible, Human Support (Collaboration Over Individual Effort):** You should never feel like you are struggling alone. Your professor and TAs will maintain approachable office hours, respond reliably to messages, and actively foster a classroom culture where asking for help is normalized and respected.
+
+## Your quad
+
+What a quad is, the four support roles, the one firm line on helping, and how quad presentations work. The [Quad Handbook](quad-handbook.qmd) has the details.
+
+{{< video /videos/policy-quads.mp4 title="Your quad" aspect-ratio="16x9" >}}
+
+<details>
+<summary>Read the transcript</summary>
+
+Hi, I'm Dr. Parr. In this class, you'll do projects inside a quad. Here's what that means.
+
+A quad is a team of four classmates, sometimes three, that I put together before the first project. Now, every project that you work on is your own project: your question, your analysis, your writing. We won't be doing group projects. But your quad is your support team. They give you feedback at every milestone, they help you get unstuck, and they will also present with you.
+
+Why quads? Because people who work with maps and data rarely work alone. They check each other's work, critique each other's maps and graphs, and rehearse each other's talks, and explaining someone else's analysis is one of the best tests of whether you understand your own.
+
+On each project, everyone takes one support role, and the roles rotate so you can try them all. The facilitator runs check-ins and keeps the quad on schedule. The technical reviewer checks that everyone's code or workflow runs. The design reviewer gives feedback on graphs and maps, and the presentation coach runs the rehearsal and times the talks.
+
+There's one firm line. Helping is great. Talk through ideas, look at an error message together, comment on a draft, but doing someone else's work isn't. Never do a teammate's code, GIS work, or writing, and never copy theirs.
+
+When it's your quad's turn to present, I will draw one member of the quad at random, and that person will present their own project. But everyone else will also be ready to answer questions about their teammates' projects. At least you should know them well enough that you can answer that question.
+
+If your quad isn't working, talk about it at your next check-in. Write down what you agreed, and if it still isn't fixed, come see me. Asking for help is never penalized. And it's normal that some groups have trouble, and that's okay. That's part of learning.
+
+The Quad Handbook is on Canvas, and it's on our course website. I can't wait to see what you can do. I'm excited.
+
+</details>
+
+## AI in this class
+
+How you can and can't use AI in this class, and why. The [AI policy](ai-policy.qmd) page has the full policy with examples.
+
+{{< video /videos/policy-ai.mp4 title="AI in this class" aspect-ratio="16x9" >}}
+
+<details>
+<summary>Read the transcript</summary>
+
+Let's talk about AI, tools like ChatGPT, Claude, Gemini, and Copilot. Here's how you can and can't use them in this class, and why.
+
+In a 2026 Gallup survey of US employers, 68% said that critical thinking is very important in new hires. Only 30% said that about using AI tools, last of the eight skills they asked about. Employers can already write prompts. They want people who can look at an analysis, a map, or a block of code, and quickly tell whether it's right. You don't just need to know how to use AI, you need to be better than AI.
+
+So here's the rule for this class. AI should help you think, but not think for you.
+
+Some uses are allowed. Brainstorming project ideas after you've come up with your own, that's okay. Getting feedback on writing you've already drafted, making practice questions or flashcards, explaining a term or idea you're stuck on. Those are all good uses of AI. And tools recommended because of a disability. Always double check what AI tells you because it does make things up.
+
+Getting stuck on buggy code or a software tool that won't cooperate is a special case. First, spend 15 to 30 minutes trying it on your own. Read the error message, check your names, spelling, and settings. Go one step at a time and read the help pages. That struggle is how you learn. If you're still stuck after 30 minutes, then you may ask AI to explain the problem. Not to fix it for you, but to make sure you understand the fix.
+
+Other uses are not allowed. AI may not do your code for you, your GIS work, your writing, not even part of it. No AI agents or AI browsers should do the work for you. And don't use it to answer discussion prompts, design your presentations, summarize readings instead of reading them, or analyze your data for you. If AI does the work, you skip the learning, and I can't see what you understand.
+
+Three hard lines. Never use AI on an exam or a quiz. Never put personal or confidential data into it. And don't upload my slides, class materials, or your classmates' work without permission.
+
+When you do use AI, be open about it. Say that you used it, explain how, and cite it. Remember, you are always 100% responsible for what you turn in.
+
+If you're ever not sure whether something is allowed, just ask me. The full policy with lots of examples is on the AI policy page on the course website.
+
+Here's a disclaimer. AI tools were used in the production of this slide deck for proofreading and formatting. The accuracy and integrity of the data and insights presented, however, are the sole responsibility of me, the author.
+
+</details>
+
+## Next
+
+- Read the [Syllabus](syllabus.qmd), especially the grade bundles.
+- Watch the grading, tokens, and late-work videos on [How Grading Works](grading.qmd).
+- Look over the [Schedule](schedule.qmd) and the [Checklist](checklist.qmd).
