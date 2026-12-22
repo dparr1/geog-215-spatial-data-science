@@ -57,6 +57,10 @@
 --      and whenever the privacy policy version changes, the site asks them to
 --      agree or to use the PDF textbook instead. Nothing is recorded for them
 --      until they agree; the admin page's Consent tab shows who has.
+--  15. Daily quiz streaks (section 15): how many days in a row each student
+--      has finished a quiz (Eastern time). The quiz page shows the streak with
+--      an animated number after the first quiz of the day; the admin page's
+--      Quiz scores tab shows everyone's.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -4027,6 +4031,133 @@ drop trigger if exists sds_delete_consents on public.roster;
 create trigger sds_delete_consents
   after delete on public.roster
   for each row execute function public.sds_delete_consents();
+
+-- 15. Daily quiz streaks -----------------------------------------------------------
+-- Like Duolingo: a student's daily streak is how many days in a row they have
+-- finished at least one chapter or unit quiz. Days are Eastern time
+-- (America/New_York). A streak is still alive until the end of the day after
+-- the last quiz day, so a 5-day streak shows 5 all of the next day, and
+-- becomes 6 when they finish a quiz that day; a day with no finished quiz ends
+-- it. Each course and term has its own streaks. When a student finishes their
+-- first quiz of the day, the quiz page shows the new streak with an animated
+-- number (assets/quiz/quiz.js). The admin page's Quiz scores tab shows every
+-- student's current and longest streak. Nothing new is stored: streaks are
+-- worked out from chapter_quiz_sessions.completed_at.
+
+create index if not exists chapter_quiz_sessions_completed_idx
+  on public.chapter_quiz_sessions (course, term, user_id, completed_at)
+  where completed_at is not null;
+
+-- Every student's day streaks for one course and term, or for one student
+-- when p_user is given (internal: the two functions below check who is asking
+-- first). Only students who have finished at least one quiz get a row.
+create or replace function public.quiz_day_streaks(p_course text, p_term text, p_user uuid default null)
+returns table (
+  user_id uuid, day_streak integer, best_day_streak integer, quiz_days integer,
+  last_quiz_day date, today_quizzes integer, recent_days date[]
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with today as (
+    select (now() at time zone 'America/New_York')::date as t
+  ),
+  days as (
+    select s.user_id, (s.completed_at at time zone 'America/New_York')::date as d, count(*)::int as n
+    from public.chapter_quiz_sessions s
+    where s.course = p_course and s.term = p_term and s.completed_at is not null
+      and (p_user is null or s.user_id = p_user)
+    group by 1, 2
+  ),
+  -- Days in a row share the same day minus their row number.
+  runs as (
+    select x.user_id, min(x.d) as first_d, max(x.d) as last_d, count(*)::int as len
+    from (select dd.*, dd.d - (row_number() over (partition by dd.user_id order by dd.d))::int as grp
+          from days dd) x
+    group by x.user_id, x.grp
+  )
+  select u.user_id,
+         coalesce((select r.len from runs r cross join today
+                   where r.user_id = u.user_id and r.last_d >= today.t - 1), 0),
+         (select max(r.len) from runs r where r.user_id = u.user_id),
+         (select count(*)::int from days dd where dd.user_id = u.user_id),
+         (select max(dd.d) from days dd where dd.user_id = u.user_id),
+         coalesce((select dd.n from days dd cross join today
+                   where dd.user_id = u.user_id and dd.d = today.t), 0),
+         (select coalesce(array_agg(dd.d order by dd.d), '{}') from days dd cross join today
+          where dd.user_id = u.user_id and dd.d > today.t - 7)
+  from (select distinct dd.user_id from days dd) u;
+$$;
+
+revoke all on function public.quiz_day_streaks(text, text, uuid) from public, anon, authenticated;
+
+-- The signed-in student's own streak in their current enrollment for the
+-- course: day_streak (today included), best_day_streak, today_quizzes (quizzes
+-- finished today; 1 right after the first one), recent_days (quiz days in the
+-- last 7, for the week of dots) and today (Eastern). No row for instructors,
+-- guests, or anyone who isn't an active student of the course.
+create or replace function public.quiz_day_streak(p_course text default null)
+returns table (
+  day_streak integer, best_day_streak integer, quiz_days integer,
+  today_quizzes integer, recent_days date[], today date
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  return query
+    select coalesce(k.day_streak, 0), coalesce(k.best_day_streak, 0), coalesce(k.quiz_days, 0),
+           coalesce(k.today_quizzes, 0), coalesce(k.recent_days, '{}'::date[]),
+           (now() at time zone 'America/New_York')::date
+    from (select 1) one
+    left join public.quiz_day_streaks(v_course, v_term, auth.uid()) k on true;
+end;
+$$;
+
+revoke all on function public.quiz_day_streak(text) from public, anon;
+grant execute on function public.quiz_day_streak(text) to authenticated;
+
+-- Admin page, Quiz scores tab: every student's day streaks (by roster code)
+-- in the course, for one term or every term when p_term is null.
+create or replace function public.admin_quiz_day_streaks(p_course text default null, p_term text default null)
+returns table (
+  code text, day_streak integer, best_day_streak integer, quiz_days integer, last_quiz_day date
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, k.day_streak, k.best_day_streak, k.quiz_days, k.last_quiz_day
+    from (select distinct r0.course, r0.term from public.roster r0
+          where r0.course = any (v_courses) and (p_term is null or r0.term = p_term)) ct
+    cross join lateral public.quiz_day_streaks(ct.course, ct.term) k
+    join public.roster r on r.user_id = k.user_id and r.course = ct.course and r.term = ct.term;
+end;
+$$;
+
+revoke all on function public.admin_quiz_day_streaks(text, text) from public, anon;
+grant execute on function public.admin_quiz_day_streaks(text, text) to authenticated;
 
 -- Everyday tasks (the admin page at geog215.org/admin/ does most of these) --
 --

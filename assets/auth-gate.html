@@ -222,7 +222,16 @@
     if (error) throw error;
     return data;
   }
-  window.sdsProgress = { record, leaderboard, showName };
+  // streak() is the student's daily quiz streak in this course (days in a row
+  // with a finished quiz, Eastern time; section 15 of supabase/setup.sql), or
+  // null for guests, instructors, or when it can't be loaded.
+  async function streak() {
+    if (!sb || demo || !tracking) return null;
+    const { data, error } = await sb.rpc("quiz_day_streak", { p_course: SDS_COURSE });
+    if (error) { console.warn("Streak not loaded:", error.message); return null; }
+    return (data && data[0]) || null;
+  }
+  window.sdsProgress = { record, leaderboard, showName, streak };
 
   const clean = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 

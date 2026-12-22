@@ -33,6 +33,7 @@ only (never instructors) through `assets/auth-gate.html`:
 | Pages opened | `page_progress` | A student opens a page. |
 | Chapter quizzes | `chapter_quiz_sessions`, `chapter_quiz_answers` | A student answers a question on a chapter quiz page (see `quizzes/README.md`). Each run through a quiz is a session, with its correct answers, incorrect answers, how many questions were right on the first try, and its score (+100 per right answer plus a 10-point bonus for each right answer in a row before it, -100 per wrong answer; worked out in `record_chapter_quiz_answer`). The second table keeps each student's totals for each question. |
 | Weekly quiz leaderboard | (none; reads `chapter_quiz_sessions`) | When a student finishes a quiz, `quiz_week_leaderboard` gives the quiz page the top ten weekly scores in their course and term (weeks run Saturday to Friday, Chapel Hill time; a quiz counts in the week it was started). Students appear under made-up leaderboard names such as "Swift Meridian" (`sds_quiz_nickname`), never their real names, because quiz scores are education records under FERPA. `admin_quiz_week` gives the admin page's **Weekly quizzes** tab every student's scores for a week, with real names and leaderboard names. Section 5d of `setup.sql`. |
+| Daily quiz streaks | (none; reads `chapter_quiz_sessions`) | When a student finishes their first quiz of the day, `quiz_day_streak` gives the quiz page how many days in a row (Eastern time) they have finished at least one chapter or unit quiz, and the quiz page shows it with an animated flame and number, Duolingo style. `admin_quiz_day_streaks` adds **Daily streak**, **Longest daily streak** and **Quiz days** columns to the admin page's **Quiz scores** tab. Section 15 of `setup.sql`. |
 | Self-check quiz answers | `quiz_responses` | A student picks or types an answer to a webexercises question (`mcq()`, `torf()`, `fitb()`, `longmcq()`). Typed answers are saved when they leave the box or stop typing for 2 seconds. It keeps the latest answer, the number of attempts, and whether they got it right at least once. |
 | Code runs | `code_runs` | A student runs a webR cell with **Run Code** or Shift/Ctrl+Enter. Cells that run by themselves when the page loads don't count. It keeps the number of runs, how many ended in an R error, and the code as they last ran it. |
 
@@ -177,7 +178,7 @@ course, and one with `courses = '{geog370}'` sees only GEOG 370.
 | **Add students** | Paste one student per line as `Name, email` (comma or tab, so two columns pasted from a spreadsheet or Canvas export work too), plus the term (required) and an optional group such as a section. They're added to the course picked in the header. Emails already on that course and term are skipped. Added students can sign in straight away, including students who already have an account from another term or class. |
 | **Activity** | The latest page opens, for everyone or one student. |
 | **Pages** | How many students have opened each page. |
-| **Quiz scores** | A leaderboard of chapter quiz points: each student's rank, total score, score for each chapter, quizzes finished and best streak, highest total first. Filter by group. Click a name to see that student on the Chapter quizzes tab. |
+| **Quiz scores** | A leaderboard of chapter quiz points: each student's rank, total score, score for each chapter, quizzes finished, best streak and daily quiz streak, highest total first. Filter by group. Click a name to see that student on the Chapter quizzes tab. |
 | **Weekly quizzes** | Every student's quiz points for one week (Saturday to Friday), with a column per quiz taken that week, quizzes started and finished, best streak and last quiz. Pick the week (the current week by default) and a group. Shows each student's leaderboard name, the only name other students see on the weekly top-ten leaderboard after a quiz. Export to CSV. GEOG 370's admin page only, for now. |
 | **Chapter quizzes** | Results from the quiz page after each chapter, for everyone or one student, and for all chapters or one. **Correct** and **incorrect** count every answer, including re-asks of missed questions, and **success** is correct answers as a share of all answers. *By chapter* gives class totals. *By student* gives each student's quizzes finished, correct and incorrect answers, success, best first-try score, total points for the chapter and best single-quiz score. *Questions* lists every question, hardest first. |
 | **Self-checks** | Each self-check question in the chapters, by page: how many students answered it, how many got it right, and total attempts. Pick a student to see their last answer to each question. |
@@ -507,6 +508,32 @@ database** (GEOG 215, 370 and 491) soon after. From the moment the SQL runs,
 nothing is recorded for a student until they have agreed, and a site without
 the consent step never asks them. Until the SQL is run, the new sites let
 everyone in as before and the Consent tab says it isn't set up.
+
+## Daily quiz streaks
+
+Like Duolingo, the quiz page counts how many days in a row each student has
+finished at least one chapter or unit quiz (section 15 of `setup.sql`,
+`assets/quiz/quiz.js`). Days run midnight to midnight Eastern time, wherever
+the student is. After their **first** quiz of the day, the finish card shows a
+flame and the streak number rolling up from yesterday's (4 to 5), the last
+seven days as dots, and a short message (extra glow at 7, 14, 30, 50 and 100
+days). Later quizzes that day show a small "5-day streak" line instead.
+
+- A streak stays alive through the day after the last quiz day, so a student
+  who did a quiz yesterday still sees their streak today until midnight.
+- Only finished quizzes count (every question answered correctly).
+- Streaks are per course and term, like everything else. Nothing new is
+  stored: they're worked out from `chapter_quiz_sessions.completed_at`.
+- On daveparr.com, which has no sign-in, the browser keeps the quiz days in
+  `localStorage` (`sds-quiz-days`), so readers there get streaks too.
+- The admin page's **Quiz scores** tab shows each student's **Daily streak**
+  (with a flame when it's still alive), **Longest daily streak** and
+  **Quiz days**; hover over a streak for the last quiz day.
+
+To set it up, paste section 15 of `setup.sql` (from `-- 15. Daily quiz
+streaks` down to, not including, `-- Everyday tasks`) into the SQL Editor and
+run it, then merge the site change. Until the SQL is run, the quiz page shows
+no streak and the Quiz scores tab says the section is missing.
 
 ## Push notifications (announcements)
 
