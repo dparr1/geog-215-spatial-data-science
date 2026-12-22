@@ -451,7 +451,7 @@ And if your balance is negative at the end of the semester, the work that cost t
 **Use tokens to:**
 
 - Turn in an exercise or project late, at a varying cost in tokens (see below).
-- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after the work was first due.
+- Resubmit an exercise or project (2 tokens per resubmission). The last day to resubmit is 4 weeks after the work was first due, or the end of the semester if that comes first.
 - Replace an absence from class (3 tokens).
 - At the instructor's discretion, for example for poor behavior in extreme circumstances.
 
