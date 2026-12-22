@@ -26,6 +26,9 @@ project:
     - downloads/*.docx
     - downloads/*.pdf
     - assets/checklist.js
+    # Rastie pictures the course tutor shows when a student asks about Rastie
+    # (assets/tutor.html, made from frames of videos/rastie-welcome.mp4).
+    - assets/tutor/
 
 book:
   title: "Introduction to Spatial Data Science"
