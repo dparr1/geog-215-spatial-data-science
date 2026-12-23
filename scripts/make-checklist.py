@@ -181,6 +181,8 @@ for wi, (title, anchor, w) in enumerate(weeks):
                     time="in class")
         # Due items
         for due in c.get("due", []):
+            if "peer evaluation" in due.lower():
+                continue  # listed with its details in the checklist JSON (tasks)
             m = re.match(r"Ex: (.+) \(Ch (\d+)\)$", due)
             if m:
                 name, n = m.group(1), int(m.group(2))
@@ -286,7 +288,7 @@ w(f"""# Semester Checklist {{.unnumbered}}
 
 Everything you need to do in GEOG 215 this semester, in order: what to read (and about how long it takes), what is due, exams, project milestones, presentations, quad tasks, and learning experiments. Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
 
-Everything is due at **5 pm Eastern** unless it says otherwise, and exercises and projects are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
+Most things are due at **5 pm Eastern**; the few that aren't say so. Exercises and projects are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
 
 [Download the checklist (PDF)](downloads/{BASENAME}.pdf){{.btn .btn-primary .btn-sm role="button" download="{BASENAME}.pdf"}} [Download as Word (.docx)](downloads/{BASENAME}.docx){{.btn .btn-outline-primary .btn-sm role="button" download="{BASENAME}.docx"}}
 
@@ -345,8 +347,8 @@ for wi, (title, anchor, wk) in enumerate(weeks):
 w("""## Any time {#sec-any-time}
 
 - **Resubmissions:** you can resubmit work up to 4 weeks after it was first due, or until 5 pm on Monday, April 26, if that comes first (2 tokens each; see [Revising work](grading.qmd#revising-work)).
-- **Late work:** the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time.
-- **Stuck?** Try for 15 to 30 minutes, then ask: come to [office hours](office-hours.qmd) or ask your quad.
+- **Late work:** exercises and Projects 1 to 3 have a 4-day grace period: the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time. The Project 4 final can't be late or resubmitted.
+- **Stuck?** Try for at least 15 minutes (ideally 30), then ask: come to [office hours or tutoring sessions](office-hours.qmd) or ask your quad.
 
 ```{=html}
 <script src="assets/checklist.js"></script>
@@ -439,9 +441,9 @@ p = doc.add_paragraph()
 run(p, f"Introduction to Spatial Data Science · {TERM} · ", size=11, color=GRAY)
 run(p, f"Latest version: {SITE}/checklist.html", size=11, color=GRAY)
 p = doc.add_paragraph()
-run(p, "Tick each box as you finish. Everything is due at ")
+run(p, "Tick each box as you finish. Most things are due at ")
 run(p, "5 pm Eastern", bold=True)
-run(p, " unless it says otherwise; exercises and projects go on Canvas. Read each "
+run(p, "; the few that aren't say so. Exercises and projects go on Canvas. Read each "
        "chapter before the class it is listed for. Dates can change: changes are "
        "announced in class and on Canvas, and the website is always the latest version.")
 p = doc.add_paragraph()
@@ -501,7 +503,7 @@ run(h, "Any time", bold=True, size=12, color=NAVY)
 for line in [
     "Resubmissions: up to 4 weeks after the work was first due, or until the semester ends if sooner (2 tokens each).",
     "Late work: the first 4 days late are free; after that it costs tokens. After 13 days late it can't be turned in for the first time.",
-    "Stuck? Try for 15 to 30 minutes, then ask: office hours or your quad.",
+    "Stuck? Try for at least 15 minutes (ideally 30), then ask: office hours, tutoring sessions, or your quad.",
 ]:
     doc.add_paragraph(line, style="List Bullet")
 

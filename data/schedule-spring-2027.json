@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for schedule.qmd and calendar/geog215-spring-2027.ics. Mirrors the Spring 2027 schedule Google Doc (Drive is the master copy). After editing, run: python3 scripts/make-schedule.py \"laptop\": yes on Wednesday lab days (and the Fri Jan 8 setup clinic), no on screen-free days, optional on day one.",
+  "_note": "Source of truth for schedule.qmd and calendar/geog215-spring-2027.ics. Mirrors the Spring 2027 schedule Google Doc (Drive is the master copy). After editing, run: python3 scripts/make-schedule.py \"laptop\": yes on Wednesday lab days (and the Fri Jan 8 setup clinic), no on screen-free days, optional on day one. A class entry with \"no_meeting\": true is a deadline on a day with no class (no class event in the calendar); \"due_time\" overrides the 5 pm due time.",
   "term": "Spring 2027",
   "year": 2027,
   "meets": {
@@ -23,7 +23,7 @@
     {
       "start": "Mon Feb 8",
       "end": "Mon Feb 8",
-      "what": "Well-Being Day, no class"
+      "what": "Wellness Day, no class"
     },
     {
       "start": "Mon Mar 8",
@@ -33,7 +33,7 @@
     {
       "start": "Thu Mar 25",
       "end": "Thu Mar 25",
-      "what": "Well-Being Day, no classes at UNC"
+      "what": "Wellness Day, no classes at UNC"
     },
     {
       "start": "Fri Mar 26",
@@ -243,7 +243,7 @@
       ]
     },
     {
-      "title": "Week 6 · Feb 8 to 12 (Mon Feb 8 Well-Being Day, no class) · Unit 3: Maps and Geographic Data",
+      "title": "Week 6 · Feb 8 to 12 (Mon Feb 8 Wellness Day, no class) · Unit 3: Maps and Geographic Data",
       "classes": [
         {
           "class": "14",
@@ -283,7 +283,9 @@
           "laptop": "yes",
           "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects; \"Measure NC\" with different CRSs. Project 2 kickoff.",
           "read": "Ch 11 What Is Geographic Data?; Ch 12 Location and Coordinate Systems",
-          "due": []
+          "due": [
+            "P1 peer evaluation (Form E)"
+          ]
         },
         {
           "class": "18",
@@ -387,7 +389,9 @@
           "laptop": "yes",
           "in_class": "Activity: ESDA detective, summarize, plot and map the same variable; what does each view show?",
           "read": "Ch 16 Exploratory Spatial Data Analysis",
-          "due": []
+          "due": [
+            "P2 peer evaluation (Form E)"
+          ]
         },
         {
           "class": "27",
@@ -403,7 +407,7 @@
       ]
     },
     {
-      "title": "Week 11 · Mar 22 to 26 (Thu Mar 25 Well-Being Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science",
+      "title": "Week 11 · Mar 22 to 26 (Thu Mar 25 Wellness Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science",
       "classes": [
         {
           "class": "28",
@@ -452,7 +456,7 @@
           "day": "Fri Apr 2",
           "laptop": "no",
           "in_class": "Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft. Also: learning experiment share (first 8 min).",
-          "read": "Ch 20 Writing About Data and Science",
+          "read": "Ch 20 Writing a Spatial Data Science Project",
           "due": [
             "Ex: Regression (Ch 19)"
           ]
@@ -503,7 +507,8 @@
           "in_class": "P4 proposal conferences in class (instructor circulates). Unit 5 review.",
           "read": "",
           "due": [
-            "P4 Milestone 1: proposal"
+            "P4 Milestone 1: proposal",
+            "P3 peer evaluation (Form E)"
           ]
         },
         {
@@ -575,7 +580,7 @@
       "classes": []
     },
     {
-      "title": "Final exam slot · Wed Apr 28, 8 to 11 am",
+      "title": "Final exam slot · Wed Apr 28, 8 to 11 am, and the P4 peer evaluation",
       "classes": [
         {
           "class": "",
@@ -585,6 +590,18 @@
           "read": "",
           "due": [
             "PROJECT 4 FINAL report + presentation"
+          ]
+        },
+        {
+          "class": "",
+          "day": "Fri Apr 30",
+          "no_meeting": true,
+          "due_time": "11:00",
+          "laptop": "no",
+          "in_class": "Fill in your Project 4 peer evaluation, the last task of the course.",
+          "read": "",
+          "due": [
+            "P4 peer evaluation (Form E)"
           ]
         }
       ]

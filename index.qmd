@@ -69,7 +69,7 @@ Welcome to GEOG 215.
 | [**How Grading Works**](grading.qmd) | Specifications grading, how each kind of work is marked, revising, tokens, and late work. |
 | [**Textbook**](preface.qmd) | The course textbook, with runnable R code, self-check questions, and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Introduction-to-Spatial-Data-Science.pdf). |
 | [**Schedule**](schedule.qmd) | The Spring 2027 plan, day by day: what to read before each class, what happens in class, exams, presentations, and due dates. Add it to Google, Outlook, or Apple Calendar. |
-| [**Office Hours**](office-hours.qmd) | When and where to find Dr. Parr, the teaching assistants, and the learning assistants. Students sign in with the email on the class list. |
+| [**Office Hours and Tutoring Sessions**](office-hours.qmd) | When and where to find Dr. Parr and the teaching assistants (office hours) and the learning assistants (tutoring sessions). Students sign in with the email on the class list. |
 | [**About**](about.qmd) | About the instructor and author. |
 
 <!-- Home-screen app instructions: geog215.org only (assets/pwa-head.html). -->

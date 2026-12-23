@@ -119,7 +119,8 @@ w(f"This is the day-by-day plan for GEOG 215 in {d['term']}. We meet "
   f"**{meets['days']}, {clock(start)} to {clock(end)}, in {meets['location']}**. "
   "Read each chapter *before* the class it is listed for: class time is for "
   "activities, discussion, peer review, and presentations, not lecture. "
-  "Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.\n")
+  "Most deadlines are at **5 pm Eastern** on the day listed; the few that aren't "
+  "say so.\n")
 w("**Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. "
   "Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the "
   "setup clinic on Fri Jan 8). The 30-minute exams are on paper. Each class below is tagged *Laptop day* or *Screen-free*. "
@@ -204,6 +205,10 @@ for wk in d["weeks"]:
             when = f"{long_day(day)}, {clock(fs)} to {clock(fe)}"
             sub = "Final exam slot"
             due_head = f"Due by {clock(fs)}"
+        elif c.get("no_meeting"):
+            when = long_day(day)
+            sub = "No class"
+            due_head = f"Due by {clock(hm(c.get('due_time', d['due_time'])))}"
         else:
             when = long_day(day)
             sub = f"Class {c['class']}"
@@ -215,7 +220,10 @@ for wk in d["weeks"]:
                  else "[Laptop optional]{.sds-laptop .sds-laptop-yes}" if lap == "optional"
                  else "[Laptop for exam only]{.sds-laptop .sds-laptop-yes}" if lap == "exam"
                  else "[Screen-free]{.sds-laptop}")
-        w(f"{badge} **In class:** {inc}\n")
+        if c.get("no_meeting"):
+            w(f"{inc}\n")
+        else:
+            w(f"{badge} **In class:** {inc}\n")
         if c["read"]:
             w(f"**Read before class:** {link_chapters(c['read'])}\n")
         if c["due"]:
@@ -308,6 +316,9 @@ def short_summary(c):
 
 
 ext = {x["name"]: x["extension"] for x in d["exercises"]}
+# Last day of class: nothing can be turned in late after 5 pm that day.
+LAST_CLASS = max(parse_day(c["day"]) for wk in d["weeks"] for c in wk["classes"]
+                 if c.get("class"))
 for wk in d["weeks"]:
     for c in wk["classes"]:
         day = parse_day(c["day"])
@@ -330,12 +341,13 @@ for wk in d["weeks"]:
             summary += " (bring laptop)"
         elif lap == "exam":
             summary += " (bring laptop for exam)"
-        event(f"class-{day:%Y%m%d}", summary, "DTSTART;" + local(day, s),
-              "DTEND;" + local(day, e), "\n\n".join(desc), meets["location"])
+        if not c.get("no_meeting"):
+            event(f"class-{day:%Y%m%d}", summary, "DTSTART;" + local(day, s),
+                  "DTEND;" + local(day, e), "\n\n".join(desc), meets["location"])
 
         # One short event per deadline, ending at the deadline.
         for item in c["due"]:
-            due_t = fs if is_final else hm(d["due_time"])
+            due_t = fs if is_final else hm(c.get("due_time", d["due_time"]))
             start_t = (dt.datetime.combine(day, due_t) - dt.timedelta(minutes=30)).time()
             m = re.match(r"Ex: (.+) \(Ch (\d+)\)$", item)
             if m:
@@ -347,6 +359,14 @@ for wk in d["weeks"]:
                 more = "Free, no-penalty for 4 days; after that, late work costs 2, 4, then 8 tokens."
                 if what.startswith("Consent"):
                     more = "Sign in at geog215.org."
+                elif "peer evaluation" in what:
+                    more = ("Rate yourself and each quadmate (Form E). Confidential: "
+                            "only the instructor sees the ratings.")
+                elif is_final or "PROJECT 4" in what:
+                    more = "Project 4 can't be turned in late or resubmitted."
+                elif day + dt.timedelta(days=4) > LAST_CLASS:
+                    more = ("Late work stops at 5 pm on Mon Apr 26, the last day of "
+                            "class, so the free 4 days end then.")
             event(f"due-{slug(item)}-{day:%Y%m%d}",
                   f"GEOG 215 due {clock(due_t)}: {what}",
                   "DTSTART;" + local(day, start_t), "DTEND;" + local(day, due_t),
