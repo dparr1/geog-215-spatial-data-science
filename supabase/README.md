@@ -636,6 +636,22 @@ How it works:
   $22. The Tutor tab shows an estimate from the actual tokens.
 - **The rules** are in `supabase/functions/tutor/prompt.ts`. Change them
   there and redeploy the function.
+- **Software documentation:** when the course pages don't answer how a
+  tool, function or setting works, Rastie may look it up with Claude's web
+  search and web fetch tools, which only reach that course's official
+  documentation sites: for 215, r-tmap.github.io, tmap.geocompx.org,
+  r-project.org and cran.r-project.org; for 370, docs.qgis.org, qgis.org,
+  plugins.qgis.org and pro.arcgis.com; for 491, pro.arcgis.com (the `lookup` list per course in
+  `prompt.ts`; an empty list turns it off for that course). At most 2 searches and 2 page reads per question, never for
+  course policies. **Cost:** each search is $0.01 (Anthropic's price is $10
+  per 1,000), plus about $0.002 for the extra text, so a question that looks
+  something up costs about $0.012 to $0.025 instead of $0.0015. If 1 question
+  in 10 looks something up, the semester estimate above roughly doubles. The
+  Tutor tab's estimate counts tokens only, not the search fees; the Claude
+  Console's usage page shows them. Set the Edge Function secret
+  `TUTOR_LOOKUP` to `off` to stop all lookups without a redeploy. If
+  lookups fail with an error, check that web search and web fetch are
+  allowed in the Claude Console's organization settings.
 
 ### Setting it up (once)
 
@@ -655,8 +671,8 @@ How it works:
    named `tutor-index`. In GitHub, **Settings > Secrets and variables >
    Actions**, add it as `SUPABASE_SECRET_KEY`. Then run the **Tutor index**
    action once (**Actions > Tutor index > Run workflow**).
-5. **Test** while it's off for students: instructors always see **Ask the
-   tutor**. When it's right, turn it on in the admin page's **Tutor** tab.
+5. **Test** while it's off for students: instructors always see **Ask
+   Rastie**. When it's right, turn it on in the admin page's **Tutor** tab.
 
 ### Admin page: Tutor tab
 

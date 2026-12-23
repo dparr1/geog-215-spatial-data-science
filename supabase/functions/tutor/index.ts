@@ -22,13 +22,15 @@
 // Secrets (Edge Functions > Secrets in the Supabase dashboard):
 //   ANTHROPIC_API_KEY   the Claude Console key for the tutor (required)
 //   TUTOR_MODEL         optional; default claude-haiku-5-5
+//   TUTOR_LOOKUP        optional; "off" stops all outside-documentation
+//                       lookups (web search/fetch, prompt.ts COURSES.lookup)
 // Supabase provides SUPABASE_URL and SUPABASE_SECRET_KEYS itself.
 //
 // Deploy with "Verify JWT" off (the function checks sign-in itself, through
 // the database): `supabase functions deploy tutor --no-verify-jwt`.
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.23.0";
-import { systemPrompt } from "./prompt.ts";
+import { COURSES, systemPrompt } from "./prompt.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -137,6 +139,28 @@ function buildMessages(history: Turn[], material: string, page: string): Anthrop
   return msgs;
 }
 
+// Outside-documentation lookups (prompt.ts, COURSES[course].lookup): Claude's
+// web search and web fetch tools, run by Anthropic and limited to those sites.
+function lookupTools(course: string): Anthropic.ToolUnion[] {
+  const sites = COURSES[course]?.lookup ?? [];
+  if (!sites.length || (Deno.env.get("TUTOR_LOOKUP") ?? "").trim().toLowerCase() === "off") return [];
+  return [
+    { type: "web_search_20260318", name: "web_search", allowed_domains: sites, max_uses: 2 },
+    { type: "web_fetch_20260318", name: "web_fetch", allowed_domains: sites, max_uses: 2, max_content_tokens: 8000 },
+  ];
+}
+
+// The reply is the text after the last tool result (text before it is the
+// model thinking aloud, e.g. "Let me check the tmap docs"). Search answers come
+// as several text blocks split at citations, so they're joined without breaks.
+function replyText(blocks: Anthropic.ContentBlock[]): string {
+  let start = 0;
+  blocks.forEach((b, i) => { if (b.type.endsWith("_tool_result")) start = i + 1; });
+  return blocks.slice(start)
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text).join("").trim();
+}
+
 const FLAG_LINE = /\n?\s*FLAGS:\s*([a-z ,]*)\s*$/i;
 
 function splitFlags(text: string): { reply: string; flags: string[] } {
@@ -192,22 +216,38 @@ async function ask(req: Request, body: Record<string, unknown>) {
   let outputTokens: number | null = null;
   try {
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY
-    const response = await client.messages.create({
-      model: MODEL,
-      max_tokens: 1500,
-      system: systemPrompt(realCourse),
-      output_config: { effort: "low" },
-      messages: buildMessages(history ?? [], materialBlock(chunks ?? []), page),
-    });
-    inputTokens = response.usage.input_tokens;
-    outputTokens = response.usage.output_tokens;
-    if (response.stop_reason === "refusal") {
+    const tools = lookupTools(realCourse);
+    const messages = buildMessages(history ?? [], materialBlock(chunks ?? []), page);
+    const blocks: Anthropic.ContentBlock[] = [];
+    let container: string | undefined;
+    let response: Anthropic.Message | undefined;
+    inputTokens = 0;
+    outputTokens = 0;
+    // A lookup can pause the turn (stop_reason "pause_turn"); sending the
+    // paused reply back, unchanged, lets the server carry on.
+    for (let round = 0; round < 3; round++) {
+      response = await client.messages.create({
+        model: MODEL,
+        max_tokens: tools.length ? 3000 : 1500,
+        system: systemPrompt(realCourse),
+        output_config: { effort: "low" },
+        messages,
+        ...(tools.length ? { tools } : {}),
+        ...(container ? { container } : {}),
+      });
+      inputTokens += response.usage.input_tokens;
+      outputTokens += response.usage.output_tokens;
+      const searches = response.usage.server_tool_use?.web_search_requests ?? 0;
+      if (searches) console.log(`tutor: ${searches} web search(es) for ${realCourse}`);
+      if (response.container?.id) container = response.container.id;
+      blocks.push(...response.content);
+      if (response.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: response.content });
+    }
+    if (!response || response.stop_reason === "refusal" || response.stop_reason === "pause_turn") {
       flags.add("error");
     } else {
-      const text = response.content
-        .filter((b): b is Anthropic.TextBlock => b.type === "text")
-        .map((b) => b.text).join("\n");
-      const split = splitFlags(text);
+      const split = splitFlags(replyText(blocks));
       split.flags.forEach((f) => flags.add(f));
       if (split.reply) reply = split.reply;
       else flags.add("error");
