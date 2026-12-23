@@ -87,7 +87,7 @@ The strong answer names the statistic and its units, compares the mean with the 
 
 # Part 1. Set Up Your File and Load the Data (3 min)
 
-- Make a folder called `summarize-group-by-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - Fill in the blanks to load the packages and keep the flights to North Carolina's five airports, as in the Chapter 7 exercise.
 

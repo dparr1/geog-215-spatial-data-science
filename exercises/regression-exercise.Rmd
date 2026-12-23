@@ -86,7 +86,7 @@ The strong answer gives the units of both variables, the direction, and how much
 
 # Part 1. Set Up Your File and Load the Data (3 min)
 
-- Make a folder called `regression-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - Run the chunk.
 

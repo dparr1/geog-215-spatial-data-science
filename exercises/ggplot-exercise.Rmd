@@ -88,7 +88,7 @@ The strong answer describes the shape with numbers and units, names the groups, 
 
 # Part 1. Set Up Your File and Load the Data (3 min)
 
-- Make a folder called `ggplot-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - Run the chunk to load the packages and keep the flights to North Carolina. (`library(tidyverse)` loads ggplot2.)
 
@@ -277,7 +277,7 @@ delay_plot <- ggplot(monthly, aes(x = month, y = mean_delay, color = dest)) +
 delay_plot
 ```
 
-- Fill in the blanks to save the graph as a PNG file 7 inches wide and 5 inches tall. It will appear in your `ggplot-exercise` folder.
+- Fill in the blanks to save the graph as a PNG file 7 inches wide and 5 inches tall. It will appear in your `geog215` folder, next to this file.
 
 ```{r save}
 ggsave("nc_flights_delays.png", plot = delay_plot, width = ___, height = ___)

@@ -15,7 +15,7 @@ This exercise goes with **Chapter 3, R Basics**. It should take you about **one 
 Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/r-basics-exercise.Rmd>.
 ::::
 
-Save it in a new folder called `r-basics-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+Save it directly in your `geog215` folder, not in a subfolder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
 ::: {.callout-important appearance="simple"}

@@ -88,7 +88,7 @@ The strong answer gives the value, says what it means, and keeps the index and t
 
 # Part 1. Set Up Your File and Load the Data (5 min)
 
-- Make a folder called `indexing-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - You installed spData in the R Basics exercise. Fill in the blank to load it.
 
@@ -366,7 +366,7 @@ Most data arrives as a file. The most common format is a **CSV** (comma-separate
 
 - In RStudio, choose **File > New File > Text File**.
 - Copy the seven lines below into the new file **exactly** (including the `N/A`).
-- Save it as `nc_cities.csv` in your `indexing-exercise` folder, the same folder as this `.Rmd` file.
+- Save it as `nc_cities.csv` in your `geog215` folder, the same folder as this `.Rmd` file.
 
 ```
 city,pop_2010,pop_2020,county_seat

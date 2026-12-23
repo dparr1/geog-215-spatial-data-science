@@ -15,7 +15,7 @@ This exercise goes with **Chapter 21, Distance and Neighborhoods**. It uses join
 Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/distance-neighborhoods-exercise.Rmd>.
 ::::
 
-Save it in a new folder called `distance-neighborhoods-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+Save it directly in your `geog215` folder, not in a subfolder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
 ::: {.callout-important appearance="simple"}

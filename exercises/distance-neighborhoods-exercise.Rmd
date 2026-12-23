@@ -85,7 +85,7 @@ The strong answer names how each rule works and connects it to the place.
 
 # Part 1. Set Up Your File and Load the Packages (3 min)
 
-- Make a folder called `distance-neighborhoods-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - Fill in the blank to load spdep, the package for neighbors and weights, then run the chunk. (If it isn't installed, run `install.packages("spdep")` in the **Console**, not in this file.)
 

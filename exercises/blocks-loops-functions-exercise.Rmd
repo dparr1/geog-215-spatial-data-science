@@ -90,7 +90,7 @@ The strong answer says which part of the code caused the problem, why, and how t
 
 # Part 1. Set Up Your File and Load the Data (3 min)
 
-- Make a folder called `blocks-loops-functions-exercise` inside your `geog215` folder, and save this file there. Change `author:` and `date:` at the top.
+- Save this file directly in your `geog215` folder, not in a subfolder. Change `author:` and `date:` at the top.
 - Fill in the blank to load spData, then run both chunks.
 
 ```{r load-libraries, warning=FALSE, message=FALSE}
