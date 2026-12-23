@@ -97,7 +97,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | **Monday, January 25** | **Exam 1 in class** |
 | Monday, February 8 | Wellness Day, no class |
 | **Friday, February 12** | **Exam 2 in class** |
-| **Monday, February 15 and Friday, February 19** | **Project 1 presentations in class (Session 1, half the quads)** |
+| **Friday, February 19 and Monday, February 22** | **Project 1 presentations in class (Session 1, half the quads)** |
 | **Monday, March 1** | **Exam 3 in class** |
 | Monday, March 8 to Friday, March 12 | Spring Break, no class |
 | **Monday, March 15** | **Project 2 map gallery walk in class (Session 2, every student presents)** |
@@ -181,7 +181,7 @@ The instructor forms quads, and your quad meets for the first time in class on F
 
 ### Learning experiments
 
-Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are on six Fridays: the first 8 minutes of class on February 5 and 19, March 5 and 19, and April 2, and 8 minutes right after Exam 5 on April 16 (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
+Three times this semester you design a small **learning experiment** that runs for four weeks: pick one study strategy, predict what it will change, use it at least six times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and four weeks later you report back on what happened. Share days are on three Fridays: the first 8 minutes of class on February 19 and March 19, and the first 10 minutes on April 23, when you also look back on all three (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
 
 ## Grading
 

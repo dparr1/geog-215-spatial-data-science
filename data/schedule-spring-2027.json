@@ -46,8 +46,8 @@
     {
       "project": "P1 Tell a Story with Data",
       "draws_on": "Units 1 to 2 (R, tidyverse, ggplot2)",
-      "milestones": "Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Fri Feb 12",
-      "presentation": "Session 1: Mon Feb 15 and Fri Feb 19 (half the quads)"
+      "milestones": "Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Mon Feb 15",
+      "presentation": "Session 1: Fri Feb 19 and Mon Feb 22 (half the quads)"
     },
     {
       "project": "P2 Map Contest with Online Data",
@@ -168,7 +168,7 @@
           "class": "7",
           "day": "Fri Jan 22",
           "laptop": "no",
-          "in_class": "Project 1 kickoff with your quad (support roles start), brainstorm questions (browse candidate datasets as homework). Learning experiments launch: design your first one. Unit 1 review game.",
+          "in_class": "Project 1 kickoff with your quad (support roles start), brainstorm questions (browse candidate datasets as homework). Learning experiments launch: design your first one (three 4-week experiments this semester). Unit 1 review game.",
           "read": "",
           "due": [
             "Ex: Blocks, Loops and Functions (Ch 5)"
@@ -232,7 +232,7 @@
           "class": "13",
           "day": "Fri Feb 5",
           "laptop": "no",
-          "in_class": "P1 peer review in small groups with printed drafts (draft wrangling + one graph), using the rubric. Also: learning experiment share (first 8 min).",
+          "in_class": "P1 peer review in small groups with printed drafts (draft wrangling + one graph), using the rubric.",
           "read": "",
           "due": [
             "Ex: Summarize and Group (Ch 8)",
@@ -260,8 +260,7 @@
           "in_class": "EXAM 2 (30 min, Unit 2, Ch 6 to 9). Then: show and tell, same data, different map stories.",
           "read": "",
           "due": [
-            "Ex: Thematic Maps (Ch 10)",
-            "PROJECT 1 FINAL due"
+            "Ex: Thematic Maps (Ch 10)"
           ]
         }
       ]
@@ -273,28 +272,29 @@
           "class": "16",
           "day": "Mon Feb 15",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 1, DAY 1 (half the quads present Project 1, over two days): Project 1 lightning talks (3 min each, one graph + one finding). Then: debrief, what made the strongest talks work?",
-          "read": "",
-          "due": []
+          "in_class": "Activity: points, lines, polygons, rasters sorting game on paper. Then: Project 1 talk rehearsal in quads (the Presentation Coach times each member).",
+          "read": "Ch 11 What Is Geographic Data?",
+          "due": [
+            "PROJECT 1 FINAL due"
+          ]
         },
         {
           "class": "17",
           "day": "Wed Feb 17",
           "laptop": "yes",
-          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects; \"Measure NC\" with different CRSs, then discuss why the NC areas disagree (datums and projections). Project 2 kickoff.",
-          "read": "Ch 11 What Is Geographic Data?; Ch 12 Location and Coordinate Systems",
+          "in_class": "Activity: inspect sf objects; \"Measure NC\" with different CRSs, then discuss why the NC areas disagree (datums and projections). Project 2 kickoff.",
+          "read": "Ch 12 Location and Coordinate Systems",
           "due": []
         },
         {
           "class": "18",
           "day": "Fri Feb 19",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 1, DAY 2 (the rest of the Project 1 quads): Project 1 lightning talks (3 min each, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
+          "in_class": "PRESENTATION SESSION 1, DAY 1 (half the quads present Project 1, over two days): Project 1 lightning talks (3 min each, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
           "read": "",
           "due": [
             "Ex: Geographic Data (Ch 11)",
-            "Ex: Coordinate Systems (Ch 12)",
-            "P1 peer evaluation (Form E)"
+            "Ex: Coordinate Systems (Ch 12)"
           ]
         }
       ]
@@ -306,7 +306,7 @@
           "class": "19",
           "day": "Mon Feb 22",
           "laptop": "no",
-          "in_class": "Activity: Census variable scavenger hunt from a printed variable list; MOE discussion.",
+          "in_class": "PRESENTATION SESSION 1, DAY 2 (the rest of the Project 1 quads): Project 1 lightning talks (3 min each, one graph + one finding). Then: Census variable scavenger hunt from a printed variable list.",
           "read": "Ch 13 Census Data and APIs",
           "due": [
             "P2 Milestone 1: topic + online data source"
@@ -318,7 +318,9 @@
           "laptop": "yes",
           "in_class": "Pull a Census variable with tidycensus and a layer from NC OneMap with arcpullr. P2 work: get your data into R and projected.",
           "read": "Ch 14 ArcGIS Data with arcpullr",
-          "due": []
+          "due": [
+            "P1 peer evaluation (Form E)"
+          ]
         },
         {
           "class": "21",
@@ -358,7 +360,7 @@
           "class": "24",
           "day": "Fri Mar 5",
           "laptop": "no",
-          "in_class": "Discussion: what can go wrong in a join? Last P2 check on paper. Also: learning experiment share (first 8 min).",
+          "in_class": "Discussion: what can go wrong in a join? Last P2 check on paper.",
           "read": "",
           "due": [
             "Ex: Joins (Ch 15)",
@@ -454,7 +456,7 @@
           "class": "32",
           "day": "Fri Apr 2",
           "laptop": "no",
-          "in_class": "Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft. Also: learning experiment share (first 8 min).",
+          "in_class": "Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft.",
           "read": "Ch 20 Writing a Spatial Data Science Project",
           "due": [
             "Ex: Regression (Ch 19)"
@@ -522,7 +524,7 @@
           "class": "38",
           "day": "Fri Apr 16",
           "laptop": "no",
-          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper. Learning experiment 6 report-back.",
+          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.",
           "read": "",
           "due": []
         }
@@ -553,7 +555,7 @@
           "class": "41",
           "day": "Fri Apr 23",
           "laptop": "no",
-          "in_class": "P4 peer review: printed full draft swap with rubric. Learning experiments look-back.",
+          "in_class": "P4 peer review: printed full draft swap with rubric. Also: learning experiment 3 report-back and look-back (first 10 min).",
           "read": "",
           "due": []
         }
