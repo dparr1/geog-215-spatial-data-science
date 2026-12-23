@@ -47,25 +47,25 @@
       "project": "P1 Tell a Story with Data",
       "draws_on": "Units 1 to 2 (R, tidyverse, ggplot2)",
       "milestones": "Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Fri Feb 12",
-      "presentation": "Session 1: Mon Feb 15"
+      "presentation": "Session 1: Mon Feb 15 and Fri Feb 19 (half the quads)"
     },
     {
       "project": "P2 Map Contest with Online Data",
       "draws_on": "Unit 3 (tmap, geographic data, CRS, Census, arcpullr)",
       "milestones": "Kickoff Wed Feb 17 · M1 topic + data source Mon Feb 22 · M2 draft map Mon Mar 1 · Final Fri Mar 5",
-      "presentation": "Session 2: Mon Mar 15"
+      "presentation": "Session 2: Mon Mar 15 (every student, gallery walk)"
     },
     {
       "project": "P3 Spatial Analysis of a Place",
       "draws_on": "Unit 4 (joins, ESDA, spatial descriptive statistics)",
       "milestones": "Kickoff Fri Mar 19 · M1 question + joined data Wed Mar 24 · M2 ESDA draft Wed Mar 31 · Final Mon Apr 5",
-      "presentation": "Session 3: Fri Apr 9"
+      "presentation": "Session 3: Fri Apr 9 and Mon Apr 12 (the other half of the quads)"
     },
     {
       "project": "P4 Spatial Data Science Project",
       "draws_on": "Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards)",
       "milestones": "Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
-      "presentation": "Session 4: final exam slot"
+      "presentation": "Session 4: final exam slot (every quad)"
     }
   ],
   "exams": [
@@ -273,7 +273,7 @@
           "class": "16",
           "day": "Mon Feb 15",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 1 (about a third of the quads): Project 1 lightning talks (3 min each, one graph + one finding).",
+          "in_class": "PRESENTATION SESSION 1, DAY 1 (half the quads present Project 1, over two days): Project 1 lightning talks (3 min each, one graph + one finding). Then: debrief, what made the strongest talks work?",
           "read": "",
           "due": []
         },
@@ -281,21 +281,20 @@
           "class": "17",
           "day": "Wed Feb 17",
           "laptop": "yes",
-          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects; \"Measure NC\" with different CRSs. Project 2 kickoff.",
+          "in_class": "Activity: points, lines, polygons, rasters sorting game; inspect sf objects; \"Measure NC\" with different CRSs, then discuss why the NC areas disagree (datums and projections). Project 2 kickoff.",
           "read": "Ch 11 What Is Geographic Data?; Ch 12 Location and Coordinate Systems",
-          "due": [
-            "P1 peer evaluation (Form E)"
-          ]
+          "due": []
         },
         {
           "class": "18",
           "day": "Fri Feb 19",
           "laptop": "no",
-          "in_class": "Discussion: why did the NC areas disagree? Datums and projections. Pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
+          "in_class": "PRESENTATION SESSION 1, DAY 2 (the rest of the Project 1 quads): Project 1 lightning talks (3 min each, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
           "read": "",
           "due": [
             "Ex: Geographic Data (Ch 11)",
-            "Ex: Coordinate Systems (Ch 12)"
+            "Ex: Coordinate Systems (Ch 12)",
+            "P1 peer evaluation (Form E)"
           ]
         }
       ]
@@ -379,7 +378,7 @@
           "class": "25",
           "day": "Mon Mar 15",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 2 (about a third of the quads): Project 2 map gallery walk with short pitches; class vote for best map.",
+          "in_class": "PRESENTATION SESSION 2 (every student): Project 2 map gallery walk. Half the class stands by their printed maps and pitches them while the other half walks and votes, then swap. Class vote for best map.",
           "read": "",
           "due": []
         },
@@ -488,7 +487,7 @@
           "class": "35",
           "day": "Fri Apr 9",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 3 (about a third of the quads): Project 3 talks (3 min each, one map + one statistic).",
+          "in_class": "PRESENTATION SESSION 3, DAY 1 (the other half of the quads present Project 3, over two days): Project 3 talks (3 min each, one map + one statistic). Then: Unit 5 review.",
           "read": "",
           "due": [
             "Ex: Distance and Neighborhoods (Ch 21)",
@@ -504,7 +503,7 @@
           "class": "36",
           "day": "Mon Apr 12",
           "laptop": "no",
-          "in_class": "P4 proposal conferences in class (instructor circulates). Unit 5 review.",
+          "in_class": "PRESENTATION SESSION 3, DAY 2 (the rest of the Project 3 quads): Project 3 talks (3 min each, one map + one statistic). Then: P4 proposal conferences in quads (instructor circulates).",
           "read": "",
           "due": [
             "P4 Milestone 1: proposal",

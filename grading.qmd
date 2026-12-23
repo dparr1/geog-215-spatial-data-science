@@ -64,7 +64,7 @@ Exercises are scored **2** (complete: meets the specifications), **1** (needs re
 
 There are four **projects**: Project 1, *Tell a Story with Data*; Project 2, *Map Contest with Online Data*; Project 3, *Spatial Analysis of a Place*; and Project 4, *Spatial Data Science Project*. Each project is your own work, done with support from your [quad](quad-handbook.qmd), and all four count the same.
 
-Every project has four parts: **milestones**, **your project**, the **presentation**, and **quad support** (the feedback you gave, your feedback log, and your teammates' peer evaluations of you). When your quad doesn't present a project, it has three parts. Each project gets one mark:
+Every project has four parts: **milestones**, **your project**, the **presentation**, and **quad support** (the feedback you gave, your feedback log, and your teammates' peer evaluations of you). When your quad doesn't present a project (Project 1 or Project 3, whichever isn't yours), it has three parts. Each project gets one mark:
 
 - **E (3): Excellent.** Either exemplary work that goes above and beyond the requirements, or every part that applies to you is complete and successful to a high degree. An *Excellent* project earns a token.
 - **S (2): Satisfactory.** You missed pieces of a part, or one full part.
@@ -75,7 +75,13 @@ A teammate's project never changes your project mark. Each project sheet has the
 
 ### Project presentations
 
-Your quad presents twice: once in one of the Project 1 to 3 sessions, and again for Project 4 during the final exam time. Each time, the instructor draws one member at random to present their own project, and anyone in the quad can be asked about it. **A presentation counts for every member of the presenting quad who meets the Presentation part of that project, drawn or not.** So you can earn at most 2 presentations: an A or A- needs both, and a B+ or B needs 1.
+You present three times:
+
+- **Project 2, on your own.** Every student presents their own map in a gallery walk on Monday, March 15. Half the class stands by their printed maps and pitches them while the other half walks and votes, then the halves swap.
+- **Project 1 or Project 3, with your quad.** Half the quads present Project 1 (Monday, February 15 and Friday, February 19) and the other half present Project 3 (Friday, April 9 and Monday, April 12). The instructor assigns each quad its project and day.
+- **Project 4, with your quad.** Every quad presents during the final exam time, Wednesday, April 28, 8 to 11 am.
+
+In a quad presentation the instructor draws one member at random to present their own project, and anyone in the quad can be asked about it. **A quad presentation counts for every member who meets the Presentation part of that project, drawn or not.** So you can earn at most 3 presentations: an A needs all 3, an A- needs 2, and a B+ or B needs 1.
 
 ### Exams
 

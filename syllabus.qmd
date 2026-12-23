@@ -97,13 +97,13 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | **Monday, January 25** | **Exam 1 in class** |
 | Monday, February 8 | Wellness Day, no class |
 | **Friday, February 12** | **Exam 2 in class** |
-| **Monday, February 15** | **Project 1 presentations in class (Session 1)** |
+| **Monday, February 15 and Friday, February 19** | **Project 1 presentations in class (Session 1, half the quads)** |
 | **Monday, March 1** | **Exam 3 in class** |
 | Monday, March 8 to Friday, March 12 | Spring Break, no class |
-| **Monday, March 15** | **Project 2 presentations in class (Session 2)** |
+| **Monday, March 15** | **Project 2 map gallery walk in class (Session 2, every student presents)** |
 | **Monday, March 22** | **Exam 4 in class** |
 | Friday, March 26 | University holiday, no class |
-| **Friday, April 9** | **Project 3 presentations in class (Session 3)** |
+| **Friday, April 9 and Monday, April 12** | **Project 3 presentations in class (Session 3, the other half of the quads)** |
 | **Friday, April 16** | **Exam 5 in class** |
 | Monday, April 26 | Last day of class |
 | **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
@@ -174,7 +174,7 @@ You do each of the four projects on your own, but never alone: you work inside a
 
 - **Your project is your own.** Each student does an individual project, with their own question, code, and writing, and is graded on their own work.
 - **Your quad gives feedback.** Quadmates talk through ideas, help each other get unstuck, and give feedback on each other's drafts at every milestone. When a quadmate's suggestion changes your project, record it in the feedback log in your project file. Talking through an error or commenting on a draft is fine; writing code or text for a teammate is not.
-- **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects. The presentation counts for every member who meets the Presentation part.
+- **You present three times.** Every student presents their own map in the Project 2 gallery walk. Your quad also presents together twice: once for either Project 1 or Project 3 (half the quads present each, and the instructor assigns which), and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects. The presentation counts for every member who meets the Presentation part.
 - **Everyone has a role.** Each member takes a support role for each project, such as Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach. The roles are project-dependent: each project's instructions list its roles, and the roles rotate so you try different ones over the semester.
 
 The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Check-ins outside class may or may not be graded: each project's instructions say clearly whether they are. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work, and the [Start Here](start-here.qmd) page has a video about quads.
@@ -191,7 +191,7 @@ This class uses ***specifications grading***: instead of points, each piece of w
 |:----------------------|:-----:|:----------------|
 | Exercises             |  20   | 2 complete, 1 needs revision, 0 missing |
 | Projects              |   4   | E Excellent, S Satisfactory, R Revision needed, N Not assessable |
-| Project presentations |   2   | One in Projects 1 to 3 and one in Project 4, with your quad |
+| Project presentations |   3   | Project 1 or 3 and Project 4 with your quad, and Project 2 on your own (gallery walk) |
 | Exams                 |   5   | Percent score, on paper, 30 minutes |
 
 ### Grade bundles {#grade-bundles}
