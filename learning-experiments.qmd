@@ -35,7 +35,7 @@ This course is about answering questions with data. Learning experiments ask tha
 
 ### Calendar
 
-Share days are at the start of class on these Fridays (8 minutes). The report-back for one experiment and the design share for the next happen on the same day.
+Share days take 8 minutes at the start of class on these Fridays, except Fri Apr 16, when the share comes right after Exam 5. The report-back for one experiment and the design share for the next happen on the same day.
 
 | Round | Design and share your plan | Run it (what else is going on) | Report back |
 | :---- | :---- | :---- | :---- |
@@ -71,7 +71,7 @@ Each idea is a starting point. Make it your own: change when, how often, or what
 | 6 | **Write the quiz** | Write three quiz questions (with answers) for each chapter you read. Swap them with a quadmate and answer theirs. | Score on your quadmate's questions; Check your understanding questions right |
 | 7 | **Copy, then change** | Type out a worked example from the chapter (no copy and paste), then redo it in a blank chunk with one thing changed: another county, variable or map style. | Minutes to finish the matching exercise |
 | 8 | **Phone in another room** | Study in 25-minute blocks with your phone out of reach and one tab open, then take a 5-minute break. | Minutes to finish an exercise, or blocks finished per week |
-| 9 | **Read the error first** | When code fails, read the whole error, write in your own words what you think it means, and check one likely cause before you search or ask. Ask for help after 15 to 30 minutes stuck. | Minutes stuck per error |
+| 9 | **Read the error first** | When code fails, read the whole error, write in your own words what you think it means, and check one likely cause before you search or ask. Ask for help after at least 15 minutes stuck (ideally 30). | Minutes stuck per error |
 | 10 | **Sketch it first** | Before you make a graph or map, sketch it on paper: what goes on each axis, what the colors mean, what the title says. Or draw a concept map of a chapter after reading it. | Rounds of changes before you're happy with a figure; confidence 1 to 5 |
 
 ### Design your own in six steps

@@ -21,7 +21,7 @@ Save it directly in your `geog215` folder, not in a subfolder, open it in RStudi
 ::: {.callout-important appearance="simple"}
 ## Do not use AI to write your code
 
-Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your code or your answers is not allowed. If you get stuck on an error, try to work it out yourself for 15 to 30 minutes first. After that, you may use AI to help you debug. AI is never allowed on exams or quizzes. Read the full [course AI policy](https://geog215.org/ai-policy.html).
+Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your code or your answers is not allowed. If you get stuck on an error, try to work it out yourself for at least 15 minutes first, and ideally 30. After that, you may use AI to help you debug. AI is never allowed on exams or quizzes. Read the full [course AI policy](https://geog215.org/ai-policy.html).
 :::
 
 ## Purpose

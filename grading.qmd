@@ -66,7 +66,7 @@ There are four **projects**: Project 1, *Tell a Story with Data*; Project 2, *Ma
 
 Every project has four parts: **milestones**, **your project**, the **presentation**, and **quad support** (the feedback you gave, your feedback log, and your teammates' peer evaluations of you). When your quad doesn't present a project, it has three parts. Each project gets one mark:
 
-- **E (3): Excellent.** Every part that applies to you is complete and successful. An *Excellent* project earns a token.
+- **E (3): Excellent.** Either exemplary work that goes above and beyond the requirements, or every part that applies to you is complete and successful to a high degree. An *Excellent* project earns a token.
 - **S (2): Satisfactory.** You missed pieces of a part, or one full part.
 - **R (1): Revision needed.** Major parts are missing, or there is a serious conceptual or technical error. You can resubmit the parts marked for revision.
 - **N (0): Not assessable.** A large part is missing, so there is not enough to assess.
@@ -129,7 +129,7 @@ And if your balance is negative at the end of the semester, the work that cost t
 
 ## Late work {#late-work}
 
-Exercises and projects are due at **5 pm Eastern** on Canvas, in the right assignment. The same late rules apply to both:
+Most exercises and projects are due at **5 pm Eastern** on Canvas, in the right assignment. Exercises and Projects 1 to 3 (milestones and finals) have the same 4-day grace period and late rules. The Project 4 final is the exception: it is due at 8 am on Wednesday, April 28, the final exam time, and can't be turned in late (see [The end of the semester](#end-of-semester)).
 
 - **Days 1 to 4 late: free.** No penalty. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost.
 - **Days 5 to 7 late: 2 tokens.**
@@ -171,3 +171,5 @@ Late work and resubmissions stop at the end of classes. **Nothing can be turned 
 ## Negative tokens {#negative-tokens}
 
 You can go below zero tokens. If your balance is negative at the end of the semester, the work that used the most tokens for late work or resubmission stops counting toward your final grade. Work is removed starting with the one that used the most tokens, until your balance is zero or more. If you didn't use tokens for late work or resubmission, negative tokens won't affect your grade.
+
+**If your balance is negative, plan to do extra work.** Do more than your grade bundle needs, so that work removed for negative tokens doesn't change your final grade. For example, an A needs 18 complete exercises: if you complete 19 or 20, you have a cushion of one or two exercises that can be removed without changing your grade.

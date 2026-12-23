@@ -18,7 +18,7 @@
 University of North Carolina at Chapel Hill · Spring 2027
 
 ::: {.callout-note appearance="simple"}
-Dates are subject to change. Changes to course dates are announced in class, on [Canvas](https://uncch.instructure.com/courses/139131), and on Teams. The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in required).
+Dates are subject to change. Changes to course dates are announced in class, on [Canvas](https://uncch.instructure.com/courses/139131), and on the [Spring 2027 GEOG 215 Teams page](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666). The day-by-day plan and every due date are on the [Schedule](schedule.qmd) page, and the course staff, office hours, and tutoring sessions are on the [Office Hours and Tutoring Sessions](office-hours.qmd) page (sign in required).
 :::
 
 ## The short version
@@ -27,7 +27,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 - **Class meets** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm, in Greenlaw 101. **Laptops on Wednesdays only**; Mondays and Fridays are screen-free.
 - **The work:** 20 short exercises, 4 individual projects done with support from your quad, and 5 short paper exams.
 - **No points:** you choose the grade you're working for, and your grade is the [grade bundle](#grade-bundles) you complete. [How Grading Works](grading.qmd) has the details.
-- **Deadlines** are 5 pm Eastern. Work has 4 free late days, then costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**.
+- **Deadlines:** most are 5 pm Eastern. Exercises and Projects 1 to 3 have 4 free late days, then late work costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**, and Project 4 (due at 8 am on April 28) can't be late or resubmitted.
 - **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each). A University Approved Absence gives you the 3 tokens to replace it.
 - **AI** may help you think, not do the work for you. See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
 
@@ -48,7 +48,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 
 Note that I won't have office hours on Wellness Days or other days with no classes.
 
-Teaching assistants and undergraduate learning assistants also hold office hours each week: see the [Office Hours](office-hours.qmd) page. Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
+Teaching assistants also hold office hours, and undergraduate learning assistants hold tutoring sessions, each week: see the [Office Hours and Tutoring Sessions](office-hours.qmd) page. Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
 
 ## Course essentials
 
@@ -56,8 +56,9 @@ Teaching assistants and undergraduate learning assistants also hold office hours
 - **Meeting times:** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm
 - **Meeting dates:** January 6 to April 28, 2027
 - **Location:** Greenlaw Hall Rm 101
-- **Assignments, readings, and more:** [Canvas](https://uncch.instructure.com/courses/139131)
-- **Discussion board:** [Microsoft Teams: GEOG 215 Spring 2027 Spatial Data Science (Parr)](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
+- **Required textbook:** [*Introduction to Spatial Data Science: Built for GEOG 215*](preface.qmd) by David Parr, free online at [geog215.org](https://geog215.org)
+- **Assignments and grades:** [Canvas](https://uncch.instructure.com/courses/139131)
+- **Discussion board:** [Spring 2027 GEOG 215 Teams page](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666)
 - **Final exam time (Project 4 presentations):** Wednesday, April 28, 2027, 8–11 am, in our classroom
 - **Credit hours:** 3
 - **Prerequisites and corequisites:** None
@@ -94,7 +95,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | Wednesday, January 6 | First day of class |
 | Monday, January 18 | Martin Luther King, Jr. Day holiday, no class |
 | **Monday, January 25** | **Exam 1 in class** |
-| Monday, February 8 | Well-Being Day, no class |
+| Monday, February 8 | Wellness Day, no class |
 | **Friday, February 12** | **Exam 2 in class** |
 | **Monday, February 15** | **Project 1 presentations in class (Session 1)** |
 | **Monday, March 1** | **Exam 3 in class** |
@@ -106,6 +107,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | **Friday, April 16** | **Exam 5 in class** |
 | Monday, April 26 | Last day of class |
 | **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
+| Friday, April 30 | Project 4 peer evaluation due at 11 am |
 
 ## Learning objectives
 
@@ -153,14 +155,14 @@ These are the types of questions you should be able to answer after completing t
 You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a mobile device (Android or iPhone). **Laptops are used in class on Wednesdays only.** Wednesday is lab day: bring your computer charged and ready for in-class coding and exercises. Mondays and Fridays are screen-free, except for the Friday, January 8 setup clinic. The 30-minute exams are on paper. The [Schedule](schedule.qmd) tags every class *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day. If you don't have a laptop you can bring on Wednesdays, tell the instructor in the first week.
 
 - [**Canvas**](https://uncch.instructure.com/courses/139131) ([Android](https://play.google.com/store/apps/details?id=com.instructure.candroid&hl=en_US), [Apple](https://apps.apple.com/us/app/canvas-student/id480883488)): the primary site for exercises, projects, and grades, plus the syllabus, the class checklist, and links to Teams and office hours. Major announcements, including changes to the syllabus, are made on Canvas and Teams.
-- **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching and learning assistants, and most announcements. Check our Teams class site often!
+- **Microsoft Teams** ([Android](https://play.google.com/store/apps/details?id=com.microsoft.teams&hl=en_US), [Apple](https://apps.apple.com/us/app/microsoft-teams/id1113153706)): office hours meetings, group chats, questions about assignments, working with groups, meeting with teaching assistants, and most announcements. Check the [Spring 2027 GEOG 215 Teams page](https://teams.microsoft.com/l/team/19%3A0ArHZ-oqZ7tVlLRBUIEcxr38lvWf4iKHORE6GwaAwxE1%40thread.tacv2/conversations?groupId=2f5c2441-93cf-4429-80ba-09f5d1e0c404&tenantId=58b3d54f-16c9-42d3-af08-1fcabd095666) often!
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
 - [**Gradescope**](https://www.gradescope.com/) ([Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): where your paper exams are graded, and where you see your exam scores and feedback.
 - [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens on Wednesdays (laptop days).
 - **Pen and pencil:** bring something to write with!
 
-The course [textbook](preface.qmd) is on this site, and other readings are posted on Canvas.
+**Required textbook:** *Introduction to Spatial Data Science: Built for GEOG 215* by David Parr, free online at [geog215.org](https://geog215.org) (start with the [textbook](preface.qmd) page). There is nothing to buy.
 
 ## Class expectations
 
@@ -173,13 +175,13 @@ You do each of the four projects on your own, but never alone: you work inside a
 - **Your project is your own.** Each student does an individual project, with their own question, code, and writing, and is graded on their own work.
 - **Your quad gives feedback.** Quadmates talk through ideas, help each other get unstuck, and give feedback on each other's drafts at every milestone. When a quadmate's suggestion changes your project, record it in the feedback log in your project file. Talking through an error or commenting on a draft is fine; writing code or text for a teammate is not.
 - **Your quad presents together.** Your quad presents twice, once during Projects 1 to 3 and again for Project 4. Each time the whole quad comes up together, and the instructor draws one member at random to present their own project. Anyone in the quad can be asked questions about it, so everyone needs a finished talk and needs to know their teammates' projects. The presentation counts for every member who meets the Presentation part.
-- **Everyone has a role.** Each member takes a support role for each project (Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach), and the roles rotate so you hold each one over the semester.
+- **Everyone has a role.** Each member takes a support role for each project, such as Facilitator, Code Reviewer, Design Reviewer, or Presentation Coach. The roles are project-dependent: each project's instructions list its roles, and the roles rotate so you try different ones over the semester.
 
-The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work, and the [Start Here](start-here.qmd) page has a video about quads.
+The instructor forms quads, and your quad meets for the first time in class on Friday, January 15, a week before the Project 1 kickoff, to write its team contract. Between projects your quad keeps a short weekly check-in, so you work together on exercises and learning experiments too, not only on projects. Check-ins outside class may or may not be graded: each project's instructions say clearly whether they are. Quads stay together through Projects 1 to 3 and may be re-formed for Project 4. The [Quad Handbook](quad-handbook.qmd) explains the roles, the feedback forms, and how presentations work, and the [Start Here](start-here.qmd) page has a video about quads.
 
 ### Learning experiments
 
-Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are the first 8 minutes of class on six Fridays (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
+Every two weeks you design a small **learning experiment**: pick one study strategy, predict what it will change, use it at least three times on your GEOG 215 work, and track one number, like your chapter quiz score. You share your design with your quad, and two weeks later you report back on what happened. Share days are on six Fridays: the first 8 minutes of class on February 5 and 19, March 5 and 19, and April 2, and 8 minutes right after Exam 5 on April 16 (see the [Schedule](schedule.qmd)). The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas to start from and the steps for designing your own. Learning experiments are not graded: a strategy that didn't help is still a useful result.
 
 ## Grading
 
@@ -200,11 +202,11 @@ This class uses ***specifications grading***: instead of points, each piece of w
 
 Every student starts with **1 token** and earns more with *Excellent* projects and by taking part in class. Tokens pay for late work, resubmissions (2 tokens each), and absences (3 tokens each).
 
-- **Deadlines:** exercises and projects are due at **5 pm Eastern** on Canvas.
-- **Late work:** days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time.
+- **Deadlines:** most exercises and projects are due at **5 pm Eastern** on Canvas. The Project 4 final is due at 8 am on April 28, the final exam time.
+- **Late work:** exercises and Projects 1 to 3 have a 4-day grace period: days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time.
 - **Revising:** you can resubmit work up to 4 weeks after it was first due.
 - **End of the semester:** nothing can be turned in late or resubmitted after **5 pm on Monday, April 26, 2027**. The one exception is Project 4, which is due at 8 am on April 28, the final exam time, and can't be late or resubmitted.
-- **Negative tokens:** you can go below zero, but at the end of the semester the work that used the most tokens stops counting until your balance is back to zero.
+- **Negative tokens:** you can go below zero, but at the end of the semester the work that used the most tokens stops counting until your balance is back to zero. If your balance is negative, plan to do extra work above what your grade bundle needs: for an A you need 18 exercises, so doing 19 or 20 gives you a cushion if one has to be removed.
 
 The full rules are on [How Grading Works](grading.qmd#tokens).
 
@@ -223,7 +225,7 @@ If you miss class for any reason, you are still responsible for what was covered
 
 Carolina students are expected to follow these AI guidelines:
 
-- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for 15 to 30 minutes.** AI should never be used on any exam or quiz.
+- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for at least 15 minutes, and ideally 30.** AI should never be used on any exam or quiz.
 - **Engage responsibly with AI.** You must evaluate AI-generated outputs for potential biases, limitations, inaccuracies, false output, and ethical implications. Do not put personal or confidential data into these tools.
 - **The use of AI must be open and documented.** When permitted in an assignment, you should declare, explain, and cite any use of AI in the creation of your work using applicable standards (for example, APA, MLA, or course guidelines). You are ultimately 100% responsible for your final product.
 - **Follow the specific AI guidelines in this syllabus.** If you are unsure, check with me. The guidance in this syllabus would be referenced should an issue be referred to Student Conduct for alleged academic misconduct.
@@ -242,7 +244,7 @@ All students are expected to follow the [UNC Honor Code](https://studentconduct.
 That's not really a question, but I hear it a lot from students who are nervous about the class. Chances are you're not giving yourself enough credit: I've found that 99.9% of students can do the work in this class if they stick with it. You can do it! Ask questions, get help when you need it, and keep trying.
 
 **Is it okay to visit office hours?**\
-Yes! For any reason. Stop by to ask about the class, jobs, or life, or just to chat. Or just nerd out. Times and places are on the [Office Hours](office-hours.qmd) page.
+Yes! For any reason. Stop by to ask about the class, jobs, or life, or just to chat. Or just nerd out. Times and places are on the [Office Hours and Tutoring Sessions](office-hours.qmd) page.
 
 **What if I *almost* meet the requirements for a grade bundle, like everything for a B except one exercise?**\
 Then your grade is the highest row where you meet every requirement. In that example you'd have 13 exercises, which is enough for a C+, so you'd earn a C+. The specifications are there for a reason, so keep an eye on every column.

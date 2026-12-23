@@ -9,7 +9,7 @@
 -->
 ```
 
-This is the day-by-day plan for GEOG 215 in Spring 2027. We meet **Mondays, Wednesdays, and Fridays, 2:30 pm to 3:20 pm, in Greenlaw Hall 101**. Read each chapter *before* the class it is listed for: class time is for activities, discussion, peer review, and presentations, not lecture. Everything is due at **5 pm Eastern** on the day listed unless it says otherwise.
+This is the day-by-day plan for GEOG 215 in Spring 2027. We meet **Mondays, Wednesdays, and Fridays, 2:30 pm to 3:20 pm, in Greenlaw Hall 101**. Read each chapter *before* the class it is listed for: class time is for activities, discussion, peer review, and presentations, not lecture. Most deadlines are at **5 pm Eastern** on the day listed; the few that aren't say so.
 
 **Laptops on Wednesdays only.** Wednesday is lab day: bring your laptop, charged. Mondays and Fridays are screen-free, so laptops stay closed (the one exception is the setup clinic on Fri Jan 8). The 30-minute exams are on paper. Each class below is tagged *Laptop day* or *Screen-free*. If you have an accommodation for using a laptop in class, it applies every day.
 
@@ -216,7 +216,7 @@ Exam days and presentation sessions are highlighted.
 
 :::
 
-### Week 6 · Feb 8 to 12 (Mon Feb 8 Well-Being Day, no class) · Unit 3: Maps and Geographic Data
+### Week 6 · Feb 8 to 12 (Mon Feb 8 Wellness Day, no class) · Unit 3: Maps and Geographic Data
 
 ::: {.sds-class}
 [Wednesday, February 10]{.sds-class-day} [Class 14]{.sds-class-n}
@@ -251,6 +251,8 @@ Exam days and presentation sessions are highlighted.
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Activity: points, lines, polygons, rasters sorting game; inspect sf objects; "Measure NC" with different CRSs. Project 2 kickoff.
 
 **Read before class:** [Ch 11 What Is Geographic Data?](chapters/geographic-information.qmd); [Ch 12 Location and Coordinate Systems](chapters/location-coordinate-systems.qmd)
+
+**Due by 5 pm:** P1 peer evaluation (Form E)
 
 :::
 
@@ -341,6 +343,8 @@ Exam days and presentation sessions are highlighted.
 
 **Read before class:** [Ch 16 Exploratory Spatial Data Analysis](chapters/esda.qmd)
 
+**Due by 5 pm:** P2 peer evaluation (Form E)
+
 :::
 
 ::: {.sds-class}
@@ -354,7 +358,7 @@ Exam days and presentation sessions are highlighted.
 
 :::
 
-### Week 11 · Mar 22 to 26 (Thu Mar 25 Well-Being Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science
+### Week 11 · Mar 22 to 26 (Thu Mar 25 Wellness Day; Fri Mar 26 University Holiday, no class) · Unit 5: Statistics and Science
 
 ::: {.sds-class .sds-exam}
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
@@ -399,7 +403,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft. Also: learning experiment share (first 8 min).
 
-**Read before class:** [Ch 20 Writing About Data and Science](chapters/writing-spatial-data-science.qmd)
+**Read before class:** [Ch 20 Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd)
 
 **Due by 5 pm:** Exercise: [Regression](chapters/regression-exercise.qmd) (Ch 19)
 
@@ -443,7 +447,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** P4 proposal conferences in class (instructor circulates). Unit 5 review.
 
-**Due by 5 pm:** P4 Milestone 1: proposal
+**Due by 5 pm:** P4 Milestone 1: proposal; P3 peer evaluation (Form E)
 
 :::
 
@@ -503,7 +507,7 @@ Exam days and presentation sessions are highlighted.
 
 ### Final exam period · Apr 28 to May 6
 
-### Final exam slot · Wed Apr 28, 8 to 11 am
+### Final exam slot · Wed Apr 28, 8 to 11 am, and the P4 peer evaluation
 
 ::: {.sds-class .sds-present}
 [Wednesday, April 28, 8 am to 11 am]{.sds-class-day} [Final exam slot]{.sds-class-n}
@@ -511,6 +515,15 @@ Exam days and presentation sessions are highlighted.
 [Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 4** (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.
 
 **Due by 8 am:** PROJECT 4 FINAL report + presentation
+
+:::
+
+::: {.sds-class}
+[Friday, April 30]{.sds-class-day} [No class]{.sds-class-n}
+
+Fill in your Project 4 peer evaluation, the last task of the course.
+
+**Due by 11 am:** P4 peer evaluation (Form E)
 
 :::
 
