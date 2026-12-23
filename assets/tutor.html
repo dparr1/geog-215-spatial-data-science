@@ -1,9 +1,10 @@
 <!--
-  "Ask the tutor" (geog215.org only; added after the body by the `geog215`
+  "Ask Rastie": the AI course tutor, named for Rastie, the textbooks' dragon
+  mascot (geog215.org only; added after the body by the `geog215`
   profile, _quarto-geog215.yml, after the sign-in gate has loaded).
 
-  A signed-in student who has agreed to the privacy policy gets an "Ask the
-  tutor" button in the bottom-right corner. It opens a chat with the course
+  A signed-in student who has agreed to the privacy policy gets an "Ask
+  Rastie" button in the bottom-right corner. It opens a chat with the course
   tutor: the `tutor` Edge Function (supabase/functions/tutor/) answers with
   Claude from passages of this site's pages, coaching instead of doing the
   work, and points students to campus support or to course staff when needed.
@@ -37,6 +38,10 @@
     border-bottom: 1px solid #e4e7eb;
   }
   #sds-tutor-dialog .sds-tutor-head h2 { margin: 0; font-size: 1.1rem; border: 0; padding: 0; }
+  #sds-tutor-dialog .sds-tutor-head .sds-tutor-face {
+    width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; object-fit: cover;
+    border: 2px solid #4B9CD3; background: #fff;
+  }
   #sds-tutor-dialog .sds-tutor-head p { margin: 4px 0 0; font-size: 0.8rem; color: #52606d; }
   #sds-tutor-dialog .sds-tutor-head .sds-tutor-tools { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
   #sds-tutor-dialog .sds-tutor-tools button {
@@ -167,7 +172,7 @@
     div.className = "sds-tutor-msg sds-tutor-" + role + (extraClass ? " " + extraClass : "");
     const who = document.createElement("span");
     who.className = "sds-tutor-sr";
-    who.textContent = role === "student" ? "You said: " : "Tutor: ";
+    who.textContent = role === "student" ? "You said: " : "Rastie said: ";
     div.appendChild(who);
     const body = document.createElement("div");
     if (role === "student") body.textContent = text; else body.innerHTML = render(text);
@@ -208,6 +213,9 @@
     "#C2410C", "#0E7490", "#BE185D", "#92400E", "#4D7C0F",
   ];
   let rastieFontsAdded = false;
+  // Now that the tutor is called Rastie, students say the name a lot, so the
+  // picture pops up once per chat ("New chat" lets it come back).
+  let rastieShown = false;
   const rastieLast = { pic: -1, font: -1, color: -1 };
 
   function pickNew(n, last) {
@@ -265,9 +273,9 @@
     log.innerHTML = "";
     const p = document.createElement("p");
     p.className = "sds-tutor-hello";
-    p.innerHTML = "Ask about the textbook, an R error, or the course. I'll help you work it out " +
+    p.innerHTML = "Hi, I'm Rastie, the course tutor. Ask about the textbook, an R error, or the course. I'll help you work it out " +
       "yourself rather than give answers, and I'll point you to Dr. Parr or a TA when I'm not sure." +
-      (state.enabled ? "" : " <strong>Only instructors can see the tutor until it is turned on " +
+      (state.enabled ? "" : " <strong>Only instructors can see Rastie until the tutor is turned on " +
         "(admin page, Tutor tab).</strong>");
     log.appendChild(p);
   }
@@ -293,10 +301,10 @@
   }
 
   const REASONS = {
-    limit: "You've reached today's limit of messages for the tutor. It resets at midnight. " +
+    limit: "You've reached today's limit of messages for Rastie. It resets at midnight. " +
       "For more help today, email a TA or Dr. Parr (see the Office Hours page).",
-    off: "The tutor isn't available for this course right now.",
-    not_enrolled: "The tutor is only for students signed in to this course who have agreed to the privacy policy.",
+    off: "Rastie isn't available for this course right now.",
+    not_enrolled: "Rastie is only for students signed in to this course who have agreed to the privacy policy.",
     not_signed_in: "Please sign in again, then try once more.",
     empty: "Type a question first.",
   };
@@ -311,7 +319,7 @@
     $("sds-tutor-send").disabled = true;
     addMessage("student", message);
     box.value = "";
-    if (RASTIE_ASKED.test(message)) rastieHello();
+    if (RASTIE_ASKED.test(message) && !rastieShown) { rastieShown = true; rastieHello(); }
     const wait = addMessage("tutor", "Thinking\u2026", "sds-tutor-wait");
     note("");
     try {
@@ -334,7 +342,7 @@
       }
     } catch (e) {
       wait.remove();
-      addMessage("tutor", "Sorry, I couldn't reach the tutor. Check your connection and try again. " + CRISIS);
+      addMessage("tutor", "Sorry, I couldn't reach Rastie. Check your connection and try again. " + CRISIS);
     } finally {
       busyNow = false;
       $("sds-tutor-send").disabled = false;
@@ -344,6 +352,7 @@
 
   function newChat() {
     sessionStorage.removeItem(CONV_KEY + auth.course);
+    rastieShown = false;
     hello();
     note("");
     $("sds-tutor-input").focus();
@@ -356,10 +365,11 @@
     dlg.setAttribute("aria-labelledby", "sds-tutor-title");
     dlg.innerHTML = `
       <div class="sds-tutor-head">
+        <img class="sds-tutor-face" src="/assets/tutor/rastie/rastie-01.webp" alt="" width="48" height="48">
         <div>
-          <h2 id="sds-tutor-title">Course tutor</h2>
-          <p>An AI tutor that answers from this course's pages. It can be wrong: check the textbook,
-             and ask Dr. Parr or a TA when it matters. Not for emergencies: call 911, or CAPS
+          <h2 id="sds-tutor-title">Ask Rastie</h2>
+          <p>Rastie is an AI tutor that answers from this course's pages. Rastie can be wrong: check the
+             textbook, and ask Dr. Parr or a TA when it matters. Not for emergencies: call 911, or CAPS
              at 919-966-3658, any time.</p>
         </div>
         <div class="sds-tutor-tools">
@@ -367,7 +377,7 @@
           <button type="button" id="sds-tutor-close">Close</button>
         </div>
       </div>
-      <div id="sds-tutor-log" role="log" aria-live="polite" aria-label="Conversation with the tutor" tabindex="0"></div>
+      <div id="sds-tutor-log" role="log" aria-live="polite" aria-label="Conversation with Rastie" tabindex="0"></div>
       <form id="sds-tutor-form">
         <label class="sds-tutor-sr" for="sds-tutor-input">Your question</label>
         <textarea id="sds-tutor-input" maxlength="4000" rows="2"
@@ -401,8 +411,8 @@
     const btn = document.createElement("button");
     btn.id = "sds-tutor-btn";
     btn.type = "button";
-    btn.textContent = "Ask the tutor";
-    btn.title = "Chat with the course tutor about the textbook and R";
+    btn.textContent = "Ask Rastie";
+    btn.title = "Chat with Rastie, the AI course tutor, about the textbook and the course";
     btn.addEventListener("click", open);
     corner.insertBefore(btn, corner.firstChild);
   }

@@ -50,7 +50,7 @@ a new question or cell on the admin page.
 | `assets/polls.html` | Poll and survey banner, the poll itself, and the students' **Polls** list (see [Polls and surveys](#polls-and-surveys)). |
 | `assets/notifications.html` | The students' **Notifications** button: turns announcements on or off on that device (see [Push notifications](#push-notifications-announcements)). |
 | `supabase/functions/push/` | The `push` Edge Function that sends announcements. |
-| `assets/tutor.html` | The students' **Ask the tutor** chat (see [Course tutor](#course-tutor)). |
+| `assets/tutor.html` | The students' **Ask Rastie** chat (see [Course tutor](#course-tutor)). |
 | `supabase/functions/tutor/` | The `tutor` Edge Function: searches the site's pages and asks Claude. `prompt.ts` holds the tutor's rules. |
 | `scripts/build-tutor-index.py` | Splits the site's pages into passages and loads them into the tutor's search table (run by `.github/workflows/tutor-index.yml`). |
 | `admin/index.html` | Your admin page at https://geog215.org/admin/ (geog215.org only, never daveparr.com). |
@@ -610,7 +610,7 @@ for both sites; they're separate apps.
 
 ## Course tutor
 
-**Ask the tutor** (bottom-right, on every page after sign-in) is an AI chat
+**Ask Rastie** (bottom-right, on every page after sign-in) is an AI chat
 for the course. It answers from this site's own pages, coaches instead of
 doing students' work (it asks what they've tried and gives one hint at a
 time), shares campus support (CAPS 919-966-3658, 988, 911) when a student
@@ -668,7 +668,7 @@ conversations have a red edge; check them often.
 
 ### Troubleshooting
 
-- **No Ask the tutor button:** it shows for instructors always, and for
+- **No Ask Rastie button:** it shows for instructors always, and for
   students only when it's on, they're active on the roster and they've
   agreed to the current privacy policy. The button's check is cached for 10
   minutes per browser tab.

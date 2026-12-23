@@ -12,7 +12,7 @@ format:
     # and "Notifications" (announcements as push notifications).
     # Then video viewing: which parts of embedded YouTube videos each
     # signed-in student played (admin page, Videos tab).
-    # Then "Ask the tutor": the AI course tutor chat (supabase/functions/tutor/).
+    # Then "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/).
     include-after-body:
       - assets/questions.html
       - assets/polls.html
