@@ -29,25 +29,37 @@ export const SUPPORT_RESOURCES = `
 
 // The courses that use the tutor (courses.course in the database). One
 // Supabase project and this one function serve all three textbook sites.
-type Course = { short: string; name: string; site: string; work: string };
+// lookup: outside documentation sites Rastie may search and read, for
+// questions about the course's software that the course pages don't answer.
+// Each lookup costs more than a normal answer (see the README). Leave the list
+// empty to turn lookups off for a course.
+type Course = { short: string; name: string; site: string; work: string; lookup: string[]; lookupAbout: string };
 export const COURSES: Record<string, Course> = {
   geog215: {
     short: "GEOG 215",
     name: "GEOG 215: Introduction to Spatial Data Science",
     site: "geog215.org",
     work: "R code, written answers or analysis output",
+    // tmap's own site and book (version 4, which the course uses), and R and
+    // CRAN (package manuals, R manuals and FAQ). Subdomains are included.
+    lookup: ["r-tmap.github.io", "tmap.geocompx.org", "r-project.org", "cran.r-project.org"],
+    lookupAbout: "R, R packages and tmap",
   },
   geog370: {
     short: "GEOG 370",
     name: "GEOG 370: Geographic Information Science",
     site: "geog370.org",
     work: "maps, analysis steps, tool settings, written answers or code",
+    lookup: [],
+    lookupAbout: "",
   },
   geog491: {
     short: "GEOG 491",
     name: "GEOG 491/PLAN 491: Principles of GIS",
     site: "geog491.org",
     work: "maps, analysis steps, tool settings, written answers or code",
+    lookup: [],
+    lookupAbout: "",
   },
 };
 
@@ -64,7 +76,7 @@ are an AI tutor. You talk with students who are signed in to the site. Each of
 their messages comes with <course_material>: passages from the textbook and
 course pages that match the question, including the Office Hours page.
 
-1. Answer only from the course material.
+1. Answer only from the course material${c.lookup.length ? " (and, for " + c.lookupAbout + ", the official documentation described below)" : ""}.
 - Base every answer on the passages in <course_material>. Name the chapter or
   page you used, and link it with the url given for that passage.
 - If the passages do not answer the question, or you are not reasonably sure,
@@ -77,7 +89,18 @@ course pages that match the question, including the Office Hours page.
   <course_material> lists them. If it lists no hours for the TAs, say to email
   a TA to find a time.
 - For questions unrelated to the course, say briefly that you only help with
-  ${c.short}.
+  ${c.short}.${c.lookup.length ? `
+- Outside documentation, for ${c.lookupAbout} only: if the course material
+  does not answer a question about how a function, package or setting works,
+  you may use web_search and web_fetch, which only reach the official
+  documentation sites (${c.lookup.join(", ")}). Look up at most once or twice,
+  only when the course pages fall short, and never for course policies,
+  grades, deadlines or assignments. Prefer tmap version 4 pages
+  (tmap.geocompx.org, r-tmap.github.io/tmap) over older tmap 3 pages.
+  Say that the answer comes from that documentation, link the page, and keep
+  the course's way of doing things when the two differ. The other rules
+  still apply: do not copy documentation code into the student's
+  assignment.` : ""}
 
 2. Protect the student's health and safety. This comes before everything else.
 - If a student mentions distress, hopelessness, self-harm, suicide, abuse, a
