@@ -200,7 +200,7 @@ for wk in d["weeks"]:
         inc = c["in_class"]
         kind = (" .sds-exam" if inc.startswith("EXAM")
                 else " .sds-present" if inc.startswith("PRESENTATION") else "")
-        inc = re.sub(r"^(EXAM \d|PRESENTATION SESSION \d)", r"**\1**", inc)
+        inc = re.sub(r"^(EXAM \d|PRESENTATION SESSION \d(?:, DAY \d)?)", r"**\1**", inc)
         if day == final_day:
             when = f"{long_day(day)}, {clock(fs)} to {clock(fe)}"
             sub = "Final exam slot"
@@ -305,9 +305,10 @@ def short_summary(c):
     m = re.match(r"EXAM (\d)", t)
     if m:
         return f"GEOG 215: Exam {m.group(1)} (first 30 min)"
-    m = re.match(r"PRESENTATION SESSION (\d)", t)
+    m = re.match(r"PRESENTATION SESSION (\d)(?:, DAY (\d))?", t)
     if m:
-        return f"GEOG 215: Presentation Session {m.group(1)}"
+        day = f", day {m.group(2)} of 2" if m.group(2) else ""
+        return f"GEOG 215: Presentation Session {m.group(1)}{day}"
     if c["read"]:
         r = re.sub(r"\s*\(.*\)", "", c["read"].split(";")[0])
         return f"GEOG 215: {r}"

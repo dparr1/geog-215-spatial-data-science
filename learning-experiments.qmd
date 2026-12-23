@@ -11,7 +11,7 @@
 
 **Design your own study experiments, share them with your quad, and report back.** Spring 2027
 
-Six times this semester you design a small experiment on **how you learn**, share the plan with your quad, run it for two weeks on your GEOG 215 work, and report back to your quad. This guide gives you ten ideas to start from and the steps for designing your own. The [design card](#design-card) at the end of this page is all you need to write down.
+Three times this semester you design a small experiment on **how you learn**, share the plan with your quad, run it for four weeks on your GEOG 215 work, and report back to your quad. This guide gives you ten ideas to start from and the steps for designing your own. The [design card](#design-card) at the end of this page is all you need to write down.
 
 ## Purpose
 
@@ -19,33 +19,30 @@ This course is about answering questions with data. Learning experiments ask tha
 
 - Strategies that feel productive, like rereading and highlighting, often help the least. Strategies that feel harder, like testing yourself and spacing your practice, often help the most (Dunlosky et al., 2013). The only way to know what works for you is to try it and measure.
 - Designing an experiment uses the same skills as your projects: a clear question, a prediction, one thing you change, a number you can measure, and an honest look at the result.
-- Your quad sees four different experiments every two weeks. By April you have evidence from about two dozen experiments, not just your own six.
+- Your quad sees four different experiments every four weeks. By April you have evidence from about a dozen experiments, not just your own three.
 
 **Skills you'll practice:** turning a vague problem into a testable question; choosing a measure; planning and keeping a habit; reporting a result honestly, including results that didn't go your way.
 
 ## Task
 
-### The two-week cycle
+### The four-week cycle
 
 1. **Design** your experiment on a [design card](#design-card). Start from one of the ten ideas below, a quadmate's strategy, or your own.
-2. **Share** your design with your quad on a share day (every other Friday). A quadmate checks it with the four quad-check questions and initials your card. Post a photo of your card in your quad's group chat so everyone can find it.
-3. **Run** it for two weeks on your real GEOG 215 work: readings, quizzes, exercises, projects. Use the strategy **at least three times**, and write your number in the results log each time.
+2. **Share** your design with your quad on a share day (three Fridays: Feb 19, Mar 19 and Apr 23). A quadmate checks it with the four quad-check questions and initials your card. Post a photo of your card in your quad's group chat so everyone can find it.
+3. **Run** it for four weeks on your real GEOG 215 work: readings, quizzes, exercises, projects. Use the strategy **at least six times** (about twice a week), and write your number in the results log each time.
 4. **Report back** to your quad on the next share day: what you tried, your prediction, your number before and after, what got in the way, and whether you'll keep, tweak or drop it.
 5. **Design the next one.** Keep a strategy that worked and test a tweak, try one a quadmate swears by, or try something new.
 
 ### Calendar
 
-Share days take 8 minutes at the start of class on these Fridays, except Fri Apr 16, when the share comes right after Exam 5. The report-back for one experiment and the design share for the next happen on the same day.
+Share days take 8 minutes at the start of class on Fri Feb 19 and Fri Mar 19. On Fri Apr 23 the last report-back and the look-back take the first 10 minutes. The report-back for one experiment and the design share for the next happen on the same day.
 
 | Round | Design and share your plan | Run it (what else is going on) | Report back |
 | :---- | :---- | :---- | :---- |
-| 1 | Fri Jan 22 (in class, at the Project 1 kickoff) | Jan 22 to Feb 5 (Exam 1 is in this window) | Fri Feb 5 |
-| 2 | Fri Feb 5 | Feb 5 to Feb 19 (Exam 2) | Fri Feb 19 |
-| 3 | Fri Feb 19 | Feb 19 to Mar 5 (Exam 3, Project 2) | Fri Mar 5 |
-| 4 | Fri Mar 5 | Mar 5 to Mar 19 (one class week plus spring break) | Fri Mar 19 |
-| 5 | Fri Mar 19 | Mar 19 to Apr 2 (Exam 4, Project 3 drafts) | Fri Apr 2 |
-| 6 | Fri Apr 2 | Apr 2 to Apr 16 (Project 3 final and talks, Exam 5) | Fri Apr 16 |
-| Look back |  |  | Fri Apr 23: which strategy will you keep? |
+| 1 | Fri Jan 22 (in class, at the Project 1 kickoff) | Jan 22 to Feb 19 (Exams 1 and 2, Project 1) | Fri Feb 19 |
+| 2 | Fri Feb 19 | Feb 19 to Mar 19 (Exam 3, Project 2, spring break) | Fri Mar 19 |
+| 3 | Fri Mar 19 | Mar 19 to Apr 23 (Exams 4 and 5, Project 3, Project 4 drafts) | Fri Apr 23 |
+| Look back |  |  | Fri Apr 23, right after the report-back: which strategy will you keep? |
 
 ### What happens on a share day (8 minutes)
 
@@ -59,7 +56,7 @@ Missed a share day? Post your report and your next design card in your quad's gr
 
 ### Ten ideas to start from
 
-Each idea is a starting point. Make it your own: change when, how often, or what you measure. You can use an idea more than once (for example, keep spaced practice and add a tweak), but at least **three** of your six experiments should use different strategies.
+Each idea is a starting point. Make it your own: change when, how often, or what you measure. You can use an idea more than once (for example, keep spaced practice and add a tweak), but each of your three experiments should use a different strategy (a tweak of an earlier one counts as different).
 
 | # | Strategy | What you do | A number you could track |
 | :---- | :---- | :---- | :---- |
@@ -82,7 +79,7 @@ What's getting in your way right now? For example: *"I read the chapter but can'
 
 #### 2. Choose one change
 
-Pick **one** thing to do differently, small enough to do at least three times in two weeks. Ideas can come from the list above, a quadmate, the UNC Learning Center, a tutor, or something you've always wondered about. If you change three things at once, you won't know which one helped.
+Pick **one** thing to do differently, small enough to do at least six times in four weeks. Ideas can come from the list above, a quadmate, the UNC Learning Center, a tutor, or something you've always wondered about. If you change three things at once, you won't know which one helped.
 
 #### 3. Write a prediction
 
@@ -90,7 +87,7 @@ Use the form *"If I \_\_\_\_, then \_\_\_\_ will \_\_\_\_."* A good prediction c
 
 #### 4. Pick one number, and find your baseline
 
-Choose something you can count or score: a quiz score, minutes to finish an exercise, errors before your code runs, minutes stuck, questions right with no notes, or confidence from 1 to 5. Then write your **baseline**: what that number was over the last two weeks, or on your first session before you start the strategy.
+Choose something you can count or score: a quiz score, minutes to finish an exercise, errors before your code runs, minutes stuck, questions right with no notes, or confidence from 1 to 5. Then write your **baseline**: what that number was over the last few weeks, or on your first session before you start the strategy.
 
 #### 5. Plan when and where
 
@@ -100,14 +97,14 @@ Tie the strategy to something you already do: *"Right after Monday's class, in t
 
 - Compare like with like: quiz scores on chapters of similar difficulty, or exercises of similar length.
 - Write down anything else that changed (an exam week, being sick, a new job). It's part of your result.
-- Two weeks and three tries is a small sample. Say how sure you are, just as you would in a project.
+- Four weeks and six tries is still a small sample. Say how sure you are, just as you would in a project.
 
 ### Quad check: four questions for every design
 
 | Question | What to look for |
 | :---- | :---- |
 | **Is it one change?** | One strategy, not a whole new routine. |
-| **Can it happen three times in two weeks?** | A specific time and place, not "when I have time". |
+| **Can it happen six times in four weeks?** | A specific time and place, not "when I have time". |
 | **Can you measure the number?** | A score, a count or a time, with a baseline written down. |
 | **What might get in the way?** | An exam week, a busy weekend, a habit to break. What's the backup plan? |
 
@@ -117,7 +114,7 @@ Tie the strategy to something you already do: *"Right after Monday's class, in t
 | :---- | :---- |
 | **Weak** | "I'm going to study more and use better strategies so I do better on the exam." |
 | **Strong** | "**Problem:** I forget which dplyr function does what. **Strategy:** brain dump (idea 1). **Plan:** right after I read each chapter, on Sunday and Wednesday nights, I'll write every function I remember for 5 minutes, then check. **Prediction:** If I brain-dump after reading, my chapter quiz score on the first try will go up. **Number:** first-try quiz score; baseline 6/10 on Ch 6 and 7." |
-| **Why it's stronger** | One change, a time and place, a prediction that could be wrong, and a number with a baseline. Two weeks later it gives a clear answer, even if the answer is "it didn't help." |
+| **Why it's stronger** | One change, a time and place, a prediction that could be wrong, and a number with a baseline. Four weeks later it gives a clear answer, even if the answer is "it didn't help." |
 
 ## Criteria for success
 
@@ -127,15 +124,15 @@ A complete experiment:
 
 - Has a design card with all six parts filled in, including a baseline.
 - Was shared with your quad on the share day (or in the group chat by Monday) and has a quadmate's initials.
-- Was used at least three times in the two weeks, with your number in the results log each time.
+- Was used at least six times in the four weeks, with your number in the results log each time.
 - Was reported back to your quad: prediction, number before and after, what got in the way, keep, tweak or drop.
-- Over the semester: at least three different strategies across your six experiments.
+- Over the semester: a different strategy in each of your three experiments.
 
 ::: {.callout-tip}
 
 ## Your data, your choice
 
-You decide how much to share. "My quiz scores went up by about two points" or "it went up" is enough; you never have to share a grade or a personal reason. Keep your design cards (paper, a notes app, or a copy of the design card below). You'll need all six for the look-back on Fri Apr 23.
+You decide how much to share. "My quiz scores went up by about two points" or "it went up" is enough; you never have to share a grade or a personal reason. Keep your design cards (paper, a notes app, or a copy of the design card below). You'll need all three for the look-back on Fri Apr 23.
 :::
 
 ## The look-back (Fri Apr 23)

@@ -171,13 +171,20 @@ for wi, (title, anchor, w) in enumerate(weeks):
                    if unit else ""), q or "", time="in class")
         # Presentation sessions
         ic = c.get("in_class", "")
-        m = re.match(r"PRESENTATION SESSION (\d)", ic)
+        m = re.match(r"PRESENTATION SESSION (\d)(?:, DAY (\d))?", ic)
         if m:
             n = int(m.group(1))
-            if n < 4:
-                add(day, "present", f"Presentation Session {n}: Project {n} talks",
-                    "Everyone comes. If it is your quad's session, have your talk "
-                    "ready: one member is drawn at random to present their own project.",
+            if n == 2:
+                add(day, "present", "Presentation Session 2: Project 2 map gallery walk",
+                    "Every student presents: bring your printed map and pitch it to "
+                    "classmates as they walk the gallery, then vote for the best map.",
+                    time="in class")
+            elif n < 4:
+                part = f", day {m.group(2)} of 2" if m.group(2) else ""
+                add(day, "present", f"Presentation Session {n}{part}: Project {n} talks",
+                    f"Everyone comes. Half the quads present Project {n} over these two days. "
+                    "If it is your quad's day, have your talk ready: one member is drawn "
+                    "at random to present their own project.",
                     time="in class")
         # Due items
         for due in c.get("due", []):
@@ -321,8 +328,8 @@ Most things are due at **5 pm Eastern**; the few that aren't say so. Exercises a
 - **Readings:** 24 chapters, about {round(total_read / 60)} hours of reading in all (about 30 minutes each). Reading times are estimates for a typical reader; yours may be shorter or longer.
 - **Exercises:** {n_ex} chapter exercises, about an hour each, usually due on Fridays. Each has a free 4-day extension (shown with the task).
 - **Exams:** 5 short exams (30 minutes, in class), one per unit. No written final exam.
-- **Projects:** 4 projects with milestones, plus 4 presentation sessions. Your quad presents at one of Sessions 1 to 3, and every quad presents Project 4 during the final exam slot.
-- **Quad and learning experiments:** every two weeks you design your own learning experiment, share it with your quad, and report back two weeks later.
+- **Projects:** 4 projects with milestones, plus 4 presentation sessions. Your quad presents Project 1 or Project 3 (half the quads each), every student presents their own map in the Project 2 gallery walk, and every quad presents Project 4 during the final exam slot.
+- **Quad and learning experiments:** three times this semester you design your own 4-week learning experiment, share it with your quad, and report back four weeks later.
 
 """)
 
@@ -450,8 +457,8 @@ p = doc.add_paragraph()
 run(p, "At a glance: ", bold=True)
 run(p, f"24 chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
        "(about an hour each, free 4-day extension), 5 in-class exams (30 minutes), "
-       "4 projects and 4 presentation sessions, and a learning experiment you design and share with your "
-       "quad every two weeks.")
+       "4 projects and 4 presentation sessions, and three 4-week learning experiments you design and share with your "
+       "quad.")
 
 WIDTHS = [Inches(0.4), Inches(1.05), Inches(1.0), Inches(4.65)]
 for wi, (title, anchor, wk) in enumerate(weeks):
