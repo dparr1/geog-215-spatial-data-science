@@ -1,0 +1,29 @@
+/* Tables on every page: wrap text only between words, never inside a word,
+   and let the browser size the columns to fit what is in them.
+
+   Why: Quarto's Bootstrap theme sets `.table a { word-break: break-word }`,
+   so a link in a narrow column ("Syllabus", "Thematic Maps", an email
+   address) was squeezed down to a few letters per line. Pipe tables whose
+   dash lines are long also get fixed column widths (<col style="width:
+   25%">) from the number of dashes, which made some columns too narrow and
+   others too wide. Without both, the browser gives each column at least the
+   width of its longest word. A table that still doesn't fit scrolls sideways
+   inside its own box (assets/a11y.css), and the page itself never does. */
+
+#quarto-document-content table col {
+  width: auto !important;
+}
+
+#quarto-document-content table th,
+#quarto-document-content table td,
+#quarto-document-content table a:not(.uri),
+#quarto-document-content table code {
+  hyphens: manual;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Inline code in a table keeps its spaces but can still wrap at them. */
+#quarto-document-content table code {
+  white-space: pre-wrap;
+}

@@ -79,6 +79,8 @@ format:
       - assets/reading-time.css
       # Accessibility fixes: table scrolling, target size, focus (assets/a11y.html too).
       - assets/a11y.css
+      # Tables wrap only between words and size their own columns.
+      - assets/tables.css
     # Applies the saved font and text size before the page draws.
     include-in-header:
       - assets/reader-settings-head.html
