@@ -1,0 +1,64 @@
+<!--
+  "Beta" version note at the top of every page on geog215.org (geog215
+  profile only; daveparr.com does not get it). It sits just under the page
+  title and reads, for example:
+
+    Version: December 23, 2026 · Beta (testing): this site is still being
+    tested, so pages may change.
+
+  To give the site a new version date, change VERSION_DATE below. To take
+  the note away when the site leaves beta, remove this file from
+  include-after-body in _quarto-geog215.yml.
+-->
+<script>
+(function () {
+  "use strict";
+  var VERSION_DATE = "December 23, 2026";
+
+  function add() {
+    if (document.querySelector(".sds-version-note")) return;
+    var main = document.querySelector("main#quarto-document-content, main.content, main");
+    if (!main) return;
+    var note = document.createElement("p");
+    note.className = "sds-version-note no-glossary";
+    note.setAttribute("role", "note");
+    var version = document.createElement("span");
+    version.className = "sds-version-date";
+    version.textContent = "Version: " + VERSION_DATE;
+    var beta = document.createElement("span");
+    beta.className = "sds-beta";
+    beta.textContent = "Beta (testing)";
+    note.appendChild(version);
+    note.appendChild(document.createTextNode(" \u00b7 "));
+    note.appendChild(beta);
+    note.appendChild(document.createTextNode(
+      ": this site is still being tested, so pages may change."));
+    var header = main.querySelector("#title-block-header");
+    if (header) header.insertAdjacentElement("afterend", note);
+    else main.insertBefore(note, main.firstChild);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+</script>
+<style>
+.sds-version-note {
+  font-size: 0.85em;
+  color: #5B6670; /* UNC Old Well Basin, 5.9:1 on white */
+  background: #EDF5FB; /* UNC Cloud */
+  border-left: 4px solid #4B9CD3; /* UNC Carolina Blue */
+  padding: 0.35rem 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+.sds-version-note .sds-beta {
+  font-weight: 700;
+  color: #13294B; /* UNC Navy */
+}
+@media print {
+  .sds-version-note { display: none; }
+}
+</style>
