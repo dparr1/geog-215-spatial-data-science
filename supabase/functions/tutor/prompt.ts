@@ -64,10 +64,9 @@ export const COURSES: Record<string, Course> = {
     name: "GEOG 491/PLAN 491: Principles of GIS",
     site: "geog491.org",
     work: "maps, analysis steps, tool settings, written answers or code",
-    // QGIS user manual and docs, the QGIS site, and the QGIS plugin directory.
-    lookup: ["docs.qgis.org", "qgis.org", "plugins.qgis.org"],
-    lookupAbout: "QGIS and QGIS plugins",
-    lookupNote: "Prefer the manual for the current QGIS long-term release (LTR) unless the student names another version.",
+    lookup: [],
+    lookupAbout: "",
+    lookupNote: "",
   },
 };
 
