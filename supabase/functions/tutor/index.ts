@@ -1,4 +1,4 @@
-// Supabase Edge Function `tutor`: the "Ask the tutor" chat on the course sites
+// Supabase Edge Function `tutor`: the "Ask Rastie" chat (the AI course tutor) on the course sites
 // (assets/tutor.html on geog215.org, geog370.org and geog491.org; one function
 // for all three, with each course's name in its rules, prompt.ts). Answers with Claude, from passages of the site's own
 // pages (table tutor_chunks, loaded by scripts/build-tutor-index.py).
@@ -215,7 +215,7 @@ async function ask(req: Request, body: Record<string, unknown>) {
   } catch (e) {
     flags.add("error");
     if (e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError) {
-      reply = "The tutor is busy right now. Please try again in a minute.";
+      reply = "Rastie is busy right now. Please try again in a minute.";
     } else if (e instanceof Anthropic.APIError) {
       console.error(`Claude API error ${e.status}: ${e.message}`);
     } else {

@@ -875,7 +875,7 @@
 
     <!-- Course tutor (section 16 of setup.sql; supabase/functions/tutor/) -->
     <div class="panel" data-panel="tutor" hidden>
-      <p class="hint">The <strong>Ask the tutor</strong> chat on the textbook pages. It answers with Claude Haiku from
+      <p class="hint">The <strong>Ask Rastie</strong> chat on the textbook pages. It answers with Claude Haiku from
         passages of this site's pages, coaches students instead of doing their work, shares campus support when a
         student raises a health or safety concern, and refers them to you or a TA when it isn't sure. Only students
         on the roster who have agreed to the privacy policy can use it. Instructors can always use it, so you can try
@@ -3231,7 +3231,7 @@
   }
 
   // ---- Course tutor (setup.sql section 16) ---------------------------------
-  // Settings, usage and every message of the "Ask the tutor" chat.
+  // Settings, usage and every message of the "Ask Rastie" chat.
   let tutorSettings = null;
   let tutorMessages = [];
   // Claude Haiku 5.5 prices, US$ per million tokens (prompts under 100K tokens).
@@ -3304,7 +3304,7 @@
     if (!t) return;
 
     $("tutor-status").innerHTML = (t.tutor_enabled
-      ? '<span class="badge ok">On</span> Students in this course see <strong>Ask the tutor</strong> on every textbook page.'
+      ? '<span class="badge ok">On</span> Students in this course see <strong>Ask Rastie</strong> on every textbook page.'
       : '<span class="badge neutral">Off</span> Only instructors see the tutor.') +
       (t.chunks
         ? ` It searches ${esc(t.chunks)} passages from ${esc(t.pages)} pages, last loaded ${esc(clock(t.index_loaded_at))}.`

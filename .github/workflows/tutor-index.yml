@@ -2,7 +2,7 @@ name: Refresh the tutor's search index
 
 # After every push to main that changes a page, splits the geog215.org pages
 # into passages and loads them into Supabase (table tutor_chunks), so the
-# "Ask the tutor" chat answers from the current text. See
+# "Ask Rastie" chat answers from the current text. See
 # scripts/build-tutor-index.py and supabase/setup.sql section 16.
 #
 # Needs the repository secret SUPABASE_SECRET_KEY: a Supabase secret key
