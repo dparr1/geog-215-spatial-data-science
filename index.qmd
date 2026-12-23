@@ -45,7 +45,7 @@ Every great adventure starts with a book. This one is the Introduction to Spatia
 
 Meet Rastie, your guide. And if it all feels like a lot at first? Even dragons hide under the textbook sometimes.
 
-But you won't do this alone. Rastie and friends work through the code and the labs together.
+But you won't do this alone. Rastie and friends work through the code and the exercises together.
 
 Out in the world, spatial data is everywhere. Every tree, every trail, every place has a location. Because everything happens somewhere, and where it happens matters.
 

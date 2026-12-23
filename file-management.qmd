@@ -200,7 +200,7 @@ What goes in each folder:
 | Folder | What goes in it |
 |:-------|:----------------|
 | `data/` | Data you download or are given: `.csv`, `.gpkg`, `.shp` (with all of its sidecar files), `.xlsx`. Treat these as read-only and never edit them by hand. |
-| `exercises/` | Chapter exercise `.Rmd` files and the `.html` files they knit to. (Chapter 2 calls this folder `labs`. Any name is fine; just pick one and stick with it.) |
+| `exercises/` | Chapter exercise `.Rmd` files and the `.html` files they knit to. (Chapter 2 keeps it simple and saves every `.Rmd` file directly in `geog215`. Once you have more files, an `exercises/` folder keeps them tidy. Either way works; just pick one and stick with it.) |
 | `projects/` | One subfolder per project, holding its `.Rmd`, the knitted report, and its figures. |
 | `notes/` | Your own notes and practice files. |
 | `output/` | Maps, figures, and tables that your code writes out. You can delete everything here and remake it by knitting again. |

@@ -15,7 +15,7 @@ This exercise goes with **Chapter 2, R, RStudio, and R Markdown**. It should tak
 Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/r-setup-exercise.Rmd>.
 ::::
 
-Save it in a new folder called `r-setup-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+**Before you start: download the file and copy it into your `geog215` folder.** Save it directly in `geog215`, not in a subfolder, and don't leave it in Downloads or on the Desktop. Then open it from `geog215` in RStudio and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
 ::: {.callout-important appearance="simple"}
@@ -37,7 +37,7 @@ Using AI (ChatGPT, Copilot, Claude, Gemini, or any other tool) to write your cod
 
 **Knowledge you'll gain.** You'll find out exactly which version of R your computer runs, whether it is new enough for this course, and how to keep it up to date for the rest of the semester.
 
-**Why this matters.** Every lab and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
+**Why this matters.** Every exercise and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
 
 ## Task
 
@@ -68,7 +68,7 @@ In Part 6 you only follow the instructions for **your** operating system (Mac, W
 Use this checklist before you turn your work in. Each item matches a row of the rubric below.
 
 - [ ] The file knits to HTML with no errors, and the author and date at the top are yours.
-- [ ] The file is saved in its own folder inside your `geog215` folder, not in Downloads or on the Desktop. (The path in Part 1 shows this.)
+- [ ] The file is saved directly in your `geog215` folder, not in a subfolder, in Downloads, or on the Desktop. (The path in Part 1 shows this.)
 - [ ] Every `___` has been filled in, and every chunk runs.
 - [ ] The pipe `|>` is used where the instructions ask for it.
 - [ ] Every question (Q1 to Q10) has an answer in complete sentences.
@@ -79,7 +79,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 | Criterion | Full credit | Partial credit | No credit |
 |:----------|:------------|:---------------|:----------|
 | Knits (2 pts) | Knits to HTML with no errors | Knits, but some chunks have errors shown | Doesn't knit, or no HTML turned in |
-| Folder (2 pts) | File saved in its own folder inside `geog215` | Inside `geog215`, but not in its own folder | In Downloads, on the Desktop, or somewhere else |
+| Folder (2 pts) | File saved directly in `geog215` | In a subfolder of `geog215` | In Downloads, on the Desktop, or somewhere else |
 | Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
 | Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
 | Up to date (4 pts) | R matches the newest version on CRAN, or the student explains why it couldn't be updated and R is 4.1.0 or newer | R is older than CRAN's but 4.1.0 or newer, with no reason given | R is older than 4.1.0 |
