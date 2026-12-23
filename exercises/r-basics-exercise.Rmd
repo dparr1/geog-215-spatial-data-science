@@ -91,7 +91,7 @@ The strong answer says what happened, why it happened, and how to fix it. It doe
 
 # Part 1. Set Up Your File (5 min)
 
-- Make a folder called `r-basics-exercise` inside your `geog215` folder, and save this file there. Don't work out of your Downloads folder or your Desktop.
+- Save this file directly in your `geog215` folder, not in a subfolder. Don't work out of your Downloads folder or your Desktop.
 - Change `author:` at the top of the file to your name and `date:` to today's date.
 - Knit the file now, before you change anything else, to check that knitting works. The HTML file should appear in the same folder.
 

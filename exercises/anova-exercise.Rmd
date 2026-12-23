@@ -87,7 +87,7 @@ The strong answer states what the p-value is a probability *of*, connects it to 
 
 # Part 1. Set Up Your File and Load the Data (3 min)
 
-- Make a folder called `anova-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - Run the chunk.
 

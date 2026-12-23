@@ -15,7 +15,7 @@ This exercise goes with **Chapter 5, Blocks, Loops, and Functions**. It builds o
 Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/blocks-loops-functions-exercise.Rmd>.
 ::::
 
-Save it in a new folder called `blocks-loops-functions-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+Save it directly in your `geog215` folder, not in a subfolder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
 ::: {.callout-important appearance="simple"}

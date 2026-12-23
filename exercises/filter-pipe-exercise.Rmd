@@ -88,7 +88,7 @@ The strong answer gives the number with its units, puts it in context, and says 
 
 # Part 1. Set Up Your File and Load the Data (5 min)
 
-- Make a folder called `filter-pipe-exercise` inside your `geog215` folder, and save this file there.
+- Save this file directly in your `geog215` folder, not in a subfolder.
 - Change `author:` and `date:` at the top of the file.
 - If you haven't installed **tidyverse** and **nycflights13** yet, install them now from the **Packages** tab (or by typing `install.packages()` in the **Console**, never in this file).
 - Fill in the blanks to load both packages.

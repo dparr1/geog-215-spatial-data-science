@@ -15,7 +15,7 @@ This exercise goes with **Chapter 7, Into the Tidyverse: arrange, distinct, sele
 Download the file from <https://daveparr.com/intro-spatial-data-science/exercises/arrange-select-mutate-exercise.Rmd>.
 ::::
 
-Save it in a new folder called `arrange-select-mutate-exercise` inside your `geog215` folder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
+Save it directly in your `geog215` folder, not in a subfolder, open it in RStudio, and work through it from top to bottom. Everything on this page is also at the top of the file.
 :::
 
 ::: {.callout-important appearance="simple"}
