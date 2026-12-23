@@ -20,7 +20,7 @@ By the end of this chapter you should be able to:
 4.  Read basic R code: lines, blocks, variables, comments, and functions.
 :::
 
-Every chapter after this one asks you to *do* spatial data science: download data, clean it, analyze it, and map it. You will do all of that by writing code. This chapter introduces the three tools you will use for every lab and assignment, and the small vocabulary you need to read and write your first lines of R.
+Every chapter after this one asks you to *do* spatial data science: download data, clean it, analyze it, and map it. You will do all of that by writing code. This chapter introduces the three tools you will use for every exercise and assignment, and the small vocabulary you need to read and write your first lines of R.
 
 The three tools are easy to mix up, so it helps to keep one sentence in mind from the start: **R is the language, RStudio is the workspace, and R Markdown is the document format.** The first half of the chapter takes each in turn. The second half covers the building blocks of code that appear in every script you will write.
 
@@ -47,7 +47,7 @@ R is the language, and the program that runs your code. RStudio is the program y
 
 RStudio has four panes. The Editor, where you write and save your work. The Console, where code runs. The Environment, which lists what R is holding in memory. And the bottom-right pane, with files, plots and help.
 
-R Markdown lets you mix writing and code in one file. When you click Knit, R runs all the code and builds a report with your text, code, results and graphs together. That is how you will turn in your labs.
+R Markdown lets you mix writing and code in one file. When you click Knit, R runs all the code and builds a report with your text, code, results and graphs together. That is how you will turn in your exercises.
 
 You will also write your first lines of R: variables, comments and functions. And you will set up one folder for the course, which prevents most of the errors students hit in the first weeks.
 
@@ -131,7 +131,7 @@ There are two kinds of files you will write R in, and it is worth being clear ab
 | Contains | Code only | Formatted text with code chunks |
 | Notes and explanation | Comments that start with `#` | Ordinary text, headings, and lists |
 | Produces | Results in the Console and Plots pane | A finished document in HTML, PDF, or Word |
-| Best for | Short tasks and reusable code | Reports, labs, and assignments |
+| Best for | Short tasks and reusable code | Reports, exercises, and assignments |
 
 : R scripts compared with R Markdown documents. {#tbl-r-vs-rmd}
 
@@ -197,7 +197,7 @@ Putting the three pieces together, a complete (very short) R Markdown file looks
 
 ```` markdown
 ---
-title: "Lab 1"
+title: "Exercise 1"
 author: "Jane Doe"
 output: html_document
 ---
@@ -231,17 +231,18 @@ Knitting does something important that is easy to miss: it reruns *all* of your 
 
 Most of the errors students run into early in the semester are not really coding errors. They are file path errors: R cannot find a data file because the `.Rmd` file and the data are saved in different places. When you knit, R looks for files **relative to the folder where the `.Rmd` file is saved**, so a tidy folder structure prevents a whole category of "file not found" errors.
 
-Create one folder for the class, called `geog215`, and save all of your work there, with subfolders for data, labs, and notes:
+Create one folder for the class, called `geog215`, and save all of your work there. Save every `.Rmd` file, including each exercise you download, directly in `geog215`, not in a subfolder. The knitted `.html` files land next to them. Keep data in a `data` subfolder and your own notes in a `notes` subfolder:
 
 ```
 geog215/
+├── r-setup-exercise.Rmd
+├── r-setup-exercise.html
+├── r-basics-exercise.Rmd
 ├── data/
-├── labs/
-│   └── lab01.Rmd
 └── notes/
 ```
 
-Use short file names with no spaces, such as `lab01.Rmd`. Spaces and special characters in file names cause trouble in code, and a consistent naming pattern makes files easy to find.
+Use short file names with no spaces, such as `r-basics-exercise.Rmd`. Spaces and special characters in file names cause trouble in code, and a consistent naming pattern makes files easy to find.
 
 ## Code basics {#sec-code-basics}
 
@@ -374,12 +375,12 @@ And leave lots of comments. They are notes to **Future You**, who will not remem
 
 ## Setting up R and RStudio {#sec-setup}
 
-Before the first lab, set up your computer:
+Before the first exercise, set up your computer:
 
 1.  **Install R** from CRAN, <https://cran.r-project.org>. Choose the download for your operating system (Windows, macOS, or Linux) and run the installer with its default settings.
 2.  **Install RStudio Desktop** from Posit, <https://posit.co/download/rstudio-desktop/>. Remember the order: R first, then RStudio.
-3.  **Create your `geog215` folder**, with `data`, `labs`, and `notes` subfolders, somewhere you will find it easily.
-4.  **Test everything.** Open RStudio, create a new R Markdown file (**File \> New File \> R Markdown...**), save it in `geog215/labs`, and click **Knit**. If an HTML report appears, you are ready.
+3.  **Create your `geog215` folder**, with `data` and `notes` subfolders, somewhere you will find it easily. Your `.Rmd` files go directly in `geog215`.
+4.  **Test everything.** Open RStudio, create a new R Markdown file (**File \> New File \> R Markdown...**), save it directly in `geog215`, and click **Knit**. If an HTML report appears, you are ready.
 
 ## Check your understanding
 

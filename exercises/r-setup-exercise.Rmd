@@ -9,6 +9,8 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
+> **Before you start: download this file and copy it into your `geog215` folder.** Save `r-setup-exercise.Rmd` directly in `geog215`, not in a subfolder, and don't leave it in Downloads or on the Desktop. Then open it from `geog215` in RStudio. Part 1 walks you through each step.
+
 # About this exercise
 
 This exercise goes with **Chapter 2, R, RStudio, and R Markdown**. It should take you about **one hour** or less. Read this whole section before you start.
@@ -28,7 +30,7 @@ This exercise goes with **Chapter 2, R, RStudio, and R Markdown**. It should tak
 
 **Knowledge you'll gain.** You'll find out exactly which version of R your computer runs, whether it is new enough for this course, and how to keep it up to date for the rest of the semester.
 
-**Why this matters.** Every lab and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
+**Why this matters.** Every exercise and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
 
 ## Task
 
@@ -59,7 +61,7 @@ In Part 6 you only follow the instructions for **your** operating system (Mac, W
 Use this checklist before you turn your work in. Each item matches a row of the rubric below.
 
 - [ ] The file knits to HTML with no errors, and the author and date at the top are yours.
-- [ ] The file is saved in its own folder inside your `geog215` folder, not in Downloads or on the Desktop. (The path in Part 1 shows this.)
+- [ ] The file is saved directly in your `geog215` folder, not in a subfolder, in Downloads, or on the Desktop. (The path in Part 1 shows this.)
 - [ ] Every `___` has been filled in, and every chunk runs.
 - [ ] The pipe `|>` is used where the instructions ask for it.
 - [ ] Every question (Q1 to Q10) has an answer in complete sentences.
@@ -70,7 +72,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 | Criterion | Full credit | Partial credit | No credit |
 |:----------|:------------|:---------------|:----------|
 | Knits (2 pts) | Knits to HTML with no errors | Knits, but some chunks have errors shown | Doesn't knit, or no HTML turned in |
-| Folder (2 pts) | File saved in its own folder inside `geog215` | Inside `geog215`, but not in its own folder | In Downloads, on the Desktop, or somewhere else |
+| Folder (2 pts) | File saved directly in `geog215` | In a subfolder of `geog215` | In Downloads, on the Desktop, or somewhere else |
 | Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
 | Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
 | Up to date (4 pts) | R matches the newest version on CRAN, or the student explains why it couldn't be updated and R is 4.1.0 or newer | R is older than CRAN's but 4.1.0 or newer, with no reason given | R is older than 4.1.0 |
@@ -90,11 +92,10 @@ The strong answer says what happened, why it happened, and what to do about it. 
 
 # Part 1. Save and Open the File (5 min)
 
-A file you download usually lands in your **Downloads** folder. Don't work there: Downloads fills up with clutter, and later in the semester your data files need to sit next to your `.Rmd` file. Every exercise gets its own folder inside `geog215`.
+A file you download usually lands in your **Downloads** folder. Don't work there: Downloads fills up with clutter, and later in the semester your `.Rmd` files need to be in the same place every time. Save every exercise file directly in your `geog215` folder.
 
-- Make a folder called `r-setup-exercise` inside your `geog215` folder.
-- Move this file (`r-setup-exercise.Rmd`) from Downloads into that folder. Check that the name still ends in `.Rmd`. Some browsers save it as `r-setup-exercise.Rmd.txt` or open it as text in a tab instead of downloading it. If that happens, right-click the download link and choose **Download Linked File** (Safari) or **Save Link As...** (Chrome, Edge, Firefox), and remove any `.txt` from the end of the name.
-- In RStudio, choose **File > Open File...**, find the file in `geog215/r-setup-exercise`, and open it. (Double-clicking the file can open it in a text editor instead of RStudio.)
+- Copy this file (`r-setup-exercise.Rmd`) from Downloads into your `geog215` folder. Put it directly in `geog215`, not in a subfolder. Check that the name still ends in `.Rmd`. Some browsers save it as `r-setup-exercise.Rmd.txt` or open it as text in a tab instead of downloading it. If that happens, right-click the download link and choose **Download Linked File** (Safari) or **Save Link As...** (Chrome, Edge, Firefox), and remove any `.txt` from the end of the name.
+- In RStudio, choose **File > Open File...**, find the file in `geog215`, and open it. (Double-clicking the file can open it in a text editor instead of RStudio.)
 - Change `author:` at the top of the file to your name and `date:` to today's date.
 
 When R runs the chunks of an `.Rmd` file, it starts in the folder where the file is saved. `getwd()` ("get working directory") prints that folder.
@@ -105,14 +106,14 @@ When R runs the chunks of an `.Rmd` file, it starts in the folder where the file
 getwd()
 ```
 
-**Q1.** What folder path did `getwd()` print? Does it end in `geog215/r-setup-exercise`? Why does it matter, later in the semester, that your `.Rmd` file and your data files are in the same folder?
+**Q1.** What folder path did `getwd()` print? Does it end in `geog215`? Why does it matter, later in the semester, that R can find your data files from the folder where your `.Rmd` file is saved?
 
 *Your answer here.*
 
 # Part 2. Knit, and See What a Fresh Session Means (8 min)
 
 - Click **Knit** at the top of the Editor. If RStudio asks to install packages it needs (such as **rmarkdown**), click **Yes**.
-- An HTML report should open in a preview window. Close it, then look in the **Files** pane (bottom right) at your `r-setup-exercise` folder.
+- An HTML report should open in a preview window. Close it, then look in the **Files** pane (bottom right) at your `geog215` folder.
 
 **Q2.** What new file appeared in your folder after you knitted, and what is its name? How is it different from the `.Rmd` file?
 
