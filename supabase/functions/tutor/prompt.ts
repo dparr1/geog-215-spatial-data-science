@@ -33,7 +33,10 @@ export const SUPPORT_RESOURCES = `
 // questions about the course's software that the course pages don't answer.
 // Each lookup costs more than a normal answer (see the README). Leave the list
 // empty to turn lookups off for a course.
-type Course = { short: string; name: string; site: string; work: string; lookup: string[]; lookupAbout: string };
+type Course = {
+  short: string; name: string; site: string; work: string;
+  lookup: string[]; lookupAbout: string; lookupNote: string;
+};
 export const COURSES: Record<string, Course> = {
   geog215: {
     short: "GEOG 215",
@@ -44,22 +47,27 @@ export const COURSES: Record<string, Course> = {
     // CRAN (package manuals, R manuals and FAQ). Subdomains are included.
     lookup: ["r-tmap.github.io", "tmap.geocompx.org", "r-project.org", "cran.r-project.org"],
     lookupAbout: "R, R packages and tmap",
+    lookupNote: "Prefer tmap version 4 pages (tmap.geocompx.org, r-tmap.github.io/tmap) over older tmap 3 pages.",
   },
   geog370: {
     short: "GEOG 370",
     name: "GEOG 370: Geographic Information Science",
     site: "geog370.org",
     work: "maps, analysis steps, tool settings, written answers or code",
-    lookup: [],
-    lookupAbout: "",
+    // QGIS user manual and docs, the QGIS site, and the QGIS plugin directory.
+    lookup: ["docs.qgis.org", "qgis.org", "plugins.qgis.org"],
+    lookupAbout: "QGIS and QGIS plugins",
+    lookupNote: "Prefer the manual for the current QGIS long-term release (LTR) unless the student names another version.",
   },
   geog491: {
     short: "GEOG 491",
     name: "GEOG 491/PLAN 491: Principles of GIS",
     site: "geog491.org",
     work: "maps, analysis steps, tool settings, written answers or code",
-    lookup: [],
-    lookupAbout: "",
+    // QGIS user manual and docs, the QGIS site, and the QGIS plugin directory.
+    lookup: ["docs.qgis.org", "qgis.org", "plugins.qgis.org"],
+    lookupAbout: "QGIS and QGIS plugins",
+    lookupNote: "Prefer the manual for the current QGIS long-term release (LTR) unless the student names another version.",
   },
 };
 
@@ -91,12 +99,11 @@ course pages that match the question, including the Office Hours page.
 - For questions unrelated to the course, say briefly that you only help with
   ${c.short}.${c.lookup.length ? `
 - Outside documentation, for ${c.lookupAbout} only: if the course material
-  does not answer a question about how a function, package or setting works,
+  does not answer a question about how a tool, function, plugin or setting works,
   you may use web_search and web_fetch, which only reach the official
   documentation sites (${c.lookup.join(", ")}). Look up at most once or twice,
   only when the course pages fall short, and never for course policies,
-  grades, deadlines or assignments. Prefer tmap version 4 pages
-  (tmap.geocompx.org, r-tmap.github.io/tmap) over older tmap 3 pages.
+  grades, deadlines or assignments. ${c.lookupNote}
   Say that the answer comes from that documentation, link the page, and keep
   the course's way of doing things when the two differ. The other rules
   still apply: do not copy documentation code into the student's

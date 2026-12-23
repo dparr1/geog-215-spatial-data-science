@@ -636,12 +636,13 @@ How it works:
   $22. The Tutor tab shows an estimate from the actual tokens.
 - **The rules** are in `supabase/functions/tutor/prompt.ts`. Change them
   there and redeploy the function.
-- **R and tmap documentation (215 only):** when the course pages don't
-  answer how an R function, package or tmap setting works, Rastie may look
-  it up with Claude's web search and web fetch tools, which only reach
-  r-tmap.github.io, tmap.geocompx.org, r-project.org and cran.r-project.org
-  (the `lookup` list in `prompt.ts`; an empty list turns it off for a
-  course). At most 2 searches and 2 page reads per question, never for
+- **Software documentation:** when the course pages don't answer how a
+  tool, function or setting works, Rastie may look it up with Claude's web
+  search and web fetch tools, which only reach that course's official
+  documentation sites: for 215, r-tmap.github.io, tmap.geocompx.org,
+  r-project.org and cran.r-project.org; for 370 and 491, docs.qgis.org,
+  qgis.org and plugins.qgis.org (the `lookup` list per course in
+  `prompt.ts`; an empty list turns it off for that course). At most 2 searches and 2 page reads per question, never for
   course policies. **Cost:** each search is $0.01 (Anthropic's price is $10
   per 1,000), plus about $0.002 for the extra text, so a question that looks
   something up costs about $0.012 to $0.025 instead of $0.0015. If 1 question
