@@ -27,3 +27,16 @@
 #quarto-document-content table code {
   white-space: pre-wrap;
 }
+
+/* A thin line between rows, so a long cell that wraps onto several lines is
+   easy to tell apart from the row below it. Cells start at the top of the
+   row, so a short cell lines up with the first line of a long one. The
+   syllabus grade table has its own colored rows and is left alone. */
+#quarto-document-content table:not(.grade-bundles table) > tbody > tr + tr > * {
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+#quarto-document-content table:not(.grade-bundles table) > tbody > tr > * {
+  vertical-align: top;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
