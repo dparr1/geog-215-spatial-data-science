@@ -54,19 +54,22 @@ export const COURSES: Record<string, Course> = {
     name: "GEOG 370: Geographic Information Science",
     site: "geog370.org",
     work: "maps, analysis steps, tool settings, written answers or code",
-    // QGIS user manual and docs, the QGIS site, and the QGIS plugin directory.
-    lookup: ["docs.qgis.org", "qgis.org", "plugins.qgis.org"],
-    lookupAbout: "QGIS and QGIS plugins",
-    lookupNote: "Prefer the manual for the current QGIS long-term release (LTR) unless the student names another version.",
+    // QGIS user manual and docs, the QGIS site, the QGIS plugin directory,
+    // and Esri's ArcGIS Pro documentation.
+    lookup: ["docs.qgis.org", "qgis.org", "plugins.qgis.org", "pro.arcgis.com"],
+    lookupAbout: "QGIS, QGIS plugins and ArcGIS Pro",
+    lookupNote: "Look in the documentation for the software the student is using. For QGIS, prefer " +
+      "the manual for the current long-term release (LTR) unless the student names another version.",
   },
   geog491: {
     short: "GEOG 491",
     name: "GEOG 491/PLAN 491: Principles of GIS",
     site: "geog491.org",
     work: "maps, analysis steps, tool settings, written answers or code",
-    lookup: [],
-    lookupAbout: "",
-    lookupNote: "",
+    // Esri's ArcGIS Pro documentation.
+    lookup: ["pro.arcgis.com"],
+    lookupAbout: "ArcGIS Pro",
+    lookupNote: "Prefer pages for the latest ArcGIS Pro version unless the student names another version.",
   },
 };
 

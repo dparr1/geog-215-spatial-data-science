@@ -640,8 +640,8 @@ How it works:
   tool, function or setting works, Rastie may look it up with Claude's web
   search and web fetch tools, which only reach that course's official
   documentation sites: for 215, r-tmap.github.io, tmap.geocompx.org,
-  r-project.org and cran.r-project.org; for 370, docs.qgis.org, qgis.org
-  and plugins.qgis.org; none for 491 (the `lookup` list per course in
+  r-project.org and cran.r-project.org; for 370, docs.qgis.org, qgis.org,
+  plugins.qgis.org and pro.arcgis.com; for 491, pro.arcgis.com (the `lookup` list per course in
   `prompt.ts`; an empty list turns it off for that course). At most 2 searches and 2 page reads per question, never for
   course policies. **Cost:** each search is $0.01 (Anthropic's price is $10
   per 1,000), plus about $0.002 for the extra text, so a question that looks
