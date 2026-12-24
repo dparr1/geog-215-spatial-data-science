@@ -1,0 +1,164 @@
+<!--
+  Exercise release: hide each exercise page until the instructor releases it.
+
+  Every exercise page (/chapters/<name>-exercise.html) starts hidden. Students
+  and class demo guests who open a hidden one see a "being tested, coming
+  soon" page that sends them to Canvas for the exercise's data and details.
+  Instructors always see the whole page, with a banner saying whether
+  students can see it and a link to the admin page's Exercises tab, where
+  each exercise is released (or hidden again).
+
+  The sign-in gate (assets/auth-gate.html) calls window.sdsExerciseRelease()
+  once it lets someone in. That asks exercise_status() (supabase/setup.sql
+  section 17, in the GEOG 215 repo) which of this course's exercises are
+  released and whether the reader is an instructor. When an instructor opens
+  an exercise that the database doesn't list yet (a new one), it is added,
+  hidden, so it shows on the admin page.
+
+  Like the gate, this is a front door, not a lock: the page's text is still in
+  the downloaded HTML.
+
+  Included in the <head> of every page by the site profile, right after
+  auth-gate.html, so the page body is hidden before it is drawn.
+-->
+<style>
+  /* While the release check runs, show nothing of an exercise page. */
+  html.sds-exercise-checking #quarto-document-content,
+  html.sds-exercise-checking #quarto-margin-sidebar { visibility: hidden; }
+
+  .sds-exercise-stub {
+    margin: 1.5rem 0 2rem; padding: 1.25rem 1.4rem;
+    border: 1px solid #C99700; border-left-width: 6px; border-radius: 8px;
+    background: #FDF3DC; color: #13294B;
+  }
+  .sds-exercise-stub h2 { margin: 0 0 0.6rem; font-size: 1.4rem; border: 0; padding: 0; }
+  .sds-exercise-stub p { margin: 0 0 0.75rem; }
+  .sds-exercise-stub p:last-child { margin-bottom: 0; }
+
+  .sds-exercise-banner {
+    margin: 0 0 1.25rem; padding: 0.7rem 1rem;
+    border-radius: 8px; font-size: 0.95rem;
+  }
+  .sds-exercise-banner.hidden-from-students {
+    background: #FDE8E6; border: 1px solid #B22222; color: #5A1010;
+  }
+  .sds-exercise-banner.released {
+    background: #E7F4EA; border: 1px solid #2E7D32; color: #173F1A;
+  }
+  .sds-exercise-banner a { color: inherit; font-weight: 600; }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const path = location.pathname.replace(/\.html$/, "");
+  if (!/^\/chapters\/[a-z0-9-]+-exercise$/.test(path)) return;
+  document.documentElement.classList.add("sds-exercise-checking");
+
+  const CACHE_PREFIX = "sds-exercises-released:";
+
+  function readCache(course) {
+    try { return JSON.parse(localStorage.getItem(CACHE_PREFIX + course) || "null"); } catch (_) { return null; }
+  }
+  function writeCache(course, released) {
+    try { localStorage.setItem(CACHE_PREFIX + course, JSON.stringify(released)); } catch (_) { /* offline reading only */ }
+  }
+
+  function show() {
+    document.documentElement.classList.remove("sds-exercise-checking");
+  }
+
+  function main() {
+    return document.getElementById("quarto-document-content") || document.querySelector("main");
+  }
+
+  function pageTitle() {
+    const h1 = document.querySelector("#title-block-header h1, main h1");
+    return h1 ? h1.textContent.replace(/^\s*(Chapter|Lab) exercise:\s*/i, "").trim() : document.title;
+  }
+
+  // Students and guests: keep the title and the previous/next links, and put
+  // the "coming soon" note in place of everything else.
+  function showStub(note) {
+    const m = main();
+    if (m) {
+      const keep = new Set([m.querySelector("#title-block-header"), m.querySelector("nav.page-navigation")]);
+      Array.from(m.children).forEach((el) => { if (!keep.has(el)) el.remove(); });
+      const stub = document.createElement("section");
+      stub.className = "sds-exercise-stub";
+      stub.setAttribute("role", "status");
+      stub.innerHTML =
+        "<h2>Coming soon</h2>" +
+        "<p>This exercise is being tested. Your instructor is working through every exercise " +
+        "before it goes live, and this one will appear here as soon as it\u2019s ready.</p>" +
+        "<p><strong>For now, check your class Canvas page</strong> for this exercise\u2019s data and details.</p>" +
+        (note ? "<p><small>" + note + "</small></p>" : "");
+      const header = m.querySelector("#title-block-header");
+      if (header) header.after(stub); else m.prepend(stub);
+    }
+    // The table of contents in the margin would list the hidden sections.
+    const toc = document.getElementById("quarto-margin-sidebar");
+    if (toc) toc.remove();
+    show();
+  }
+
+  // Instructors: the whole page, with a note on what students see.
+  function showWithBanner(released) {
+    const m = main();
+    if (m) {
+      const banner = document.createElement("div");
+      banner.className = "sds-exercise-banner " + (released ? "released" : "hidden-from-students");
+      banner.setAttribute("role", "note");
+      banner.innerHTML = released
+        ? "<strong>Released.</strong> Students can see this exercise. " +
+          "<a href=\"/admin/#exercises\">Hide it on the admin page</a>"
+        : "<strong>Hidden from students.</strong> They see a \u201ccoming soon\u201d page that sends them to Canvas. " +
+          "<a href=\"/admin/#exercises\">Release it on the admin page</a>";
+      const header = m.querySelector("#title-block-header");
+      if (header) header.after(banner); else m.prepend(banner);
+    }
+    show();
+  }
+
+  // mode: "user" (signed in), "demo" (class demo guest) or "offline" (a saved
+  // page read without a connection). client: the Supabase client, if any.
+  let ran = false;
+  window.sdsExerciseRelease = async function (mode, client, course) {
+    if (ran) return;
+    ran = true;
+    const page = path;
+    if (mode === "offline" || !client) {
+      const cached = readCache(course);
+      if (cached && cached.includes(page)) show();
+      else showStub(cached ? "" : "You\u2019re offline, so this page couldn\u2019t check whether the exercise is out yet. Reconnect and reload.");
+      return;
+    }
+    let status;
+    try {
+      const { data, error } = await client.rpc("exercise_status",
+        { p_course: course, p_page: location.pathname, p_title: pageTitle() });
+      if (error) throw error;
+      status = data || {};
+    } catch (e) {
+      // Before section 17 of setup.sql has been run there is no
+      // exercise_status(): show the page as it was before this feature.
+      if (/exercise_status|PGRST202|42883/.test((e && (e.code + " " + e.message)) || "")) {
+        console.warn("Exercise release check isn't set up yet:", e.message);
+        show();
+        return;
+      }
+      console.warn("Couldn't check whether this exercise is released:", e && e.message);
+      const cached = readCache(course);
+      if (cached && cached.includes(page)) show();
+      else showStub("This page couldn\u2019t check whether the exercise is out yet. Try reloading.");
+      return;
+    }
+    const released = Array.isArray(status.released) ? status.released : [];
+    writeCache(course, released);
+    if (status.instructor) showWithBanner(released.includes(page));
+    else if (released.includes(page)) show();
+    else showStub("");
+  };
+})();
+</script>

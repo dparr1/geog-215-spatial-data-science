@@ -66,6 +66,9 @@
 --      tutor_chunks (the site's pages, loaded by scripts/build-tutor-index.py)
 --      and asks Claude; every message is saved in tutor_messages for the
 --      admin page's Tutor tab. Off for students until turned on there.
+--  17. Exercise release (section 17): every exercise page starts hidden;
+--      students see a "being tested, coming soon" page until the instructor
+--      releases it on the admin page's Exercises tab.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -4743,3 +4746,199 @@ drop trigger if exists sds_delete_tutor_messages on public.roster;
 create trigger sds_delete_tutor_messages
   after delete on public.roster
   for each row execute function public.sds_delete_tutor_messages();
+
+
+-- 17. Exercise release (hide exercises until the instructor approves them) ---------
+-- Every exercise page (/chapters/<name>-exercise) starts hidden. Students (and
+-- class demo guests) who open a hidden one see a "being tested, coming soon"
+-- page that points them to Canvas; instructors always see the whole page, with
+-- a banner saying it's hidden. The admin page's Exercises tab releases a page
+-- (or hides it again); the change shows on the next page load.
+--
+-- Like the sign-in gate itself, this is a front door, not a lock: the page's
+-- text is in the downloaded HTML, and the public daveparr.com copy of the
+-- book is not gated at all.
+--
+--   exercise_releases   one row per course and exercise page: title, book
+--                       order, released or not, when and by whom.
+--   exercise_status()   what the site asks on each exercise page: which pages
+--                       of this course are released, and is the reader an
+--                       instructor. Anyone may ask (demo guests aren't signed
+--                       in). When an instructor opens an exercise page that
+--                       has no row yet (a new exercise), it adds one, hidden.
+--   admin_exercise_releases() / admin_set_exercise_release()   the admin tab.
+create table if not exists public.exercise_releases (
+  course      text not null references public.courses (course) on update cascade on delete cascade,
+  page        text not null check (page ~ '^/chapters/[a-z0-9-]+-exercise$'),  -- as normalize_page writes it
+  title       text not null default '',
+  seq         integer not null default 0,     -- order in the book
+  released    boolean not null default false,
+  released_at timestamptz,
+  released_by text,
+  created_at  timestamptz not null default now(),
+  primary key (course, page)
+);
+
+alter table public.exercise_releases enable row level security;
+revoke all on table public.exercise_releases from anon, authenticated;
+
+-- The exercises that were in each book on Dec 24 2026, all hidden. Re-running
+-- this file never changes a page you've already released or hidden.
+insert into public.exercise_releases (course, page, title, seq)
+select v.course, v.page, v.title, v.seq
+from (values
+    ('geog215', '/chapters/r-rstudio-rmarkdown-exercise', 'R, RStudio, and R Markdown', 1),
+    ('geog215', '/chapters/r-basics-exercise', 'R Basics', 2),
+    ('geog215', '/chapters/indexing-vectors-data-frames-exercise', 'Indexing Vectors and Data Frames', 3),
+    ('geog215', '/chapters/blocks-loops-functions-exercise', 'Blocks, Loops, and Functions', 4),
+    ('geog215', '/chapters/tidyverse-filter-pipe-exercise', 'Into the Tidyverse: glimpse, filter, and the Pipe', 5),
+    ('geog215', '/chapters/tidyverse-arrange-select-mutate-exercise', 'Into the Tidyverse: arrange, distinct, select, and mutate', 6),
+    ('geog215', '/chapters/tidyverse-summarize-group-by-exercise', 'Into the Tidyverse: summarize, group_by, and drop_na', 7),
+    ('geog215', '/chapters/tidyverse-ggplot-exercise', 'Into the Tidyverse: Graphs with ggplot2', 8),
+    ('geog215', '/chapters/thematic-maps-tmap-exercise', 'Thematic Maps with tmap', 9),
+    ('geog215', '/chapters/geographic-information-exercise', 'What Is Geographic Data?', 10),
+    ('geog215', '/chapters/location-coordinate-systems-exercise', 'Location and Coordinate Systems', 11),
+    ('geog215', '/chapters/census-data-apis-exercise', 'Census Data and APIs', 12),
+    ('geog215', '/chapters/arcpullr-exercise', 'ArcGIS Data with arcpullr', 13),
+    ('geog215', '/chapters/joins-exercise', 'Joins: Attribute and Spatial', 14),
+    ('geog215', '/chapters/esda-exercise', 'Exploratory Spatial Data Analysis', 15),
+    ('geog215', '/chapters/spatial-statistics-exercise', 'Spatial Descriptive Statistics', 16),
+    ('geog215', '/chapters/anova-exercise', 'Comparing Groups: p-values and ANOVA', 17),
+    ('geog215', '/chapters/regression-exercise', 'Linear Regression', 18),
+    ('geog215', '/chapters/distance-neighborhoods-exercise', 'Distance and Neighborhoods', 19),
+    ('geog215', '/chapters/spatial-autocorrelation-exercise', 'Spatial Clustering and Spatial Autocorrelation', 20),
+    ('geog370', '/chapters/what-is-geographic-data-exercise', 'Exploring Vector and Raster Data', 1),
+    ('geog370', '/chapters/location-and-coordinates-exercise', 'Coordinates, Precision, and Datums', 2),
+    ('geog370', '/chapters/map-projections-exercise', 'Measuring North Carolina in Different Projections', 3),
+    ('geog370', '/chapters/attribute-queries-exercise', 'Asking Questions of a Table', 4),
+    ('geog370', '/chapters/database-joins-exercise', 'Joining Census and Place-Name Tables to Counties', 5),
+    ('geog370', '/chapters/spatial-joins-exercise', 'Counting and Matching Features by Location', 6),
+    ('geog370', '/chapters/data-classing-exercise', 'One Variable, Four Maps', 7),
+    ('geog370', '/chapters/census-data-exercise', 'Mapping Income and Its Margin of Error by Census Tract', 8),
+    ('geog370', '/chapters/federal-data-exercise', 'Water and Elevation from The National Map', 9),
+    ('geog370', '/chapters/osm-data-quality-exercise', 'How Good Is OpenStreetMap in Orange County?', 10),
+    ('geog370', '/chapters/uncertainty-exercise', 'Is Wake Really the Richest County? Mapping Uncertainty', 11),
+    ('geog370', '/chapters/digital-elevation-models-exercise', 'Slope, Aspect, Hillshade, and Viewshed around Chapel Hill', 12),
+    ('geog370', '/chapters/spatial-analysis-exercise', 'Stream Buffers in Chapel Hill and Carrboro', 13),
+    ('geog370', '/chapters/geocoding-georeferencing-exercise', 'Geocoding Addresses and Georeferencing a 1946 Topographic Map', 14),
+    ('geog370', '/chapters/density-exercise', 'The Density of Named Places in North Carolina', 15),
+    ('geog370', '/chapters/raster-exercise', 'Map Algebra on the Chapel Hill Quadrangle', 16),
+    ('geog370', '/chapters/interpolation-exercise', 'Interpolating Elevation from Spot Heights', 17),
+    ('geog370', '/chapters/kriging-exercise', 'Kriging Elevation and Mapping Its Uncertainty', 18),
+    ('geog370', '/chapters/suitability-modeling-exercise', 'Siting a Community Garden near Chapel Hill and Carrboro', 19),
+    ('geog370', '/chapters/risk-analysis-exercise', 'A Flood Risk Index for Orange County Census Tracts', 20),
+    ('geog491', '/chapters/giscience-foundations-exercise', 'Recap and Representation', 1),
+    ('geog491', '/chapters/geodesy-datums-projections-exercise', 'A Datum and Projection Audit of North Carolina', 2),
+    ('geog491', '/chapters/data-models-topology-exercise', 'Fixing a Broken Parcel Layer', 3),
+    ('geog491', '/chapters/geodatabases-sql-exercise', 'Who Can Walk to Frequent Transit in Durham?', 4),
+    ('geog491', '/chapters/data-acquisition-exercise', 'Old Chapel Hill on Today''s Map', 5),
+    ('geog491', '/chapters/vector-analysis-exercise', 'Households by Watershed and a Rain Garden Site', 6),
+    ('geog491', '/chapters/raster-analysis-exercise', 'Where Could Solar Farms Go in Person County?', 7),
+    ('geog491', '/chapters/cost-distance-exercise', 'A Least-Cost Greenway Corridor in the Triangle', 8),
+    ('geog491', '/chapters/terrain-analysis-exercise', 'Which Buildings Along Ellerbe Creek Sit Low Enough to Flood?', 9),
+    ('geog491', '/chapters/modeling-3d-exercise', 'A 3D Model of Downtown Chapel Hill', 10),
+    ('geog491', '/chapters/interpolation-exercise', 'How Hot Did the Triangle Get?', 11),
+    ('geog491', '/chapters/spatial-statistics-exercise', 'Where Are the Diabetes Hot Spots in the Triangle?', 12),
+    ('geog491', '/chapters/network-analysis-exercise', 'Who Lives Far from a Clinic in Person, Caswell, and Orange?', 13),
+    ('geog491', '/chapters/spatial-diffusion-exercise', 'How Would Word of Mouth Spread Rooftop Solar?', 14),
+    ('geog491', '/chapters/agent-based-modeling-exercise', 'Mild Preferences, Sharp Divides: Schelling''s Model in ArcGIS Pro', 15),
+    ('geog491', '/chapters/remote-sensing-exercise', 'How Much of the New Hope Creek Watershed Has Been Paved?', 16),
+    ('geog491', '/chapters/automation-reproducibility-exercise', 'Automating Food Access Across the Triangle', 17),
+    ('geog491', '/chapters/cartography-exercise', 'Mapping Broadband Gaps and Redesigning a Poor Map', 18),
+    ('geog491', '/chapters/web-gis-exercise', 'A Clinic Access Dashboard for the Health Council', 19),
+    ('geog491', '/chapters/ethics-geoai-exercise', 'Hidden Homes and Old Lines: Geomasking and Durham''s Redlining Map', 20)
+) as v (course, page, title, seq)
+join public.courses c on c.course = v.course
+on conflict (course, page) do nothing;
+
+create or replace function public.exercise_status(
+  p_course text default 'geog215', p_page text default null, p_title text default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course     text := lower(btrim(coalesce(p_course, '')));
+  v_page       text := public.normalize_page(p_page);
+  v_instructor boolean := public.is_instructor(v_course);
+begin
+  if v_instructor and p_page is not null and v_page ~ '^/chapters/[a-z0-9-]+-exercise$'
+     and exists (select 1 from public.courses c where c.course = v_course) then
+    insert into public.exercise_releases (course, page, title, seq)
+    values (v_course, v_page, left(coalesce(btrim(p_title), ''), 300),
+            (select coalesce(max(e.seq), 0) + 1 from public.exercise_releases e where e.course = v_course))
+    on conflict (course, page) do nothing;
+  end if;
+  return jsonb_build_object(
+    'instructor', v_instructor,
+    'released', coalesce((select jsonb_agg(e.page order by e.seq)
+                          from public.exercise_releases e
+                          where e.course = v_course and e.released), '[]'::jsonb));
+end;
+$$;
+
+revoke all on function public.exercise_status(text, text, text) from public;
+grant execute on function public.exercise_status(text, text, text) to anon, authenticated;
+
+create or replace function public.admin_exercise_releases(p_course text default null)
+returns table (
+  course text, page text, title text, seq integer, released boolean,
+  released_at timestamptz, released_by text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select e.course, e.page, e.title, e.seq, e.released, e.released_at, e.released_by
+    from public.exercise_releases e
+    where e.course = any (v_courses)
+    order by e.course, e.seq, e.page;
+end;
+$$;
+
+-- Release (p_released true) or hide (false) one exercise page, or every
+-- exercise page of the course when p_page is null.
+create or replace function public.admin_set_exercise_release(
+  p_course text, p_page text, p_released boolean
+)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+  v_n      integer;
+begin
+  if v_course = '' then
+    raise exception 'Pick a course.';
+  end if;
+  if p_released is null then
+    raise exception 'Say whether to release or hide it.';
+  end if;
+  perform public.require_instructor(v_course);
+  update public.exercise_releases e set
+    released    = p_released,
+    released_at = case when p_released then now() else null end,
+    released_by = case when p_released then lower(btrim(auth.jwt() ->> 'email')) else null end
+  where e.course = v_course
+    and (p_page is null or e.page = public.normalize_page(p_page))
+    and e.released is distinct from p_released;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+revoke all on function public.admin_exercise_releases(text) from public, anon;
+grant execute on function public.admin_exercise_releases(text) to authenticated;
+revoke all on function public.admin_set_exercise_release(text, text, boolean) from public, anon;
+grant execute on function public.admin_set_exercise_release(text, text, boolean) to authenticated;

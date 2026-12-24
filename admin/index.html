@@ -335,6 +335,7 @@
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
       <button role="tab" data-tab="videos" aria-selected="false">Videos</button>
+      <button role="tab" data-tab="exercises" aria-selected="false">Exercises<span class="count" id="exercises-count" hidden></span></button>
       <button role="tab" data-tab="keys" aria-selected="false">Exercise keys</button>
     </div>
 
@@ -986,6 +987,32 @@
         </table>
       </div>
     </div>
+    <!-- Exercises: hide each one until it's released (setup.sql section 17) -->
+    <div class="panel" data-panel="exercises" hidden>
+      <p class="hint">Exercise pages stay hidden from students until you release them here. Students who open a
+        hidden exercise see a <strong>Coming soon</strong> page saying it's being tested and telling them to check
+        their class Canvas page for the exercise's data and details. You always see the whole page, with a banner
+        saying whether students can see it, so use <strong>Open</strong> to test an exercise before releasing it.
+        A change shows up on a student's next page load.</p>
+      <div class="toolbar">
+        <div></div>
+        <div class="toolbar-action">
+          <button class="btn secondary" type="button" id="ex-release-all">Release all</button>
+          <button class="btn danger" type="button" id="ex-hide-all">Hide all</button>
+        </div>
+      </div>
+      <p class="msg" id="ex-msg"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th class="num">#</th><th>Exercise</th><th>Status</th><th>Released</th><th></th></tr>
+          </thead>
+          <tbody id="ex-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">A new exercise page appears here, hidden, the first time you open it on the course site
+        while signed in as an instructor.</p>
+    </div>
   </main>
 </section>
 
@@ -1104,6 +1131,8 @@
     }
     $("who").textContent = "Signed in as " + session.user.email;
     show("dashboard");
+    // geog215.org/admin/#exercises (the link on a hidden exercise page).
+    if (location.hash === "#exercises") selectTab("exercises");
     try {
       await loadCourses();
     } catch (e) {
@@ -1178,6 +1207,7 @@
     keysMsg("");
     loadKeys().catch((e) => keysMsg("Couldn't list the keys: " + e.message, true));
     loadDemo();
+    loadExercises();
     loadTutor();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
@@ -3560,6 +3590,88 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("demo-qr").hidden = true; });
   }
 
+  // ---- Exercises: release (setup.sql section 17) ------------------------
+  // Every exercise page starts hidden; students see a "coming soon" page
+  // (assets/exercise-release.html) until it's released here.
+  let exerciseRows = [];
+
+  function exMsg(text, isError) {
+    $("ex-msg").className = isError ? "msg error" : "msg";
+    $("ex-msg").textContent = text || "";
+  }
+
+  async function loadExercises() {
+    if (!scope.course) return;
+    try {
+      exerciseRows = ((await rpc("admin_exercise_releases", { p_course: scope.course })) || [])
+        .filter((r) => r.course === scope.course);
+      exMsg(exerciseRows.length ? "" : "No exercise pages listed for this course yet. Open one on the course site to add it.");
+    } catch (e) {
+      exerciseRows = [];
+      exMsg(/admin_exercise_releases/.test(e.message)
+        ? "Exercise release isn't set up yet. Run section 17 of supabase/setup.sql (GEOG 215 repo) in the Supabase SQL Editor."
+        : "Couldn't load the exercises: " + e.message, true);
+    }
+    renderExercises();
+  }
+
+  function renderExercises() {
+    const base = siteUrl().replace(/\/+$/, "");
+    const hidden = exerciseRows.filter((r) => !r.released).length;
+    $("exercises-count").hidden = !hidden;
+    $("exercises-count").textContent = hidden ? String(hidden) : "";
+    $("exercises-count").title = hidden + " hidden from students";
+    $("ex-release-all").disabled = !hidden;
+    $("ex-hide-all").disabled = hidden === exerciseRows.length;
+    $("ex-body").innerHTML = exerciseRows.map((r, i) => `<tr>
+      <td class="num">${i + 1}</td>
+      <td>${esc(r.title || r.page)}</td>
+      <td>${r.released ? '<span class="badge ok">Released</span>' : '<span class="badge warn">Hidden: coming soon</span>'}</td>
+      <td>${r.released ? when(r.released_at) + (r.released_by ? " <small>by " + esc(r.released_by) + "</small>" : "") : ""}</td>
+      <td class="actions">
+        <a class="btn secondary small" href="${esc(base + r.page + ".html")}" target="_blank" rel="noopener">Open</a>
+        ${r.released
+          ? `<button class="btn danger small" type="button" data-exhide="${esc(r.page)}">Hide</button>`
+          : `<button class="btn small" type="button" data-exrelease="${esc(r.page)}">Release</button>`}
+      </td></tr>`).join("");
+  }
+
+  async function setExerciseRelease(page, released, done) {
+    const buttons = Array.from(document.querySelectorAll("#ex-body button, #ex-release-all, #ex-hide-all"));
+    buttons.forEach((b) => (b.disabled = true));
+    let failed = "";
+    try {
+      await rpc("admin_set_exercise_release", { p_course: scope.course, p_page: page, p_released: released });
+    } catch (e) {
+      failed = e.message;
+    }
+    await loadExercises();
+    if (failed) exMsg(failed, true);
+    else if (!$("ex-msg").classList.contains("error")) exMsg(done);
+  }
+
+  function wireExercises() {
+    $("ex-body").addEventListener("click", (e) => {
+      const rel = e.target.closest("button[data-exrelease]");
+      const hide = e.target.closest("button[data-exhide]");
+      const btn = rel || hide;
+      if (!btn) return;
+      const page = btn.dataset.exrelease || btn.dataset.exhide;
+      const row = exerciseRows.find((r) => r.page === page);
+      const name = row ? row.title : page;
+      if (rel) setExerciseRelease(page, true, "Released: " + name + ". Students can see it now.");
+      else setExerciseRelease(page, false, "Hidden: " + name + ". Students see the coming soon page.");
+    });
+    $("ex-release-all").addEventListener("click", () => {
+      if (!confirm("Release every exercise in this course? Students will see all of them on their next page load.")) return;
+      setExerciseRelease(null, true, "Every exercise is released.");
+    });
+    $("ex-hide-all").addEventListener("click", () => {
+      if (!confirm("Hide every exercise in this course? Students will see the coming soon page instead.")) return;
+      setExerciseRelease(null, false, "Every exercise is hidden.");
+    });
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -3688,6 +3800,7 @@
     wirePush();
     wireKeys();
     wireDemo();
+    wireExercises();
     wireTutor();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
