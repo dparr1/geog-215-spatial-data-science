@@ -2,7 +2,8 @@
 """Build the course tutor's search index from the site's pages.
 
 Splits every page of geog215.org (the chapters and appendices listed in
-_quarto-site.yml, plus the glossary) into passages of about 300 words, and
+_quarto-site.yml, plus the glossary, plus any hidden page whose front matter
+has `ask-rastie: true`, such as about-dr-parr.qmd) into passages of about 300 words, and
 loads them into the Supabase table tutor_chunks with tutor_load_chunks()
 (supabase/setup.sql section 16). The `tutor` Edge Function searches them to
 answer students' questions.
@@ -58,11 +59,25 @@ def site_pages():
 
     walk(book.get("chapters"))
     walk(book.get("appendices"))
+    found.extend(hidden_pages())
     seen, pages = set(), []
     for p in found:
         if p not in seen and not SKIP.search(p) and (ROOT / p).exists():
             seen.add(p)
             pages.append(p)
+    return pages
+
+
+def hidden_pages():
+    """Pages left out of the menus but meant for the tutor: any .qmd in the
+    site root with `ask-rastie: true` in its front matter."""
+    pages = []
+    for f in sorted(ROOT.glob("*.qmd")):
+        if f.name.startswith("_"):
+            continue
+        m = re.match(r"^---\n(.*?)\n---\n", f.read_text(encoding="utf-8"), re.S)
+        if m and (yaml.safe_load(m.group(1)) or {}).get("ask-rastie") is True:
+            pages.append(f.name)
     return pages
 
 
@@ -269,9 +284,13 @@ def glossary_chunks():
 
 
 def build():
-    chunks = []
+    chunks, hidden = [], set(hidden_pages())
     for qmd in site_pages():
-        chunks.extend(chunk_page(qmd))
+        page = chunk_page(qmd)
+        if qmd in hidden:  # Rastie may say what a hidden page says, never link it.
+            for c in page:
+                c["url"] = ""
+        chunks.extend(page)
     chunks.extend(glossary_chunks())
     return chunks
 
