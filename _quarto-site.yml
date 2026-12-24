@@ -136,6 +136,12 @@ book:
     - all-exercises.qmd
     - glossary.qmd
     - references.qmd
+    # Hidden pages that only Ask Rastie reads (see the top of each). A book
+    # renders only listed pages, so they are listed last here, and
+    # scripts/hide-pages.mjs takes every link to them out of the built site
+    # (sidebar, previous/next buttons, search, sitemap).
+    - about-dr-parr.qmd
+    - about-rastie.qmd
 
 
 format:

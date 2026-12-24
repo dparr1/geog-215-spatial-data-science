@@ -1,0 +1,34 @@
+---
+# Hidden page for Ask Rastie (the course tutor). How it stays hidden:
+# - Not in the sidebar or top menu: it is not listed in _quarto-site.yml.
+# - Not in the site search box: `search: false` below.
+# - Not on daveparr.com or in the PDF: the textbook profile renders only the
+#   files listed in _quarto-textbook.yml, and this is not one of them.
+# - Behind the geog215.org sign-in: it is not in PUBLIC_PAGES
+#   (assets/auth-gate.html).
+# - Rastie reads it but never links it: `ask-rastie: true` makes
+#   scripts/build-tutor-index.py add it to the tutor index with no link, and
+#   prompt.ts tells Rastie to share what it says but not where it is.
+# Anyone who signs in and knows the address can still open it, and the file
+# is in the GitHub repository, so put nothing here students must never see.
+# Use one ## heading per topic, so Rastie can find each topic on its own.
+search: false
+ask-rastie: true
+---
+
+# About Dr. Parr {.unnumbered}
+
+<!-- DRAFT: Claude started this page from the About page. Add, change or
+     remove anything; it is what Rastie will tell students about Dr. Parr. -->
+
+## Who Dr. Parr is {.unnumbered}
+
+Dr. David Parr is a Teaching Assistant Professor in the Department of Geography and the Environment at the University of North Carolina at Chapel Hill. He teaches GEOG 215 (Introduction to Spatial Data Science), and he also teaches GIS, programming, web mapping, spatial databases, cartography, spatial modeling and analysis, and data acquisition and integration. His degrees are in Geography and Computer Science.
+
+## Teaching and research interests {.unnumbered}
+
+Dr. Parr's teaching and research interests include volunteered geographic information, space-time spatial analysis and modeling, GIS and geography education, and GIS and society, including digital places and web GIS.
+
+<!-- Fun facts: add anything you want Rastie to be able to tell students
+     about you, such as hobbies, how you got into geography, or a favorite
+     map. Write it outside this comment, under its own ## heading. -->

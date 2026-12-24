@@ -23,6 +23,10 @@ fi
 quarto --version
 quarto render --to html --profile geog215
 
+# Take the hidden Ask Rastie pages (about-dr-parr, about-rastie) out of the
+# sidebar, the previous/next buttons and search; they stay at their addresses.
+node scripts/hide-pages.mjs _book
+
 # Instructor admin page (geog215.org/admin/). Copied in only here, so it is
 # never part of the public daveparr.com copy rendered by the GitHub Action.
 rm -rf _book/admin
