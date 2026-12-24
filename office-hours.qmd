@@ -13,7 +13,7 @@ Office hours and tutoring sessions are for everyone: come for help with an exerc
 ::: {.content-visible when-profile="geog215"}
 | Who | Email | Office hours or tutoring sessions | Where |
 |:--|:--|:--|:--|
-| **Dr. David Parr**, instructor | <daveparr@unc.edu> | Mondays 10–11 am<br>Tuesdays 4–5 pm<br>Wednesdays 1:30–2:30 pm | 317B Carolina Hall<br>[Zoom](https://unc.zoom.us/my/daveparr)<br>317B Carolina Hall |
+| **Dr. David Parr**, instructor | <daveparr@unc.edu> | Mondays 10–11 am<br>Tuesdays 4–5 pm<br>Wednesdays 1:30–2:15 pm | 317B Carolina Hall<br>[Zoom](https://unc.zoom.us/my/daveparr)<br>317B Carolina Hall |
 | **Theo Esmond**, teaching assistant | <anesmond@unc.edu> |  |  |
 | **Angum Check**, teaching assistant | <angumc@unc.edu> |  |  |
 | **Maya Wills**, learning assistant | <mswills@unc.edu> |  |  |
