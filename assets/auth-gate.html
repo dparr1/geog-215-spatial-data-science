@@ -616,6 +616,7 @@
     if (!user || !storedConsent()) return false;
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("offline", null, SDS_COURSE);   // assets/exercise-release.html
     if (!$("sds-corner")) {
       const corner = document.createElement("div");
       corner.id = "sds-corner";
@@ -634,6 +635,7 @@
   function unlock(user) {
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("user", sb, SDS_COURSE);   // assets/exercise-release.html
     if (!$("sds-signout")) {
       const corner = document.createElement("div");
       corner.id = "sds-corner";
@@ -784,6 +786,7 @@
     demo = true;
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("demo", sb, SDS_COURSE);   // assets/exercise-release.html
     if (!$("sds-corner")) {
       const corner = document.createElement("div");
       corner.id = "sds-corner";

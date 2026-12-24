@@ -5,6 +5,9 @@ format:
   html:
     include-in-header:
       - assets/auth-gate.html
+      # Exercise pages stay "coming soon" for students until released on the
+      # admin page's Exercises tab (setup.sql section 17).
+      - assets/exercise-release.html
       # Home-screen app: manifest, icons, iPhone tags, offline service worker.
       - assets/pwa-head.html
     # "Ask a question" on highlighted text, and "My questions" (needs the gate).

@@ -694,6 +694,40 @@ conversations have a red edge; check them often.
 - **Answers miss a page:** check the Tutor tab's passage count and "last
   loaded" time; re-run the **Tutor index** action.
 
+## Exercise release (hide exercises until you approve them)
+
+Every exercise page (`/chapters/<name>-exercise.html`) on geog215.org,
+geog370.org and geog491.org starts **hidden**. A student (or class demo guest)
+who opens a hidden exercise sees the page title and a **Coming soon** note:
+the exercise is being tested, and they should check their class Canvas page
+for the exercise's data and details. You always see the whole page, with a
+red **Hidden from students** (or green **Released**) banner at the top and a
+link to the admin page, so you can work through each exercise on the live
+site before releasing it.
+
+- **Admin page, Exercises tab**: one row per exercise for the course picked at
+  the top, in book order. **Open** opens the page on that course's site;
+  **Release** / **Hide** changes what students see on their next page load.
+  **Release all** / **Hide all** do every exercise in the course. The tab's
+  red number is how many are still hidden.
+- **Database** (`setup.sql` section 17): `exercise_releases` (course, page,
+  title, book order, released, when and by whom), seeded with the 20
+  exercises of each of the three books on Dec 24 2026, all hidden.
+  `exercise_status()` is what each exercise page asks; `admin_exercise_releases()`
+  and `admin_set_exercise_release()` serve the tab.
+- **New exercise**: it's hidden automatically. It appears on the Exercises
+  tab the first time you open it on the site while signed in.
+- **Site files**: `assets/exercise-release.html` (in each course repo, included
+  right after `auth-gate.html`), and one line in each of the gate's three
+  unlock paths (signed in, class demo, offline).
+- **Before section 17 has been run**, exercise pages show as they always did,
+  so merging first doesn't break anything, but nothing is hidden until the SQL
+  is in.
+- Like the sign-in gate, this hides the page in the browser; it isn't
+  encryption. The text is still in the downloaded HTML, the student `.Rmd`
+  files under `/exercises/` can still be downloaded by anyone who knows the
+  link, and the public daveparr.com copies of the books aren't gated.
+
 ## Adding another class
 
 Another class can use this same Supabase project, Resend domain and admin
