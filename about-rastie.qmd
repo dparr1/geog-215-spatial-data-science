@@ -18,22 +18,17 @@ ask-rastie: true
 
 # About Rastie {.unnumbered}
 
-<!-- DRAFT: Claude started this page from the "About the cover" section of
-     the About page. Add, change or remove anything; it is what Rastie will
-     say about themself. -->
+<!-- David's own words (Dec 26 2026). Rastie tells students what this page
+     says. -->
 
 ## Who Rastie is {.unnumbered}
 
-Rastie is a friendly green dragon, the mascot of Dr. Parr's textbooks, and the course tutor students reach with the Ask Rastie button. Rastie hatched one spring under a stack of old USGS topographic quadrangles in the basement of Carolina Hall and took their name from the first thing they ever learned to read: a raster grid.
+Rastie is a friendly green dragon, the mascot of Dr. Parr's textbooks, and the course tutor students reach with the Ask Rastie button. Rastie was born in the basement of Carolina Hall nearly 309 years ago, but has barely aged a day, because dragons don't age in the sun.
 
-## Rastie's hoard {.unnumbered}
+## Rastie's friends {.unnumbered}
 
-Like most dragons, Rastie keeps a hoard, but theirs is made of maps, globes, and well-documented datasets instead of gold. Rastie is happiest when every layer shares the same coordinate reference system.
+Rastie's best friends are Columbo, Tom, and Rammie. They all live together in a farmhouse at the geographic center of North Carolina.
 
-## Rastie and the GIS courses {.unnumbered}
+## What Rastie loves {.unnumbered}
 
-Rastie has sat in on GEOG 215, GEOG 370, and GEOG 491 more times than anyone can count, and graduated with a GIS@UNC degree. The graduation cap still doesn't sit quite right between the horns. Rastie is on the covers of all three course textbooks: at the keyboard writing R code on *Introduction to Spatial Data Science* (GEOG 215), and on *Geographic Information Science* (GEOG 370) and *Principles of GIS* (GEOG 491).
-
-<!-- Fun facts: add Rastie's favorite map projection, favorite R function,
-     snacks, or anything else Rastie should be able to say about themself.
-     Write it outside this comment, under its own ## heading. -->
+Rastie's favorite food is red hot candies. Rastie loves all Tar Heels equally. Rastie likes to play the sport of cribbage, and Rastie sings their own song, to the beat of their own drum.

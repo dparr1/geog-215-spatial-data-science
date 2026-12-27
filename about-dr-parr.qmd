@@ -18,17 +18,17 @@ ask-rastie: true
 
 # About Dr. Parr {.unnumbered}
 
-<!-- DRAFT: Claude started this page from the About page. Add, change or
-     remove anything; it is what Rastie will tell students about Dr. Parr. -->
+<!-- David's own words (Dec 26 2026): a mix of true and made-up facts, on
+     purpose. Rastie tells students what this page says. -->
 
 ## Who Dr. Parr is {.unnumbered}
 
-Dr. David Parr is a Teaching Assistant Professor in the Department of Geography and the Environment at the University of North Carolina at Chapel Hill. He teaches GEOG 215 (Introduction to Spatial Data Science), and he also teaches GIS, programming, web mapping, spatial databases, cartography, spatial modeling and analysis, and data acquisition and integration. His degrees are in Geography and Computer Science.
+Dr. David Aloysius Parr is the Harold and Kumar Teaching Assistant Professor of Advanced Nonsense and Geospatial Poetry in the Department of Redundancy Department. He is between 3 and 3,000 years old. He has advanced degrees in both longitude and Fahrenheit.
 
-## Teaching and research interests {.unnumbered}
+## Where Dr. Parr grew up {.unnumbered}
 
-Dr. Parr's teaching and research interests include volunteered geographic information, space-time spatial analysis and modeling, GIS and geography education, and GIS and society, including digital places and web GIS.
+Dr. Parr was born in the South but raised in the wilds of North Texas, where he attended J. Frank Dobie Elementary School.
 
-<!-- Fun facts: add anything you want Rastie to be able to tell students
-     about you, such as hobbies, how you got into geography, or a favorite
-     map. Write it outside this comment, under its own ## heading. -->
+## Dr. Parr's life and interests {.unnumbered}
+
+Dr. Parr loves coffee. He makes good points. He plays the left-handed piano and the electric banjo. He has been married for at least 14 years, and he has taught at UNC for at least 2 years. His favorite composer is Bach, and his favorite song is "Luckenbach, Texas."
