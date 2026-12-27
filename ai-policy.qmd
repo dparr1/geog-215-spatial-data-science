@@ -81,12 +81,30 @@ For example, explaining technical or academic jargon, or giving concrete example
 If you still need help after that, ask GenAI to *explain* the problem rather than to fix it for you, and make sure you understand the fix before you use it. Office hours and the course staff are always a good option too.
 :::
 
+::: {.callout-tip appearance="simple" icon="false"}
+#### Using GenAI as a coding partner in Project 4 (Project 4 only)
+
+In Project 4, GenAI may write, explain, and fix R code with you, suggest packages and tests, explain statistical output, and give feedback on your draft. You don't have to wait 15 to 30 minutes before asking it for help.
+
+**Why it is allowed:** By Project 4 you have written code on your own all semester, so you know enough to check what GenAI gives you. Used well, it lets you go further in your final project and build your skills faster, which is how many analysts work after college.
+
+**Keep in mind:**
+
+- **You stay in charge.** Your question, hypothesis, interpretation, report text, and slides are your own words and your own thinking. GenAI can comment on your writing, but it can't write it.
+- **You must understand every line you turn in.** Anyone in your quad can be asked about any part of the presented project. If you can't explain a line, work through it until you can.
+- **Your work must still meet the norms of the class:** the course coding style (base pipe `|>`, tmap v4, one projected CRS, data loaded from code), the project's report sections and rubric, and correct numbers and real sources. GenAI often invents functions, numbers, and citations, and you are responsible for every one.
+- **Your quad work doesn't change.** Every milestone, check-in, peer review, and practice run still happens with your quad, and you share what you used GenAI for at each check-in.
+- **Be open about it.** Keep a short AI log at the end of your .Rmd: the tool, what you asked, what you kept or changed, and one thing you learned.
+
+GenAI agents still may not build the project for you, GenAI is never allowed on exams or quizzes, and Projects 1 to 3 and the exercises follow the rest of this policy.
+:::
+
 ### Non-allowable uses
 
 ::: {.callout-important appearance="simple" icon="false"}
 #### Using GenAI to write code or text for you
 
-This includes R code for exercises and assignments, and any written answers, explanations, or reports, whether you use all of what GenAI writes or only part of it.
+This includes R code for exercises and assignments, and any written answers, explanations, or reports, whether you use all of what GenAI writes or only part of it. The one exception is code in Project 4 (see above); GenAI still may not write your Project 4 text.
 
 **Why it is not allowed:** This is a course about learning to *do* spatial data science. You learn to code by writing code: thinking through a problem, choosing the functions, making mistakes, and fixing them. If GenAI writes your code, you skip exactly the practice the course is built around, and you won't be able to write code on your own on exams, in later courses, or at work.
 
