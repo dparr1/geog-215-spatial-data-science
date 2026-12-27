@@ -69,7 +69,7 @@ Each project is built in steps (milestones), with peer review before the final v
 | **P1 Tell a Story with Data** | Units 1 to 2 (R, tidyverse, ggplot2) | Kickoff Fri Jan 22 · M1 question + dataset Fri Jan 29 · M2 draft for peer review Fri Feb 5 · Final Mon Feb 15 | Session 1: Fri Feb 19 and Mon Feb 22 (half the quads) |
 | **P2 Map Contest with Online Data** | Unit 3 (tmap, geographic data, CRS, Census, arcpullr) | Kickoff Wed Feb 17 · M1 topic + data source Mon Feb 22 · M2 draft map Mon Mar 1 · Final Fri Mar 5 | Session 2: Mon Mar 15 (every student, gallery walk) |
 | **P3 Spatial Analysis of a Place** | Unit 4 (joins, ESDA, spatial descriptive statistics) | Kickoff Fri Mar 19 · M1 question + joined data Wed Mar 24 · M2 ESDA draft Wed Mar 31 · Final Mon Apr 5 | Session 3: Fri Apr 9 and Mon Apr 12 (the other half of the quads) |
-| **P4 Spatial Data Science Project** | Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards) | Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot | Session 4: final exam slot (every quad) |
+| **P4 Spatial Data Science Project** | Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards) | Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft + dashboard Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot | Session 4: final exam slot (every quad) |
 
 ### Exams
 
@@ -458,7 +458,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class}
 [Wednesday, April 14]{.sds-class-day} [Class 37]{.sds-class-n}
 
-[Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Dashboard tour, then build a dashboard for your P4 data from the Ch 23 example.
+[Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Dashboard tour, then start your required P4 dashboard from the Ch 23 example with your own data.
 
 **Read before class:** [Ch 23 Dashboards](chapters/dashboards.qmd)
 
@@ -487,7 +487,7 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** P4 work session: analysis help desk, before the full draft is due.
 
-**Due by 5 pm:** P4 Milestone 2: full draft
+**Due by 5 pm:** P4 Milestone 2: full draft + first version of your dashboard
 
 :::
 

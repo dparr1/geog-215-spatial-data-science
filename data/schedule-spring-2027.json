@@ -64,7 +64,7 @@
     {
       "project": "P4 Spatial Data Science Project",
       "draws_on": "Units 5 to 6 (ANOVA, regression, writing, neighbors, autocorrelation, dashboards)",
-      "milestones": "Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
+      "milestones": "Kickoff Wed Apr 7 · M1 proposal Mon Apr 12 · M2 full draft + dashboard Wed Apr 21 · M3 practice run Mon Apr 26 · Final at exam slot",
       "presentation": "Session 4: final exam slot (every quad)"
     }
   ],
@@ -516,7 +516,7 @@
           "class": "37",
           "day": "Wed Apr 14",
           "laptop": "yes",
-          "in_class": "Dashboard tour, then build a dashboard for your P4 data from the Ch 23 example.",
+          "in_class": "Dashboard tour, then start your required P4 dashboard from the Ch 23 example with your own data.",
           "read": "Ch 23 Dashboards",
           "due": []
         },
@@ -548,7 +548,7 @@
           "in_class": "P4 work session: analysis help desk, before the full draft is due.",
           "read": "",
           "due": [
-            "P4 Milestone 2: full draft"
+            "P4 Milestone 2: full draft + first version of your dashboard"
           ]
         },
         {

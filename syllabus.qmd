@@ -29,7 +29,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 - **No points:** you choose the grade you're working for, and your grade is the [grade bundle](#grade-bundles) you complete. [How Grading Works](grading.qmd) has the details.
 - **Deadlines:** most are 5 pm Eastern. Exercises and Projects 1 to 3 have 4 free late days, then late work costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**, and Project 4 (due at 8 am on April 28) can't be late or resubmitted.
 - **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each). A University Approved Absence gives you the 3 tokens to replace it.
-- **AI** may help you think, not do the work for you. See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
+- **AI** may help you think, not do the work for you (Project 4 allows AI help with code). See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
 
 ## Instructor
 
@@ -221,7 +221,7 @@ If you miss class for any reason, you are still responsible for what was covered
 
 Carolina students are expected to follow these AI guidelines:
 
-- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for at least 15 minutes, and ideally 30.** AI should never be used on any exam or quiz.
+- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for at least 15 minutes, and ideally 30.** **Project 4 is the exception:** there you may use AI as a coding partner to build your skills faster, as long as you understand every line, follow the course's coding style and the project rubric, keep meeting with your quad at every milestone, and log your AI use. Your Project 4 text is still your own. AI should never be used on any exam or quiz.
 - **Engage responsibly with AI.** You must evaluate AI-generated outputs for potential biases, limitations, inaccuracies, false output, and ethical implications. Do not put personal or confidential data into these tools.
 - **The use of AI must be open and documented.** When permitted in an assignment, you should declare, explain, and cite any use of AI in the creation of your work using applicable standards (for example, APA, MLA, or course guidelines). You are ultimately 100% responsible for your final product.
 - **Follow the specific AI guidelines in this syllabus.** If you are unsure, check with me. The guidance in this syllabus would be referenced should an issue be referred to Student Conduct for alleged academic misconduct.
