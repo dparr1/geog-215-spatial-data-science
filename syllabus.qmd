@@ -40,11 +40,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
 **Teams:** [chat with Dr. Parr](https://teams.microsoft.com/l/chat/0/0?users=daveparr@ad.unc.edu)\
 **Zoom:** [unc.zoom.us/my/daveparr](https://unc.zoom.us/my/daveparr)\
-**Office hours:**
-
-- Mondays 10–11 am (in my office)
-- Tuesdays 4–5 pm (Zoom)
-- Wednesdays 1:30–2:15 pm (in my office)
+**Office hours:** see the [Office Hours and Tutoring Sessions](office-hours.qmd) page
 
 Note that I won't have office hours on Wellness Days or other days with no classes.
 
