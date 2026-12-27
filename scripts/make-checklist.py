@@ -221,7 +221,7 @@ for wi, (title, anchor, w) in enumerate(weeks):
 # Final exam slot (not a numbered class)
 fw = next(i for i, (_, a, _) in enumerate(weeks) if a == "final-slot")
 week_of[final_day] = fw
-add(final_day, "project", "Project 4 final due (report, slides, and dashboard if any)",
+add(final_day, "project", "Project 4 final due (report, dashboard, and slides)",
     "Due at 8 am, at the start of the final exam slot.", time="8 am")
 add(final_day, "present", "Presentation Session 4: every quad presents Project 4",
     "Wed Apr 28, 8 to 11 am (our final exam slot). No written final exam.",
