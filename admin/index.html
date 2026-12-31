@@ -249,6 +249,41 @@
   .pq .scale-row { display: grid; grid-template-columns: 5em 5em 1fr 1fr; gap: 8px; }
   @media (max-width: 640px) { .pq .scale-row { grid-template-columns: 1fr 1fr; } }
   .td-answer { min-width: 140px; max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+
+  /* Stuck points tab: heat map of chapters, then the list to reteach. */
+  /* --heat at full strength still keeps 4.5:1 with the dark text; in dark
+     mode, hot cells switch to dark text. */
+  :root { --heat: #e8590c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --heat: #ff9a5c; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  table.heat th[scope="row"] { font-size: 0.9rem; color: var(--text); background: var(--surface); white-space: normal;
+    min-width: 200px; font-weight: 600; }
+  table.heat td.heat-cell { padding: 0; min-width: 88px; border: 2px solid var(--surface); }
+  table.heat td.heat-none { color: var(--muted); text-align: center; padding: 8px; background: var(--surface-2); }
+  table.heat td.heat-cell:not(.heat-none) .heat-s { color: inherit; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) table.heat td.hot,
+    :root:not([data-theme="light"]) table.heat td.hot .heat-btn { color: #12171c; }
+  }
+  table.heat .heat-btn { display: block; width: 100%; padding: 6px 10px; border: 0; background: none; color: inherit;
+    text-align: right; cursor: pointer; font: inherit; }
+  table.heat .heat-btn:hover, table.heat .heat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table.heat .heat-n { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table.heat .heat-s { display: block; font-size: 0.75rem; color: var(--muted); }
+  table.heat td.heat-score { padding: 6px 10px; }
+  table.heat tr.heat-picked th[scope="row"] { box-shadow: inset 4px 0 0 var(--accent); }
+  .heat-legend { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 0.8rem; color: var(--muted); }
+  .heat-ramp { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+  .heat-ramp i { width: 28px; height: 12px; }
+  ul.stuck-ans { margin: 0; padding-left: 18px; font-size: 0.86rem; }
+  ul.stuck-ans li { margin: 2px 0; overflow-wrap: anywhere; }
+  .stuck-wrong { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.84rem; }
+  .stuck-right { margin-top: 4px; font-size: 0.86rem; color: var(--ok); font-weight: 600; overflow-wrap: anywhere; }
+  .stuck-explain { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }
+  .stuck-q { margin: 0 0 8px; font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
+  span.muted { color: var(--muted); font-size: 0.8rem; }
+  .muted-note { margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
 </style>
 </head>
 <body>
@@ -324,6 +359,7 @@
       <button role="tab" data-tab="consent" aria-selected="false">Consent<span class="count" id="consent-count" hidden></span></button>
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
       <button role="tab" data-tab="tutor" aria-selected="false">Tutor<span class="count" id="tutor-count" hidden></span></button>
+      <button role="tab" data-tab="stuck" aria-selected="false">Stuck points</button>
       <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
       <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
       <button role="tab" data-tab="demo" aria-selected="false">Class demo<span class="count info" id="demo-count" hidden>On</span></button>
@@ -511,6 +547,90 @@
             <th>Name shown</th><th>Last quiz</th></tr></thead>
           <tbody id="weekly-body"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- Stuck points -->
+    <div class="panel" data-panel="stuck" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="stuck-chapter">Chapter</label>
+          <select id="stuck-chapter"><option value="">All chapters</option></select>
+        </div>
+        <div>
+          <label for="stuck-kind">Kind</label>
+          <select id="stuck-kind">
+            <option value="">Everything</option>
+            <option value="quiz">Chapter quiz questions</option>
+            <option value="check">Self-check questions</option>
+            <option value="code">Code cells</option>
+            <option value="passage">Highlighted passages</option>
+            <option value="tutor">Tutor questions</option>
+          </select>
+        </div>
+        <div>
+          <label for="stuck-min">Tripped up at least</label>
+          <select id="stuck-min">
+            <option value="1">1 student</option>
+            <option value="2">2 students</option>
+            <option value="3" selected>3 students</option>
+            <option value="5">5 students</option>
+            <option value="10">10 students</option>
+          </select>
+        </div>
+        <div>
+          <label for="stuck-order">Heat map order</label>
+          <select id="stuck-order">
+            <option value="book">Book order</option>
+            <option value="hot">Most stuck first</option>
+          </select>
+        </div>
+        <div class="toolbar-action">
+          <button class="btn secondary" type="button" id="stuck-csv"
+            title="Download the list below (with the current filters) as a CSV file">Export to CSV</button>
+        </div>
+      </div>
+      <p class="hint">Where students get stuck, so you know what to reteach. Each row of the heat map is a chapter
+        (its exercise and quiz pages count toward it), and the darker the cell, the more students tripped up there
+        compared with the other chapters. <strong>Quiz</strong> and <strong>Self-checks</strong>: share of
+        questions answered wrong the first time. <strong>Code</strong>: share of R code runs that ended in an
+        error. <strong>Highlights</strong>: questions asked about highlighted text. <strong>Tutor</strong>:
+        messages students sent the course tutor from the chapter. <strong>Stuck score</strong> averages the
+        five columns (0 to 100). Click a cell to see what is behind it.</p>
+      <p class="hint" id="stuck-msg" hidden></p>
+      <div id="stuck-body">
+        <div class="table-wrap">
+          <table class="heat" id="stuck-heat">
+            <caption class="sr-only">Stuck points by chapter</caption>
+            <thead><tr><th>Chapter</th>
+              <th class="num" title="Chapter and unit quiz questions answered wrong the first time they were asked">Quiz</th>
+              <th class="num" title="Self-check questions in the chapter not right on the first try">Self-checks</th>
+              <th class="num" title="R code runs in the chapter's code boxes that ended in an error">Code</th>
+              <th class="num" title="Questions students asked about highlighted text">Highlights</th>
+              <th class="num" title="Messages students sent the course tutor from the chapter's pages">Tutor</th>
+              <th class="num" title="Average of the five columns, each scaled against the hottest chapter">Stuck score</th></tr></thead>
+            <tbody id="stuck-heat-body"></tbody>
+          </table>
+        </div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>Fewer stuck</span><span class="heat-ramp"><i style="background: color-mix(in srgb, var(--heat) 10%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 25%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 42%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 68%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 85%, var(--surface))"></i></span><span>More stuck</span>
+        </div>
+
+        <h3 class="section-title" id="stuck-list-title">What to reteach</h3>
+        <p class="hint">The questions, code boxes and passages that tripped up the most students, most first.
+          <strong>Tripped up</strong> counts students who missed a question the first time, got an R error, or
+          asked about it; <strong>Still stuck</strong> counts students who never got the question right, whose
+          last code run was an error, or whose highlight question is still open. Wrong answers on chapter quizzes
+          are saved from the day this tab was added.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>Where</th><th>Question or passage</th>
+              <th class="num" title="Students who answered the question or ran the code">Students</th>
+              <th class="num">Tripped up</th><th class="num">Still stuck</th>
+              <th>Most common wrong answers and details</th><th>Last</th></tr></thead>
+            <tbody id="stuck-list"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -1210,6 +1330,7 @@
     loadDemo();
     loadExercises();
     loadTutor();
+    loadStuck();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
         videos, videoViews, consents, consentVersion, dayStreaks] = await Promise.all([
@@ -1290,6 +1411,7 @@
       renderPush();
       renderCode();
       renderVideos();
+      renderStuck();
     } catch (_) { /* titles are optional */ }
   }
 
@@ -3673,6 +3795,328 @@
     });
   }
 
+  // ---- Stuck points ----------------------------------------------------------
+  // A heat map of the chapters by where students trip up, and a list of the
+  // single questions, code cells and passages behind it (admin_stuck_points,
+  // section 23 of setup.sql). Chapter order and the right answers to quiz
+  // questions come from the quiz banks (/quizzes/*.json) of this site.
+  const STUCK_KINDS = {
+    quiz: { label: "Quiz", badge: "warn" },
+    check: { label: "Self-check", badge: "neutral" },
+    code: { label: "Code", badge: "danger" },
+    passage: { label: "Highlight", badge: "ok" },
+    tutor: { label: "Tutor", badge: "neutral" },
+  };
+  // Heat map columns: what each one measures for a chapter's rows.
+  const STUCK_COLS = [
+    { kind: "quiz", rate: true },
+    { kind: "check", rate: true },
+    { kind: "code", rate: true },
+    { kind: "passage", rate: false },
+    { kind: "tutor", rate: false },
+  ];
+  // A rate column is scaled against its hottest chapter, but never against
+  // less than this (so 4% wrong in every chapter doesn't look red).
+  const STUCK_RATE_FLOOR = 0.25;
+  const STUCK_COUNT_FLOOR = 3;
+  let stuckRows = [], stuckError = "", stuckClass = 0;
+  // Quiz banks: chapter order and titles from the unit banks, and each
+  // chapter bank's questions (for the right answer), loaded once.
+  const stuckBanks = { order: null, titles: {}, questions: {}, loading: null };
+
+  function stuckMsg(text, isError) {
+    const el = $("stuck-msg");
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.style.color = isError ? "var(--danger)" : "";
+  }
+
+  // Banks only exist on this site's own origin, like the page titles.
+  async function loadStuckBanks() {
+    if (stuckBanks.loading) return stuckBanks.loading;
+    stuckBanks.loading = (async () => {
+      const get = (name) => fetch("/quizzes/" + name + ".json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const units = await Promise.all([1, 2, 3, 4, 5].map((n) => get("unit-" + n)));
+      const order = [];
+      units.forEach((u) => (u && u.chapters || []).forEach((c) => { if (!order.includes(c)) order.push(c); }));
+      stuckBanks.order = order;
+      const banks = await Promise.all(order.map(get));
+      banks.forEach((b, i) => {
+        if (!b) return;
+        stuckBanks.titles[order[i]] = b.title || order[i];
+        const qs = {};
+        (b.questions || []).forEach((q) => { qs[q.id] = q; });
+        stuckBanks.questions[order[i]] = qs;
+      });
+    })();
+    return stuckBanks.loading;
+  }
+
+  async function loadStuck() {
+    if (!scope.course) return;
+    try {
+      const rows = await rpc("admin_stuck_points", scopeArgs());
+      stuckError = "";
+      stuckRows = (rows || []).filter((r) => r.kind !== "class");
+      stuckClass = (rows || []).filter((r) => r.kind === "class" && r.course === scope.course)
+        .reduce((n, r) => n + Number(r.students || 0), 0);
+    } catch (e) {
+      stuckRows = [];
+      stuckError = /admin_stuck_points/.test(e.message)
+        ? "Stuck points aren't set up yet. Run section 23 of supabase/setup.sql in the Supabase SQL Editor."
+        : "Couldn't load stuck points: " + e.message;
+    }
+    if (siteUrl().replace(/\/+$/, "") === location.origin) {
+      try { await loadStuckBanks(); } catch (_) { /* the banks are optional */ }
+    }
+    renderStuck();
+  }
+
+  // "/chapters/joins-exercise" -> "joins": exercise and quiz pages count toward
+  // their chapter. Other pages keep their own path.
+  function stuckChapterOf(r) {
+    if (r.chapter) return r.chapter;
+    const m = /^\/chapters\/(.+?)(-exercise|-quiz)?$/.exec(r.page || "");
+    return m ? m[1] : (r.page || "/");
+  }
+  function stuckChapterTitle(ch) {
+    if (ch.startsWith("/")) return pageTitle(ch);
+    return state.titles["/chapters/" + ch] || stuckBanks.titles[ch] || ch;
+  }
+  // Rows for the heat map, in book order (chapters from the unit banks, then
+  // any other chapters, then other pages).
+  function stuckChapters() {
+    const seen = new Set(stuckRows.map(stuckChapterOf));
+    const order = (stuckBanks.order || []).filter((c) => seen.has(c));
+    const rest = [...seen].filter((c) => !order.includes(c));
+    rest.sort((a, b) => (a.startsWith("/") - b.startsWith("/")) || a.localeCompare(b));
+    return order.concat(rest);
+  }
+
+  function stuckCell(rows, col) {
+    const these = rows.filter((r) => r.kind === col.kind);
+    if (!these.length) return null;
+    const sum = (k) => these.reduce((n, r) => n + Number(r[k] || 0), 0);
+    if (col.rate) {
+      const tries = sum("tries"), misses = sum("misses");
+      if (!tries) return null;
+      return { value: misses / tries, tries, misses, struggled: sum("struggled") };
+    }
+    // Highlights and tutor: a count, and how many different students.
+    return { value: sum("tries"), students: sum("struggled") };
+  }
+
+  function stuckHeat() {
+    const chapters = stuckChapters();
+    const table = chapters.map((ch) => {
+      const rows = stuckRows.filter((r) => stuckChapterOf(r) === ch);
+      return { ch, cells: STUCK_COLS.map((col) => stuckCell(rows, col)) };
+    });
+    // Scale each column against its hottest chapter.
+    const max = STUCK_COLS.map((col, i) => Math.max(col.rate ? STUCK_RATE_FLOOR : STUCK_COUNT_FLOOR,
+      ...table.map((t) => (t.cells[i] ? t.cells[i].value : 0))));
+    table.forEach((t) => {
+      const heats = [];
+      t.cells.forEach((c, i) => { if (c) { c.heat = Math.min(1, c.value / max[i]); heats.push(c.heat); } });
+      t.score = heats.length ? Math.round((100 * heats.reduce((a, b) => a + b, 0)) / STUCK_COLS.length) : 0;
+    });
+    return table;
+  }
+
+  // Five shades, from almost none to strong. Steps instead of a smooth ramp,
+  // so every shade keeps readable text in light and dark mode.
+  const HEAT_STEPS = [10, 25, 42, 68, 85];
+  function heatStyle(heat) {
+    const h = Math.max(0, Math.min(1, heat));
+    const step = h <= 0 ? -1 : Math.min(4, Math.floor(h * 5 - 1e-9));
+    if (step < 0) return { style: "", hot: false };
+    const pct = HEAT_STEPS[step];
+    return { style: `background: color-mix(in srgb, var(--heat) ${pct}%, var(--surface))`, hot: step >= 3 };
+  }
+
+  function renderStuck() {
+    const msg = stuckError || (!stuckRows.length
+      ? "Nothing yet: once students answer quizzes and self-checks, run code, highlight text or use the tutor, it shows up here."
+      : "");
+    stuckMsg(msg, !!stuckError);
+    $("stuck-body").hidden = !!stuckError;
+    const heat = stuckHeat();
+    fillSelect($("stuck-chapter"), heat.map((t) => [t.ch, stuckChapterTitle(t.ch)]), '<option value="">All chapters</option>');
+    if ($("stuck-order").value === "hot") heat.sort((a, b) => b.score - a.score);
+    const pick = $("stuck-chapter").value;
+    $("stuck-heat-body").innerHTML = heat.length ? heat.map((t) => {
+      const cells = t.cells.map((c, i) => {
+        const col = STUCK_COLS[i];
+        if (!c) return '<td class="num heat-cell heat-none">–</td>';
+        const { style, hot } = heatStyle(c.heat);
+        const big = col.rate ? Math.round(100 * c.value) + "%" : String(c.value);
+        const small = col.rate
+          ? `${c.misses} of ${c.tries}`
+          : `${c.students} ${c.students === 1 ? "student" : "students"}`;
+        const what = col.rate
+          ? `${big} wrong or errors: ${c.misses} of ${c.tries}`
+          : `${c.value} from ${small}`;
+        return `<td class="num heat-cell${hot ? " hot" : ""}" style="${style}">
+          <button type="button" class="heat-btn" data-stuck-ch="${esc(t.ch)}" data-stuck-kind="${col.kind}"
+            title="${esc(STUCK_KINDS[col.kind].label + ": " + what)}"><span class="heat-n">${esc(big)}</span><span class="heat-s">${esc(small)}</span></button></td>`;
+      }).join("");
+      const s = heatStyle(t.score / 100);
+      return `<tr${pick === t.ch ? ' class="heat-picked"' : ""}>
+        <th scope="row"><button type="button" class="linkish" data-stuck-ch="${esc(t.ch)}">${esc(stuckChapterTitle(t.ch))}</button></th>
+        ${cells}
+        <td class="num heat-cell heat-score${s.hot ? " hot" : ""}" style="${s.style}"><span class="heat-n">${t.score}</span></td></tr>`;
+    }).join("") : '<tr><td colspan="7" class="empty">No data yet.</td></tr>';
+    renderStuckList();
+  }
+
+  // The list under the heat map, with the current filters, most students first.
+  function stuckListRows() {
+    const ch = $("stuck-chapter").value, kind = $("stuck-kind").value;
+    const min = Number($("stuck-min").value) || 1;
+    return stuckRows
+      .filter((r) => (!ch || stuckChapterOf(r) === ch) && (!kind || r.kind === kind)
+        && Number(r.struggled || 0) >= min)
+      .sort((a, b) => Number(b.struggled) - Number(a.struggled)
+        || Number(b.struggled) / Number(b.students || 1) - Number(a.struggled) / Number(a.students || 1)
+        || Number(b.still_stuck || 0) - Number(a.still_stuck || 0));
+  }
+
+  function stuckBankQuestion(r) {
+    return r.kind === "quiz" ? ((stuckBanks.questions[r.chapter] || {})[r.item] || null) : null;
+  }
+  function stuckRightAnswer(q) {
+    if (!q) return "";
+    switch (q.type) {
+      case "choice": return (q.choices || [])[q.answer] ?? "";
+      case "truefalse": return q.answer ? "True" : "False";
+      case "fill": return (q.answers || [])[0] || "";
+      case "order": return (q.answer || []).join(" ");
+      default: return "";
+    }
+  }
+  function stuckLink(r) {
+    const base = siteUrl().replace(/\/+$/, "");
+    if (r.kind === "quiz") return base + "/chapters/" + r.chapter + "-quiz.html";
+    const page = r.page === "/" ? "/index" : r.page;
+    return base + page + ".html" + (r.kind === "passage" && r.anchor ? "#" + r.anchor : "");
+  }
+  function stuckWhat(r) {
+    switch (r.kind) {
+      case "quiz": return r.label || r.item;
+      case "check": return r.label || r.item;
+      case "code": return r.label || "Code box";
+      case "passage": return r.section ? "Section: " + r.section : "Top of the page";
+      default: return "Questions to the tutor from this page";
+    }
+  }
+  function stuckDetails(r) {
+    const d = Array.isArray(r.details) ? r.details : [];
+    const parts = [];
+    if (r.kind === "quiz" || r.kind === "check") {
+      const right = stuckRightAnswer(stuckBankQuestion(r));
+      if (d.length) {
+        parts.push('<ul class="stuck-ans">' + d.map((a) =>
+          `<li><span class="stuck-wrong">${esc(a.answer)}</span> <span class="muted">${Number(a.students)} ${Number(a.students) === 1 ? "student" : "students"}</span></li>`).join("") + "</ul>");
+      }
+      if (right) parts.push(`<div class="stuck-right">Right answer: ${esc(right)}</div>`);
+      const q = stuckBankQuestion(r);
+      if (q && q.explain) parts.push(`<details><summary>Explanation</summary><div class="stuck-explain">${esc(q.explain)}</div></details>`);
+    } else if (r.kind === "code") {
+      const runs = Number(r.tries || 0), errs = Number(r.misses || 0);
+      parts.push(`${errs} of ${runs} runs ended in an error (${runs ? Math.round((100 * errs) / runs) : 0}%).`);
+    } else if (r.kind === "passage" || r.kind === "tutor") {
+      // The latest two, and the rest (up to five) behind "more".
+      const one = r.kind === "passage"
+        ? (x) => `<div class="q-quote">${esc(x.highlighted)}</div><div class="stuck-q">${esc(x.question)}</div>`
+        : (x) => `<div class="t-msg student">${esc(x.message)}</div>`;
+      parts.push(d.slice(0, 2).map(one).join(""));
+      if (d.length > 2) parts.push(`<details><summary>${d.length - 2} more</summary>${d.slice(2).map(one).join("")}</details>`);
+      if (r.kind === "passage") parts.push(`<div class="muted-note">Answer them on the Questions tab.</div>`);
+      else parts.push(`<div class="muted-note">Read the chats on the Tutor tab.</div>`);
+    }
+    return parts.join("");
+  }
+
+  function renderStuckList() {
+    const rows = stuckListRows();
+    const ch = $("stuck-chapter").value;
+    $("stuck-list-title").textContent = "What to reteach" + (ch ? ": " + stuckChapterTitle(ch) : "");
+    const pct = (n, of) => (of ? Math.round((100 * n) / of) + "%" : "");
+    $("stuck-list").innerHTML = rows.length ? rows.slice(0, 200).map((r) => {
+      const k = STUCK_KINDS[r.kind];
+      const students = Number(r.students || 0), struggled = Number(r.struggled || 0);
+      const still = r.still_stuck == null ? "" : Number(r.still_stuck);
+      // Everyone counted for a highlight or tutor row asked, so its share is
+      // of the class (students who have signed in), not of those who tried.
+      const asked = r.kind === "passage" || r.kind === "tutor";
+      const share = asked
+        ? (stuckClass ? pct(struggled, stuckClass) + " of class" : "")
+        : pct(struggled, students);
+      return `<tr>
+        <td><span class="badge ${k.badge}">${esc(k.label)}</span></td>
+        <td><a href="${esc(stuckLink(r))}" target="_blank" rel="noopener">${esc(stuckChapterTitle(stuckChapterOf(r)))}</a></td>
+        <td class="wrap">${esc(stuckWhat(r))}</td>
+        <td class="num">${asked ? "–" : students}</td>
+        <td class="num"><strong>${struggled}</strong><br><span class="muted">${share}</span></td>
+        <td class="num">${still}</td>
+        <td class="wrap">${stuckDetails(r)}</td>
+        <td>${when(r.last_at)}</td></tr>`;
+    }).join("") : `<tr><td colspan="8" class="empty">Nothing here with at least ${esc($("stuck-min").value)} ${$("stuck-min").value === "1" ? "student" : "students"}. Try fewer students or another chapter.</td></tr>`;
+    if (rows.length > 200) {
+      $("stuck-list").insertAdjacentHTML("beforeend",
+        `<tr><td colspan="8" class="empty">Showing the top 200 of ${rows.length}. Pick a chapter or kind to see the rest, or export to CSV.</td></tr>`);
+    }
+  }
+
+  function exportStuckCsv() {
+    const rows = stuckListRows();
+    if (!rows.length) { banner("Nothing to export with these filters.", true); return; }
+    const head = ["Kind", "Chapter or page", "Link", "Question or passage", "Students", "Tripped up", "Tripped up (%)",
+      "Still stuck", "Tries", "Misses or errors", "Most common wrong answers", "Right answer", "Last"];
+    const lines = rows.map((r) => {
+      const d = Array.isArray(r.details) ? r.details : [];
+      const detail = r.kind === "quiz" || r.kind === "check"
+        ? d.map((a) => `${a.answer} (${a.students})`).join("; ")
+        : r.kind === "passage" ? d.map((x) => `"${x.highlighted}": ${x.question}`).join(" | ")
+          : r.kind === "tutor" ? d.map((x) => x.message).join(" | ") : "";
+      const students = Number(r.students || 0), struggled = Number(r.struggled || 0);
+      return [STUCK_KINDS[r.kind].label, stuckChapterTitle(stuckChapterOf(r)), stuckLink(r), stuckWhat(r),
+        students, struggled, students ? Math.round((100 * struggled) / students) : "",
+        r.still_stuck == null ? "" : Number(r.still_stuck), Number(r.tries || 0), Number(r.misses || 0),
+        detail, stuckRightAnswer(stuckBankQuestion(r)), localStamp(r.last_at)];
+    });
+    const csv = "\ufeff" + [head, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, "stuck-points", scope.term || "all-terms"].join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + rows.length + (rows.length === 1 ? " row." : " rows."));
+  }
+
+  function wireStuck() {
+    ["stuck-kind", "stuck-min"].forEach((id) => $(id).addEventListener("input", renderStuckList));
+    $("stuck-chapter").addEventListener("input", renderStuck);
+    $("stuck-order").addEventListener("input", renderStuck);
+    $("stuck-csv").addEventListener("click", exportStuckCsv);
+    // A chapter name picks the chapter; a cell picks the chapter and that kind.
+    $("stuck-heat-body").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-stuck-ch]");
+      if (!btn) return;
+      const ch = btn.dataset.stuckCh;
+      const kind = btn.dataset.stuckKind || "";
+      const same = $("stuck-chapter").value === ch && $("stuck-kind").value === kind;
+      $("stuck-chapter").value = same ? "" : ch;
+      $("stuck-kind").value = same ? "" : kind;
+      renderStuck();
+      if (!same) $("stuck-list-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -3803,6 +4247,7 @@
     wireDemo();
     wireExercises();
     wireTutor();
+    wireStuck();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
   }

@@ -36,6 +36,7 @@ only (never instructors) through `assets/auth-gate.html`:
 | Daily quiz streaks | (none; reads `chapter_quiz_sessions`) | When a student finishes their first quiz of the day, `quiz_day_streak` gives the quiz page how many days in a row (Eastern time) they have finished at least one chapter or unit quiz, and the quiz page shows it with an animated flame and number, Duolingo style. `admin_quiz_day_streaks` adds **Daily streak**, **Longest daily streak** and **Quiz days** columns to the admin page's **Quiz scores** tab. Section 15 of `setup.sql`. |
 | Self-check quiz answers | `quiz_responses` | A student picks or types an answer to a webexercises question (`mcq()`, `torf()`, `fitb()`, `longmcq()`). Typed answers are saved when they leave the box or stop typing for 2 seconds. It keeps the latest answer, the number of attempts, and whether they got it right at least once. |
 | Code runs | `code_runs` | A student runs a webR cell with **Run Code** or Shift/Ctrl+Enter. Cells that run by themselves when the page loads don't count. It keeps the number of runs, how many ended in an R error, and the code as they last ran it. |
+| Quiz wrong answers | `quiz_wrong_answers` | A student gets a chapter or unit quiz question wrong: which wrong answer they picked or typed (multiple choice, true/false, fill in the blank, word tiles; not R code questions), and how many times. Up to 20 different wrong answers per student and question. Used only by the **Stuck points** tab. Section 23 of `setup.sql`. |
 
 Questions and code cells are identified by their text (the question, or the
 code a cell starts with), so adding or moving other questions doesn't mix up
@@ -183,6 +184,7 @@ course, and one with `courses = '{geog370}'` sees only GEOG 370.
 | **Add students** | Paste one student per line as `Name, email` (comma or tab, so two columns pasted from a spreadsheet or Canvas export work too), plus the term (required) and an optional group such as a section. They're added to the course picked in the header. Emails already on that course and term are skipped. Added students can sign in straight away, including students who already have an account from another term or class. |
 | **Activity** | The latest page opens, for everyone or one student. |
 | **Pages** | How many students have opened each page. |
+| **Stuck points** | Where students get stuck, so you know what to reteach. A heat map with a row per chapter (its exercise and quiz pages count toward it) and columns for chapter quiz questions missed the first time, self-checks missed the first time, R code runs that ended in an error, highlight questions and tutor messages, plus a stuck score. Below it, the questions, code boxes and passages that tripped up the most students, with the most common wrong answers and the right one. Click a cell to filter the list. **Export to CSV**. See [Stuck points](#stuck-points). |
 | **Quiz scores** | A leaderboard of chapter quiz points: each student's rank, total score, score for each chapter, quizzes finished, best streak and daily quiz streak, highest total first. Filter by group. Click a name to see that student on the Chapter quizzes tab. |
 | **Weekly quizzes** | Every student's quiz points for one week (Saturday to Friday), with a column per quiz taken that week, quizzes started and finished, best streak and last quiz. Pick the week (the current week by default) and a group. Shows each student's leaderboard name, the only name other students see on the weekly top-ten leaderboard after a quiz. Export to CSV. GEOG 370's admin page only, for now. |
 | **Chapter quizzes** | Results from the quiz page after each chapter, for everyone or one student, and for all chapters or one. **Correct** and **incorrect** count every answer, including re-asks of missed questions, and **success** is correct answers as a share of all answers. *By chapter* gives class totals. *By student* gives each student's quizzes finished, correct and incorrect answers, success, best first-try score, total points for the chapter and best single-quiz score. *Questions* lists every question, hardest first. |
@@ -592,6 +594,39 @@ To set it up, paste section 15 of `setup.sql` (from `-- 15. Daily quiz
 streaks` down to, not including, `-- Everyday tasks`) into the SQL Editor and
 run it, then merge the site change. Until the SQL is run, the quiz page shows
 no streak and the Quiz scores tab says the section is missing.
+
+## Stuck points
+
+The admin page's **Stuck points** tab (section 23 of `setup.sql`) shows which
+chapters, quiz questions, code boxes and passages trip students up, so you know
+what to reteach. `admin_stuck_points` sums up, for the course and term:
+
+| Kind | From | Tripped up | Still stuck |
+| --- | --- | --- | --- |
+| Quiz | `chapter_quiz_answers` (unit quiz answers count toward the question's chapter) and `quiz_wrong_answers` | missed it the first time it was asked fresh | answered it but never got it right |
+| Self-check | `quiz_responses` | not right on the first try | latest answer is wrong |
+| Code | `code_runs` | got an R error at least once | last run was an error |
+| Highlight | `questions` (instructor tests left out) | asked about the passage | question still open |
+| Tutor | `tutor_messages` (students' messages, by page) | asked the tutor from that page | |
+
+The heat map scales each column against its hottest chapter (rates never
+against less than 25%, counts never against less than 3), in five shades, and
+the stuck score averages the five columns. Chapter order and the right answers
+come from the quiz banks (`quizzes/unit-*.json` and the chapter banks), so they
+only show on the course's own site.
+
+`quiz_wrong_answers` is the one new table. `assets/quiz/quiz.js` calls
+`record_quiz_wrong_answer` after each wrong answer, with the wrong choice or the
+typed text (first 200 characters). Like the other progress tables it is only
+written for active students who have agreed to the consent, students can read
+only their own rows, and removing a student from a course and term removes
+theirs (a trigger on `roster`).
+
+To set it up, paste section 23 of `setup.sql` (from `-- 23. Stuck points` to
+the end of the section) into the SQL Editor and run it, then merge the site
+change. Until then, the tab says the section is missing and the quiz pages work
+as before (the extra call fails quietly). Wrong answers are only saved from
+then on; everything else on the tab already has history.
 
 ## Push notifications (announcements)
 

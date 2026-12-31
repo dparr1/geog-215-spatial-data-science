@@ -5988,3 +5988,288 @@ begin
   end if;
 end;
 $$;
+
+-- 23. Stuck points (what trips students up) -----------------------------------
+-- The admin page's Stuck points tab: a heat map of the chapters by how often
+-- students miss quiz questions, miss self-checks, get R errors, ask about
+-- highlighted text and ask the course tutor, and a list of the single
+-- questions, code cells and passages that trip up the most students, so you
+-- know what to reteach.
+--
+-- Everything comes from tables that already exist (sections 5, 7 and 16),
+-- plus one new one: quiz_wrong_answers, the wrong answer a student picked or
+-- typed on a chapter or unit quiz question (multiple choice, true/false,
+-- fill in the blank and word tiles; not R code questions). That shows which
+-- wrong answer is the popular one, which is usually the misconception to
+-- reteach. assets/quiz/quiz.js sends it with record_quiz_wrong_answer() after
+-- each wrong answer. Until this section has been run, that call fails quietly
+-- and the quiz works as before.
+create table if not exists public.quiz_wrong_answers (
+  user_id  uuid not null default auth.uid()
+           references auth.users (id) on delete cascade,
+  course   text not null references public.courses (course) on update cascade,
+  term     text not null,
+  chapter  text not null,                -- the bank's id (unit-1 for a unit quiz)
+  question text not null,                -- the question's id in the bank
+  answer   text not null,                -- what they picked or typed (first 200 characters)
+  times    integer not null default 1,
+  first_at timestamptz not null default now(),
+  last_at  timestamptz not null default now(),
+  primary key (user_id, course, term, chapter, question, answer)
+);
+
+create index if not exists quiz_wrong_answers_question_idx
+  on public.quiz_wrong_answers (course, term, chapter, question);
+
+alter table public.quiz_wrong_answers enable row level security;
+revoke all on table public.quiz_wrong_answers from anon, authenticated;
+grant select on table public.quiz_wrong_answers to authenticated;
+
+drop policy if exists "Students read their own wrong answers" on public.quiz_wrong_answers;
+create policy "Students read their own wrong answers"
+  on public.quiz_wrong_answers for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Same rule as the other record_* functions: active students of the course
+-- only, never instructors. At most 20 different wrong answers per student and
+-- question (typed answers could otherwise grow without end).
+create or replace function public.record_quiz_wrong_answer(
+  p_chapter text, p_question text, p_answer text, p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_chapter  text := left(btrim(coalesce(p_chapter, '')), 100);
+  v_question text := left(btrim(coalesce(p_question, '')), 100);
+  v_answer   text := left(regexp_replace(btrim(coalesce(p_answer, '')), '\s+', ' ', 'g'), 200);
+  v_course   text;
+  v_term     text;
+begin
+  if auth.uid() is null or public.is_instructor() or v_chapter = '' or v_question = '' or v_answer = '' then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  if (select count(*) from public.quiz_wrong_answers w
+      where w.user_id = auth.uid() and w.course = v_course and w.term = v_term
+        and w.chapter = v_chapter and w.question = v_question
+        and w.answer <> v_answer) >= 20 then
+    return;
+  end if;
+  insert into public.quiz_wrong_answers as w (user_id, course, term, chapter, question, answer)
+  values (auth.uid(), v_course, v_term, v_chapter, v_question, v_answer)
+  on conflict (user_id, course, term, chapter, question, answer) do update
+    set times = w.times + 1, last_at = now();
+end;
+$$;
+
+revoke all on function public.record_quiz_wrong_answer(text, text, text, text) from public, anon;
+grant execute on function public.record_quiz_wrong_answer(text, text, text, text) to authenticated;
+
+-- Removing a student from a course and term removes their wrong answers there
+-- too (admin_delete_student removes the rest of their progress).
+create or replace function public.sds_delete_quiz_wrong_answers()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.quiz_wrong_answers w
+    where w.user_id = old.user_id and w.course = old.course and w.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_quiz_wrong_answers() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_quiz_wrong_answers on public.roster;
+create trigger sds_delete_quiz_wrong_answers
+  after delete on public.roster
+  for each row execute function public.sds_delete_quiz_wrong_answers();
+
+-- One row per thing a student can get stuck on, for the course and term
+-- (every term when p_term is null). Only students on the roster count, so
+-- instructors' tests never show. kind is
+--   quiz     a chapter quiz question; unit quiz answers count toward the
+--            chapter the question comes from. tries = times it was asked
+--            fresh, misses = of those, wrong the first time; struggled =
+--            students who missed it at least once on a fresh ask;
+--            still_stuck = students who answered it but never got it right;
+--            details = the most common wrong answers.
+--   check    a self-check question on a page. tries = attempts; struggled =
+--            students who weren't right on their first try; still_stuck =
+--            students whose latest answer is wrong; details = the most
+--            common of those latest wrong answers.
+--   code     a webR code cell. tries = runs, misses = runs that ended in an R
+--            error; struggled = students who got an error at least once;
+--            still_stuck = students whose last run was an error.
+--   passage  a section of a page that students highlighted and asked about.
+--            tries = questions; struggled = students who asked; still_stuck
+--            = questions still open; details = the latest few questions.
+--   tutor    a page students asked the course tutor about. tries = messages
+--            students sent from it; misses = conversations; struggled =
+--            students; details = the latest few messages (first 200
+--            characters).
+--   class    one row per course: students = students on the roster who have
+--            signed in (to turn counts into shares of the class).
+-- page is the page path without .html (/chapters/joins); chapter is the
+-- chapter's quiz bank id (joins) for quiz rows and null otherwise.
+create or replace function public.admin_stuck_points(p_course text default null, p_term text default null)
+returns table (
+  kind text, course text, page text, chapter text, item text, label text, section text, anchor text,
+  students bigint, struggled bigint, still_stuck bigint, tries bigint, misses bigint,
+  details jsonb, last_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  -- The class: students who have signed in.
+  return query
+    select 'class'::text, r.course, null::text, null::text, null::text, null::text, null::text, null::text,
+           count(distinct r.user_id), null::bigint, null::bigint, null::bigint, null::bigint,
+           null::jsonb, null::timestamptz
+    from public.roster r
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.user_id is not null
+    group by r.course;
+
+  -- Chapter and unit quiz questions, one row per chapter question.
+  return query
+    with a as (
+      select x.user_id, x.course, x.term,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then split_part(x.question, '/', 1) else x.chapter end as ch,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then substr(x.question, position('/' in x.question) + 1) else x.question end as q,
+             x.label, x.correct, x.incorrect, x.first_try_correct, x.first_try_total, x.last_at
+      from public.chapter_quiz_answers x
+      join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+      where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    ),
+    per_student as (
+      select a.user_id, a.course, a.ch, a.q, max(a.label) as label,
+             sum(a.correct) as correct, sum(a.incorrect) as incorrect,
+             sum(a.first_try_correct) as ftc, sum(a.first_try_total) as ftt, max(a.last_at) as last_at
+      from a group by a.user_id, a.course, a.ch, a.q
+    ),
+    w as (
+      select x.course,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then split_part(x.question, '/', 1) else x.chapter end as ch,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then substr(x.question, position('/' in x.question) + 1) else x.question end as q,
+             x.answer, x.user_id, x.times
+      from public.quiz_wrong_answers x
+      join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+      where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    ),
+    wrong as (
+      select t.course, t.ch, t.q,
+             jsonb_agg(jsonb_build_object('answer', t.answer, 'students', t.students, 'times', t.times)
+                       order by t.students desc, t.times desc, t.answer) filter (where t.rn <= 5) as top
+      from (
+        select w.course, w.ch, w.q, w.answer,
+               count(distinct w.user_id) as students, sum(w.times)::bigint as times,
+               row_number() over (partition by w.course, w.ch, w.q
+                                  order by count(distinct w.user_id) desc, sum(w.times) desc, w.answer) as rn
+        from w group by w.course, w.ch, w.q, w.answer
+      ) t
+      group by t.course, t.ch, t.q
+    )
+    select 'quiz'::text, t.course, '/chapters/' || t.ch, t.ch, t.q, t.label, null::text, null::text,
+           t.students, t.struggled, t.still_stuck, t.tries, t.misses, wrong.top, t.last_at
+    from (
+      select s.course, s.ch, s.q, max(s.label) as label,
+             count(*) as students, count(*) filter (where s.ftt > s.ftc) as struggled,
+             count(*) filter (where s.correct = 0 and s.incorrect > 0) as still_stuck,
+             sum(s.ftt)::bigint as tries, sum(s.ftt - s.ftc)::bigint as misses, max(s.last_at) as last_at
+      from per_student s
+      group by s.course, s.ch, s.q
+    ) t
+    left join wrong on wrong.course = t.course and wrong.ch = t.ch and wrong.q = t.q;
+
+  -- Self-check questions.
+  return query
+    select 'check'::text, x.course, public.normalize_page(x.page), null::text, x.question, max(x.label),
+           null::text, null::text,
+           count(*),
+           count(*) filter (where x.first_correct_at is null or x.first_correct_at > x.first_at),
+           count(*) filter (where not x.correct),
+           sum(x.attempts)::bigint,
+           count(*) filter (where x.first_correct_at is null or x.first_correct_at > x.first_at),
+           (select jsonb_agg(jsonb_build_object('answer', t.ans, 'students', t.n) order by t.n desc, t.ans)
+            from (select y.last_answer as ans, count(*) as n
+                  from public.quiz_responses y
+                  join public.roster ry on ry.user_id = y.user_id and ry.course = y.course and ry.term = y.term
+                  where y.course = x.course and y.page = x.page and y.question = x.question
+                    and (p_term is null or y.term = p_term)
+                    and not y.correct and coalesce(btrim(y.last_answer), '') <> ''
+                  group by y.last_answer
+                  order by count(*) desc, y.last_answer
+                  limit 5) t),
+           max(x.last_at)
+    from public.quiz_responses x
+    join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    group by x.course, x.page, x.question;
+
+  -- Code cells.
+  return query
+    select 'code'::text, c.course, public.normalize_page(c.page), null::text, c.cell, max(c.label),
+           null::text, null::text,
+           count(*), count(*) filter (where c.error_runs > 0), count(*) filter (where c.last_error),
+           sum(c.runs)::bigint, sum(c.error_runs)::bigint, null::jsonb, max(c.last_run)
+    from public.code_runs c
+    join public.roster r on r.user_id = c.user_id and r.course = c.course and r.term = c.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    group by c.course, c.page, c.cell;
+
+  -- Passages students highlighted and asked about.
+  return query
+    select 'passage'::text, q.course, public.normalize_page(q.page), null::text,
+           coalesce(nullif(q.anchor, ''), '(top)'), max(q.page_title), max(q.section), max(q.anchor),
+           count(distinct q.user_id), count(distinct q.user_id), count(*) filter (where q.status = 'open'),
+           count(*), count(*),
+           to_jsonb((array_agg(jsonb_build_object('highlighted', left(q.highlighted, 300),
+                                                  'question', left(q.question, 300),
+                                                  'status', q.status, 'asked_at', q.asked_at)
+                               order by q.asked_at desc))[1:5]),
+           max(q.asked_at)
+    from public.questions q
+    join public.roster r on r.user_id = q.user_id and r.course = q.course and r.term = q.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term) and not q.from_instructor
+    group by q.course, public.normalize_page(q.page), coalesce(nullif(q.anchor, ''), '(top)');
+
+  -- Pages students asked the course tutor about.
+  return query
+    select 'tutor'::text, m.course, public.normalize_page(m.page), null::text, null::text, null::text,
+           null::text, null::text,
+           count(distinct m.user_id), count(distinct m.user_id), null::bigint,
+           count(*), count(distinct m.conversation_id),
+           to_jsonb((array_agg(jsonb_build_object('message', left(m.content, 200), 'at', m.created_at)
+                               order by m.created_at desc))[1:5]),
+           max(m.created_at)
+    from public.tutor_messages m
+    join public.roster r on r.user_id = m.user_id and r.course = m.course and r.term = m.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+      and m.role = 'student' and not m.from_instructor and coalesce(m.page, '') <> ''
+    group by m.course, public.normalize_page(m.page);
+end;
+$$;
+
+revoke all on function public.admin_stuck_points(text, text) from public, anon;
+grant execute on function public.admin_stuck_points(text, text) to authenticated;
