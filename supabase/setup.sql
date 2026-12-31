@@ -6518,8 +6518,23 @@ create policy "Students read their own badges"
 
 -- Number of chapter quizzes (quizzes/*.json other than unit-*.json), for the
 -- "every chapter" badge. Change it when a chapter quiz is added or removed.
+-- (GEOG 215's count; other courses are in sds_badge_counts below.)
 create or replace function public.sds_badge_chapter_count()
 returns integer language sql immutable as $$ select 21 $$;
+
+-- Per course: how many chapter quizzes and unit quizzes its site has (for the
+-- "every chapter" and "all units" badges), and whether it has R code boxes
+-- (the four R code badges only exist where it does). GEOG 370 and GEOG 491
+-- use ArcGIS Pro and QGIS, so they have no code badges. Change these when a
+-- site adds or removes a chapter or unit quiz.
+create or replace function public.sds_badge_counts(p_course text)
+returns table (chapters integer, units integer, has_code boolean)
+language sql immutable as $$
+  select case p_course when 'geog370' then 21 when 'geog491' then 20
+                       else public.sds_badge_chapter_count() end,
+         case p_course when 'geog491' then 7 else 5 end,
+         p_course not in ('geog370', 'geog491');
+$$;
 
 -- Every badge with how far one student has got: progress counts up to goal,
 -- and the badge is earned when progress >= goal (internal: my_badges and
@@ -6578,16 +6593,16 @@ as $$
               and not x.from_instructor)::int as polls
   )
   select v.badge, v.sort, v.goal, v.progress
-  from pg, qz, dy, cd, vd, ask, vote,
+  from pg, qz, dy, cd, vd, ask, vote, public.sds_badge_counts(p_course) n,
   lateral (values
     ('hatchling',      1,  1,     least(pg.visits, 1)),
     ('explorer',       2,  25,    pg.pages),
     ('first-chapter',  3,  1,     qz.chapters),
     ('five-chapters',  4,  5,     qz.chapters),
     ('ten-chapters',   5,  10,    qz.chapters),
-    ('all-chapters',   6,  public.sds_badge_chapter_count(), qz.chapters),
+    ('all-chapters',   6,  n.chapters, qz.chapters),
     ('unit-quiz',      7,  1,     qz.units),
-    ('all-units',      8,  5,     qz.units),
+    ('all-units',      8,  n.units, qz.units),
     ('flawless',       9,  1,     qz.flawless),
     ('hot-hand',       10, 10,    qz.best_run),
     ('points',         11, 10000, qz.points),
@@ -6603,10 +6618,12 @@ as $$
     ('ten-videos',     21, 10,    vd.videos),
     ('curious',        22, 1,     ask.questions),
     ('voice',          23, 1,     vote.polls)
-  ) as v (badge, sort, goal, progress);
+  ) as v (badge, sort, goal, progress)
+  where n.has_code or v.badge not in ('first-code', 'first-map', 'bug-squasher', 'code-50');
 $$;
 
 revoke all on function public.sds_badge_progress(uuid, text, text) from public, anon, authenticated;
+revoke all on function public.sds_badge_counts(text) from public, anon, authenticated;
 
 -- The signed-in student's badges in their current enrollment for the course:
 -- every badge in order, with goal and progress, earned_at once earned, and
