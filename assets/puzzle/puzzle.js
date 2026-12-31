@@ -170,8 +170,10 @@
       about: "Distances along every meridian are true. Common in atlases for mid-latitude countries." },
   ];
 
-  // State data for the map round: 2020 Census resident population and land
-  // area (square miles), for the 50 states (D.C. is left out: at about 11,000
+  // State data for the map round, checked against the Census Bureau on
+  // Dec 31 2026: 2020 Census resident population (apportionment Table 2) and
+  // land area in square miles (2010 Census State Area Measurements), for the
+  // 50 states (D.C. is left out: at about 11,000
   // people per square mile it would swamp every legend).
   const STATE_DATA = {
     "Alabama": [5024279, 50645], "Alaska": [733391, 570641], "Arizona": [7151502, 113594],
@@ -786,7 +788,9 @@
           el("ul", null, legend.map(([c, label]) => el("li", null,
             el("span", { class: "pz-th-key", style: `background:${c}` }), label))))),
       el("figcaption", { class: "pz-th-source" },
-        m.categorical ? "Source: U.S. Census Bureau regions" : "Source: U.S. Census Bureau, 2020 Census"));
+        m.categorical ? "Source: U.S. Census Bureau regions"
+          : m.value === pop ? "Source: U.S. Census Bureau, 2020 Census"
+          : "Source: U.S. Census Bureau, 2020 Census population and 2010 land area"));
   }
 
   function renderMap(card) {
