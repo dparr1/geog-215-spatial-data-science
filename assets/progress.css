@@ -1,0 +1,74 @@
+/* My Progress page (progress.qmd, assets/progress.js). UNC colors
+   (assets/unc-colors.scss); text colors are all 4.5:1 or more on their
+   backgrounds. Task tags reuse the Semester Checklist's tag fills. */
+.pg-msg { padding: 0.8rem 1rem; border: 1px solid #d9dee5; border-radius: 6px; background: #f7f9fc; }
+.pg-loading { color: #5B6670; }
+.pg-who { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-left: 4px solid #FF9E1B;
+  background: #FFF2DF; border-radius: 4px; font-size: 0.95em; }
+
+.pg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 44%), 1fr));
+  gap: 0.75rem; margin: 1rem 0 1.25rem; }
+.pg-tile { padding: 0.75rem 0.9rem; border: 1px solid #d9dee5; border-radius: 8px; background: #EDF5FB; }
+.pg-tile-label { font-size: 0.82em; font-weight: 600; color: #13294B; text-transform: uppercase;
+  letter-spacing: 0.03em; }
+.pg-tile-value { font-size: 1.7rem; font-weight: 700; color: #13294B; line-height: 1.2; margin: 0.15rem 0; }
+.pg-of { font-size: 0.55em; font-weight: 600; color: #4f5b66; }
+.pg-tile-sub { font-size: 0.85em; color: #4f5b66; }
+.pg-bar { display: block; height: 0.5rem; margin: 0.25rem 0 0.3rem; background: #CFD3D5;
+  border-radius: 999px; overflow: hidden; }
+.pg-bar > span { display: block; height: 100%; background: #2C5080; }
+.pg-streak { background: #FFF2DF; }
+.pg-flame { font-size: 0.9em; }
+.pg-week { display: flex; gap: 0.25rem; list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.pg-week li { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.7rem; font-weight: 600; color: #4f5b66; background: #fff; border: 1px solid #CFD3D5; }
+.pg-week li.on { background: #2C5080; border-color: #2C5080; color: #fff; }
+
+.pg-extras:empty { display: none; }
+.pg-extras { display: grid; grid-template-columns: 1fr;
+  gap: 0.75rem; margin: 0 0 1.25rem; }
+
+.pg-sub { font-size: 1.05rem; margin: 0.8rem 0 0.3rem; }
+.pg-tasks { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+.pg-task { padding: 0.45rem 0.6rem; border-bottom: 1px solid #e4e8ee; }
+.pg-when { font-weight: 700; color: #13294B; font-size: 0.9em; margin-right: 0.3rem; }
+.pg-tag { display: inline-block; font-size: 0.75em; font-weight: 600; padding: 0 0.45rem;
+  border-radius: 3px; color: #1d2733; background: #ECEDED; vertical-align: 0.08em; }
+.pg-task.ck-read .pg-tag { background: #EDF5FB; }
+.pg-task.ck-exercise .pg-tag { background: #E3EAF4; }
+.pg-task.ck-project .pg-tag { background: #E0F0EF; }
+.pg-task.ck-present .pg-tag { background: #E8F5E9; }
+.pg-task.ck-exam .pg-tag { background: #FDECEC; }
+.pg-task.ck-quad .pg-tag { background: #F6E9F2; }
+.pg-task.ck-experiment .pg-tag { background: #FFF2DF; }
+.pg-task.ck-exam { border-left: 4px solid #b3261e; }
+.pg-task.pg-late { background: #FFF8EC; }
+.pg-task-text { font-weight: 600; }
+.pg-task-detail { display: block; font-size: 0.88em; color: #4f5b66; margin-top: 0.1rem; }
+.pg-more { font-size: 0.9em; color: #4f5b66; }
+
+.pg-unit h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; font-size: 1.15rem; }
+.pg-unit-count { font-size: 0.8em; font-weight: 400; color: #4f5b66; }
+.pg-table-wrap { overflow-x: auto; margin-bottom: 1.2rem; }
+.pg-table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.92em; table-layout: fixed; }
+.pg-table thead th:nth-child(1) { width: 36%; }
+.pg-table thead th:nth-child(2) { width: 19%; }
+.pg-table thead th:nth-child(3) { width: 15%; }
+.pg-table thead th:nth-child(4) { width: 30%; }
+.pg-table th, .pg-table td { padding: 0.45rem 0.55rem; border-bottom: 1px solid #e4e8ee;
+  vertical-align: top; text-align: left; word-break: normal; overflow-wrap: normal; hyphens: manual; }
+.pg-table thead th { font-size: 0.85em; color: #13294B; border-bottom: 2px solid #4B9CD3; }
+.pg-table tbody th { font-weight: 600; }
+.pg-num { display: inline-block; min-width: 1.5em; color: #5B6670; font-weight: 700; }
+.pg-c { white-space: normal; }
+.pg-status, .pg-table td a { white-space: nowrap; }
+.pg-status { display: inline-block; font-weight: 600; font-size: 0.85em; padding: 0 0.45rem;
+  border-radius: 3px; margin-right: 0.35rem; }
+.pg-ok { background: #E8F5E9; color: #1b5e20; }
+.pg-part { background: #FFF2DF; color: #6b3d00; }
+.pg-none { background: #ECEDED; color: #4f5b66; }
+.pg-none-text { color: #5B6670; }
+.pg-small { display: block; font-size: 0.85em; color: #4f5b66; }
+.pg-unit-quiz th { font-style: italic; }
+
+.pg-footnote { margin-top: 1.5rem; font-size: 0.88em; color: #4f5b66; }

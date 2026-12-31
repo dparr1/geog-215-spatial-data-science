@@ -1,0 +1,73 @@
+<!--
+  "Read" marks for the My Progress page (progress.qmd, supabase/setup.sql
+  section 19). geog215.org only (include-after-body in _quarto-geog215.yml).
+
+  On a chapter page (/chapters/<name>, not its quiz or exercise page), a
+  signed-in student counts as having read the chapter the first time they
+  reach the end of it after the page has been on screen for a while: a third
+  of the chapter's reading time (the "About N minutes to read" line), and at
+  least 2 minutes. Only time with the tab showing counts. Then it calls
+  record_page_read once; the database keeps the first time and ignores the
+  rest. Nothing is recorded for instructors, guests, offline readers or on
+  daveparr.com (sdsProgress.record does nothing there).
+-->
+<script>
+(function () {
+  "use strict";
+  const path = location.pathname.replace(/\.html$/, "");
+  if (!/^\/chapters\/[^/]+$/.test(path) || /-(quiz|exercise)$/.test(path)) return;
+
+  let started = false;
+  document.addEventListener("sds:unlocked", start);
+  if (window.sdsAuth) start();
+
+  function minutesToRead() {
+    const el = document.querySelector(".reading-time");
+    const m = el && /(\d+)\s*min/.exec(el.textContent || "");
+    return m ? Number(m[1]) : 0;
+  }
+
+  function start() {
+    if (started || !window.sdsProgress) return;
+    started = true;
+    const needMs = Math.max(2, minutesToRead() / 3) * 60 * 1000;
+    let shownMs = 0;
+    let shownSince = document.visibilityState === "visible" ? Date.now() : 0;
+    let atEnd = false;
+    let sent = false;
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") shownSince = Date.now();
+      else if (shownSince) { shownMs += Date.now() - shownSince; shownSince = 0; }
+      check();
+    });
+
+    function onScreenMs() { return shownMs + (shownSince ? Date.now() - shownSince : 0); }
+
+    function check() {
+      if (sent || !atEnd || onScreenMs() < needMs) return;
+      sent = true;
+      window.sdsProgress.record("record_page_read", { p_page: location.pathname });
+    }
+
+    // The end of the chapter: its last section (the footnotes, references or
+    // "Check your understanding" come last), else the end of <main>.
+    const main = document.querySelector("main") || document.body;
+    const marker = document.createElement("span");
+    marker.className = "sds-read-marker";
+    marker.setAttribute("aria-hidden", "true");
+    main.appendChild(marker);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { atEnd = true; check(); }
+      }).observe(marker);
+    } else {
+      window.addEventListener("scroll", () => {
+        if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 200) { atEnd = true; check(); }
+      }, { passive: true });
+    }
+    // Reached the end early? Count it once enough time has passed.
+    setInterval(check, 15000);
+  }
+})();
+</script>
