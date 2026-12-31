@@ -317,6 +317,14 @@ The Mercator projection, for example, keeps local shapes and angles true, which 
 
 ![The world in four projections. Greenland and the Democratic Republic of the Congo, in red, have almost the same area.](../images/coords/projections.png){#fig-projections fig-alt="Four world maps in a two by two grid, each with a light gray graticule, land in pale green, and two countries in red. Top left, Geographic: a rectangle where longitude and latitude are drawn as equal squares. Top right, Mercator: Greenland is huge, much bigger than the Congo, and Antarctica is stretched along the bottom. Bottom left, Mollweide: an oval where Greenland and the Congo look about the same size. Bottom right, Robinson: a rounded shape with Greenland a little bigger than the Congo."}
 
+:::: {.content-visible when-profile="site"}
+::: {.callout-tip appearance="simple"}
+## Try it: the projection playground
+
+Open the [Projection playground](projection-playground.qmd) and drag Greenland down to the Equator. Watch it shrink on Mercator, then switch to an equal-area projection and try again.
+:::
+::::
+
 The first map in @fig-projections is not really a projection at all. It plots longitude as x and latitude as y, as if degrees were a flat grid. Many programs draw unprojected data this way, which is why a map of raw latitude and longitude looks stretched east–west away from the Equator. Cartographers call this grid the **Plate Carrée** ("flat square"). It does keep one thing true: distances along every meridian [@dibiase2023scales].
 
 ### Why distance distorts

@@ -1469,6 +1469,14 @@
       (!status || statusOf(s).key === status));
   }
 
+  // The student's My Progress page (progress.qmd, setup.sql section 19), as
+  // they see it. Only geog215.org has that page, so other courses get none.
+  function progressLink(s) {
+    if ((s.course || scope.course) !== "geog215") return "";
+    return `<a class="btn secondary small" href="/progress.html?student=${encodeURIComponent(s.code)}"
+      target="_blank" rel="noopener" title="See ${esc(s.student_name)}'s My Progress page">Progress</a> `;
+  }
+
   function renderStudents() {
     const rows = filteredStudents();
 
@@ -1489,7 +1497,7 @@
         <td class="num">${Number(s.quiz_answered) ? Number(s.quiz_correct) + " of " + Number(s.quiz_answered) : "0"}</td>
         <td class="num" title="${Number(s.code_errors)} ended in an error">${Number(s.code_runs)}</td>
         <td>${when(s.last_active)}</td>
-        <td class="actions">${lock}
+        <td class="actions">${progressLink(s)}${lock}
           <button class="btn danger small" data-act="delete" data-code="${esc(s.code)}">Delete</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="12" class="empty">${state.roster.length
