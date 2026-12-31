@@ -1,0 +1,33 @@
+# My Progress {.unnumbered}
+
+```{=html}
+<!--
+  Each signed-in student's own progress, in one place: chapters read, quiz
+  results and points, the daily quiz streak, and what's due next. Behind
+  sign-in on geog215.org (not in PUBLIC_PAGES). Script: assets/progress.js;
+  styles: assets/progress.css; data: my_progress() in supabase/setup.sql
+  section 19. "Read" marks come from assets/progress-read.html.
+
+  The chapter list is read from this page's own sidebar, and "What's next"
+  from the Semester Checklist page (checklist.html, made by
+  scripts/make-checklist.py), so neither needs editing here when chapters
+  or dates change.
+
+  Other features can add their own card: listen for the "sds:progress" event
+  (detail = { data, extras }) and append to detail.extras, the
+  #progress-extras element.
+-->
+<div id="progress-app" class="pg-app">
+  <p class="pg-loading">Loading your progress…</p>
+</div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script src="assets/progress.js" defer></script>
+```
+
+::: {.content-visible unless-profile="geog215"}
+Your progress is saved only when you sign in on [geog215.org](https://geog215.org/progress.html).
+:::
+
+::: {.pg-footnote}
+Only you and your instructor can see this page's numbers. Practice quiz points and streaks don't count toward your grade: grades are on Canvas and Gradescope. A chapter counts as **read** once you have scrolled to the end of it after spending some time on the page. Ticks for **What's next** come from the [Semester Checklist](checklist.qmd) and are saved in this browser only. See the [Privacy policy](privacy.qmd) for what the site records.
+:::
