@@ -1,0 +1,110 @@
+---
+toc: false
+---
+
+# Projection playground {.unnumbered}
+
+Every flat map of the world stretches something. In [Location and Coordinate Systems](location-coordinate-systems.qmd#sec-projections) you read that Mercator makes Greenland look as big as Africa. Here you can see it happen. Pick a projection, then grab a country and drag it somewhere else. The colored copy keeps its true size and shape on the globe, so every change you see is the projection at work.
+
+::: {.column-page-right}
+
+```{=html}
+<link rel="stylesheet" href="../assets/projection-playground/playground.css">
+
+<div id="pp-root" data-world="../assets/projection-playground/vendor/countries-110m.json">
+  <div class="pp-controls">
+    <div>
+      <label for="pp-projection">Projection</label>
+      <select id="pp-projection"></select>
+    </div>
+    <div>
+      <label for="pp-country">Country</label>
+      <select id="pp-country"></select>
+    </div>
+    <div>
+      <button type="button" id="pp-add" class="pp-primary">Add to map</button>
+    </div>
+    <div class="pp-checks">
+      <label><input type="checkbox" id="pp-graticule" checked> Graticule (lines every 10°)</label>
+      <label><input type="checkbox" id="pp-tissot"> Tissot circles (same-size circles on the globe)</label>
+    </div>
+    <div class="pp-row">
+      <button type="button" id="pp-reset-view">Recenter map</button>
+      <button type="button" id="pp-clear" disabled>Clear moved countries</button>
+    </div>
+  </div>
+
+  <p class="pp-note"><span class="pp-family" id="pp-family">Conformal</span><span id="pp-note"></span></p>
+
+  <div class="pp-layout">
+    <div>
+      <div id="pp-map" tabindex="0" aria-describedby="pp-map-help">
+        <svg id="pp-svg" role="img" aria-label="World map"></svg>
+      </div>
+      <p class="pp-map-help" id="pp-map-help">
+        Drag a country to move a copy of it. Drag the ocean to turn the globe.
+        With the map selected, the arrow keys move the chosen country 2° (hold Shift for 10°) and Home sends it back.
+      </p>
+      <noscript><p class="pp-noscript">The playground needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="pp-side">
+      <div>
+        <h3>Moved countries</h3>
+        <ul id="pp-list"></ul>
+      </div>
+      <div id="pp-readout"><p class="pp-empty">Loading the world map…</p></div>
+      <div id="pp-nudge" role="group" aria-label="Move the chosen country" hidden>
+        <span class="pp-field-label">Move it</span>
+        <div class="pp-pad">
+          <button type="button" class="pp-up" data-dir="0,10" aria-label="North 10 degrees">↑</button>
+          <button type="button" class="pp-left" data-dir="-10,0" aria-label="West 10 degrees">←</button>
+          <button type="button" class="pp-right" data-dir="10,0" aria-label="East 10 degrees">→</button>
+          <button type="button" class="pp-down" data-dir="0,-10" aria-label="South 10 degrees">↓</button>
+        </div>
+        <div class="pp-row">
+          <button type="button" data-dir="equator">To the Equator</button>
+          <button type="button" data-dir="home">Send home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="pp-field-label" style="margin-top:1rem">Try these</h3>
+  <div id="pp-presets"></div>
+  <p id="pp-status"></p>
+  <div id="pp-live" class="pp-sr-only" aria-live="polite"></div>
+</div>
+
+<script src="../assets/projection-playground/vendor/d3-array.min.js"></script>
+<script src="../assets/projection-playground/vendor/d3-geo.min.js"></script>
+<script src="../assets/projection-playground/vendor/d3-geo-projection.min.js"></script>
+<script src="../assets/projection-playground/vendor/topojson-client.min.js"></script>
+<script src="../assets/projection-playground/playground.js"></script>
+```
+
+:::
+
+## What to look for
+
+- **Drawn size vs. the map's center.** The panel on the right compares how big the country is drawn now with how big the same country would be drawn at the middle of the map. On Mercator this grows quickly as you drag a country toward a pole. On an equal-area projection (Equal Earth, Mollweide, Gall–Peters) it stays close to 1× wherever the country goes. The true area never changes, because the country itself never changes.
+- **Shape.** Equal-area projections keep size but not shape. Drag Greenland or Australia toward the left or right edge of Mollweide and watch it lean and squash.
+- **Tissot circles.** Turn on Tissot circles. Every red circle is the same size on the globe. Where the circles grow, area is stretched. Where they turn into ovals, shape is stretched. On a conformal map they stay round but change size. On an equal-area map they keep the same area but flatten into ovals. This is a simple version of *Tissot's indicatrix*, the classic tool cartographers use to show distortion.
+- **The globe.** Choose Orthographic (globe) to see the Earth with no flattening at all, only perspective. Compare it with any flat map.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+1. Drag Greenland to the Equator on Mercator. How many times smaller does it get? Now switch to Equal Earth and do it again. What changed, and why?
+2. Find two countries that look about the same size on Mercator but are very different in real life. Check their true areas in the panel.
+3. Web maps such as Google Maps use (Web) Mercator. When is that a good choice, and when would it mislead your reader?
+4. Which projection would you choose for a map comparing the forest area of every country? Why?
+:::
+
+::: {.callout-note appearance="simple" collapse="true"}
+## How the playground works
+
+When you drag a country, the playground does not stretch the shape on the screen. It slides the country across the surface of a sphere, the way you could slide a paper cut-out across a real globe, keeping its north pointing north. Then it projects the moved shape with the projection you chose. So the country is always its true size and shape on the globe, and anything that looks different on the map comes from the projection.
+
+The map data is the Natural Earth 1:110 million countries layer (public domain), so small countries and islands are simplified or left out, and true areas are close but not exact. The maps are drawn with the D3 JavaScript library. Nothing you do here is saved or sent anywhere.
+:::

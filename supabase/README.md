@@ -891,3 +891,28 @@ project, or a different book).
 - Students who set up with the very first version of the sign-in have
   accounts named `<code>@students.geog215.org`; they show as **No email** on
   the admin page. Delete and re-add them with their real email.
+
+## My Progress page
+
+https://geog215.org/progress.html (**My Progress** in the top menu) shows
+each signed-in student, in one place: chapters read, chapter and unit quizzes
+finished (best score, tries), total quiz points, daily quiz streak, practice
+questions right, and **What's next** (the next tasks from the Semester
+Checklist that they haven't ticked; readings tick themselves once read).
+Section 19 of `setup.sql` adds it:
+
+- `page_progress.read_at`: the first time a student reached the end of a
+  chapter after it had been on screen for a third of its reading time (at
+  least 2 minutes). `assets/progress-read.html` decides in the browser and
+  calls `record_page_read()`. Chapters opened before this section show as
+  *Opened* until the student reads them to the end again.
+- `my_progress(p_course, p_student)`: the page's data as one JSON object. A
+  student gets only their own. You get one student's when `p_student` is
+  their roster code: the **Progress** button on the admin page's Students
+  tab opens `progress.html?student=<code>`.
+
+Run section 19 **before** merging the page, or it says the database isn't set up.
+
+Other features can add a card to the page: listen for the `sds:progress`
+event on `document` (`detail.data` is the progress, `detail.extras` the
+element to add to), or read `window.sdsProgressPage` if your script loads later.
