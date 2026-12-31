@@ -31,6 +31,7 @@ book:
         - grading.qmd
         - schedule.qmd
         - checklist.qmd
+        - my-tokens.qmd
         - office-hours.qmd
         - policies.qmd
         - ai-policy.qmd

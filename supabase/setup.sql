@@ -5988,3 +5988,414 @@ begin
   end if;
 end;
 $$;
+
+-- 24. Tokens (each student's token balance) ----------------------------------------
+-- Students start each course with a few tokens (1 in GEOG 215) and earn or
+-- spend more during the term (grading.qmd#tokens). The instructor keeps the
+-- balance on the admin page's Tokens tab: by hand, for one student or many at
+-- once (e.g. +1 to everyone who took part on Wednesday), or by importing a
+-- spreadsheet (a Canvas gradebook export, a Google Sheet saved as CSV or
+-- .xlsx, or cells pasted from one) that has either each student's balance or
+-- the changes to add. Students see their own balance and its history on the
+-- site's "My Tokens" page, once the instructor turns that on.
+--
+--   token_settings     one row per course: how many tokens everyone starts
+--                      with, and whether students can see their balance yet
+--                      (off until the instructor turns it on).
+--   token_entries      every change, one row per student and change: + earns,
+--                      - spends. A balance is the starting tokens plus the sum
+--                      of the student's entries for that course and term. Rows
+--                      from one spreadsheet import share an import_id, so the
+--                      whole import can be undone. Keyed by roster row, so
+--                      removing a student from a course and term removes them.
+--   my_tokens()        the signed-in student's own balance and history (never
+--                      anyone else's), or { visible: false } while it's off.
+--   admin_tokens() / admin_token_entries() / admin_add_tokens() /
+--   admin_delete_token_entry() / admin_undo_token_import() /
+--   admin_token_settings() / admin_set_token_settings()   the admin tab.
+create table if not exists public.token_settings (
+  course        text primary key references public.courses (course) on update cascade on delete cascade,
+  start_tokens  integer not null default 1 check (start_tokens between -100 and 100),
+  show_students boolean not null default false,
+  updated_at    timestamptz not null default now(),
+  updated_by    text
+);
+
+alter table public.token_settings enable row level security;
+revoke all on table public.token_settings from anon, authenticated;
+
+create table if not exists public.token_entries (
+  id          bigint generated always as identity primary key,
+  roster_code text not null references public.roster (code) on update cascade on delete cascade,
+  delta       integer not null check (delta <> 0 and delta between -1000 and 1000),
+  reason      text not null default '' check (length(reason) <= 300),
+  entry_date  date not null default ((now() at time zone 'America/New_York')::date),
+  source      text not null default 'manual' check (source in ('manual', 'import')),
+  import_id   uuid,                           -- shared by the rows of one import
+  import_name text check (length(import_name) <= 200),
+  created_by  text,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists token_entries_roster_idx on public.token_entries (roster_code, entry_date);
+create index if not exists token_entries_import_idx on public.token_entries (import_id) where import_id is not null;
+
+alter table public.token_entries enable row level security;
+revoke all on table public.token_entries from anon, authenticated;
+
+-- GEOG 215 starts everyone with 1 token (syllabus). Other courses get the
+-- default (1) the first time the admin page saves their settings.
+insert into public.token_settings (course, start_tokens)
+select c.course, 1 from public.courses c where c.course = 'geog215'
+on conflict (course) do nothing;
+
+-- A roster row's balance: starting tokens + its entries.
+create or replace function public.sds_token_balance(p_code text)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select s.start_tokens from public.token_settings s
+                   join public.roster r on r.course = s.course
+                   where r.code = p_code), 1)
+       + coalesce((select sum(e.delta) from public.token_entries e where e.roster_code = p_code), 0)::integer;
+$$;
+
+revoke all on function public.sds_token_balance(text) from public, anon, authenticated;
+
+-- The signed-in student's own tokens in this course (their newest active
+-- enrollment). Instructors get { visible, instructor: true } so they can check
+-- the page. Consent isn't needed: nothing is recorded, and the balance is the
+-- instructor's record (like Canvas), not site activity.
+create or replace function public.my_tokens(p_course text default 'geog215')
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course  text := lower(btrim(coalesce(p_course, '')));
+  v_visible boolean;
+  v_start   integer;
+  v_code    text;
+  v_term    text;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.' using errcode = '42501';
+  end if;
+  select coalesce(s.show_students, false), coalesce(s.start_tokens, 1)
+    into v_visible, v_start
+  from public.courses c
+  left join public.token_settings s on s.course = c.course
+  where c.course = v_course;
+  if not found then
+    raise exception 'No course has the code %.', p_course;
+  end if;
+  if public.is_instructor(v_course) then
+    return jsonb_build_object('visible', v_visible, 'instructor', true, 'start', v_start);
+  end if;
+  if not v_visible then
+    return jsonb_build_object('visible', false);
+  end if;
+  select r.code, r.term into v_code, v_term
+  from public.roster r
+  where r.user_id = auth.uid() and r.active and r.course = v_course
+  order by r.added_at desc, r.code
+  limit 1;
+  if v_code is null then
+    return jsonb_build_object('visible', true, 'enrolled', false);
+  end if;
+  return jsonb_build_object(
+    'visible', true, 'enrolled', true, 'term', v_term, 'start', v_start,
+    'balance', public.sds_token_balance(v_code),
+    'entries', coalesce((
+      select jsonb_agg(jsonb_build_object('date', e.entry_date, 'delta', e.delta, 'reason', e.reason)
+                       order by e.entry_date, e.id)
+      from public.token_entries e where e.roster_code = v_code), '[]'::jsonb));
+end;
+$$;
+
+revoke all on function public.my_tokens(text) from public, anon;
+grant execute on function public.my_tokens(text) to authenticated;
+
+-- One row per student on the roster (this course; one term or all), with
+-- their balance.
+create or replace function public.admin_tokens(p_course text default null, p_term text default null)
+returns table (
+  code text, course text, term text, student_name text, email text, note text, active boolean,
+  start_tokens integer, earned bigint, spent bigint, balance integer, entries bigint,
+  last_change timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, r.course, r.term, r.student_name, r.email, r.note, r.active,
+           coalesce(s.start_tokens, 1),
+           coalesce(sum(e.delta) filter (where e.delta > 0), 0)::bigint,
+           coalesce(-sum(e.delta) filter (where e.delta < 0), 0)::bigint,
+           (coalesce(s.start_tokens, 1) + coalesce(sum(e.delta), 0))::integer,
+           count(e.id),
+           max(e.created_at)
+    from public.roster r
+    left join public.token_settings s on s.course = r.course
+    left join public.token_entries e on e.roster_code = r.code
+    where r.course = any (v_courses)
+      and (nullif(btrim(coalesce(p_term, '')), '') is null or r.term = btrim(p_term))
+    group by r.code, r.course, r.term, r.student_name, r.email, r.note, r.active, s.start_tokens
+    order by r.course, r.term, lower(r.student_name), r.code;
+end;
+$$;
+
+-- Every change (newest first), for one student (p_code) or everyone.
+create or replace function public.admin_token_entries(
+  p_course text default null, p_term text default null, p_code text default null
+)
+returns table (
+  id bigint, code text, term text, student_name text, delta integer, reason text,
+  entry_date date, source text, import_id uuid, import_name text,
+  created_by text, created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select e.id, r.code, r.term, r.student_name, e.delta, e.reason, e.entry_date, e.source,
+           e.import_id, e.import_name, e.created_by, e.created_at
+    from public.token_entries e
+    join public.roster r on r.code = e.roster_code
+    where r.course = any (v_courses)
+      and (nullif(btrim(coalesce(p_term, '')), '') is null or r.term = btrim(p_term))
+      and (p_code is null or r.code = p_code)
+    order by e.created_at desc, e.id desc
+    limit 20000;
+end;
+$$;
+
+-- Add token changes for one or more students of one course.
+--   p_mode 'add': each row's value is a change (+2, -3).
+--   p_mode 'set': each row's value is the balance the student should have
+--                 now; the change is worked out here (rows already at that
+--                 balance add nothing).
+--   p_rows: [{ "code": roster code, "value": number, "reason": optional,
+--              "date": optional YYYY-MM-DD }, ...]
+--   p_reason: the reason for rows that don't have their own.
+--   p_import_name: set for a spreadsheet import (e.g. its file name); the
+--                  rows then share an import_id that undo can remove.
+-- Returns { added, unchanged, import_id }.
+create or replace function public.admin_add_tokens(
+  p_course text, p_mode text, p_rows jsonb,
+  p_reason text default null, p_import_name text default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course    text := lower(btrim(coalesce(p_course, '')));
+  v_mode      text := lower(btrim(coalesce(p_mode, '')));
+  v_import    uuid := case when nullif(btrim(coalesce(p_import_name, '')), '') is null
+                           then null else gen_random_uuid() end;
+  v_by        text := lower(btrim(auth.jwt() ->> 'email'));
+  v_today     date := (now() at time zone 'America/New_York')::date;
+  v_row       jsonb;
+  v_code      text;
+  v_value     numeric;
+  v_delta     integer;
+  v_date      date;
+  v_reason    text;
+  v_added     integer := 0;
+  v_unchanged integer := 0;
+  v_seen      text[] := '{}';
+begin
+  if v_course = '' then
+    raise exception 'Pick a course.';
+  end if;
+  perform public.require_instructor(v_course);
+  if v_mode not in ('add', 'set') then
+    raise exception 'Say whether to add changes or set balances.';
+  end if;
+  if p_rows is null or jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) = 0 then
+    raise exception 'No students to change.';
+  end if;
+  if jsonb_array_length(p_rows) > 2000 then
+    raise exception 'Too many rows (2,000 at most).';
+  end if;
+  insert into public.token_settings (course) values (v_course) on conflict (course) do nothing;
+
+  for v_row in select * from jsonb_array_elements(p_rows) loop
+    v_code := v_row ->> 'code';
+    if v_code is null or not exists (select 1 from public.roster r where r.code = v_code and r.course = v_course) then
+      raise exception 'A row names a student who isn''t on this course''s roster.';
+    end if;
+    if v_mode = 'set' and v_code = any (v_seen) then
+      raise exception 'A student is in the list twice; set each balance once.';
+    end if;
+    v_seen := v_seen || v_code;
+    begin
+      v_value := (v_row ->> 'value')::numeric;
+    exception when others then
+      raise exception 'Every row needs a whole number of tokens.';
+    end;
+    if v_value is null or v_value <> trunc(v_value) or abs(v_value) > 1000 then
+      raise exception 'Every row needs a whole number of tokens (-1000 to 1000).';
+    end if;
+    v_delta := case when v_mode = 'set' then v_value::integer - public.sds_token_balance(v_code)
+                    else v_value::integer end;
+    if v_delta = 0 then
+      v_unchanged := v_unchanged + 1;
+      continue;
+    end if;
+    if abs(v_delta) > 1000 then
+      raise exception 'A change of % tokens is too big.', v_delta;
+    end if;
+    begin
+      v_date := coalesce(nullif(v_row ->> 'date', '')::date, v_today);
+    exception when others then
+      v_date := v_today;
+    end;
+    v_reason := left(btrim(coalesce(nullif(btrim(v_row ->> 'reason'), ''), p_reason,
+                                    case when v_mode = 'set' then 'Balance set' else '' end)), 300);
+    insert into public.token_entries (roster_code, delta, reason, entry_date, source, import_id, import_name, created_by)
+    values (v_code, v_delta, v_reason, v_date,
+            case when v_import is null then 'manual' else 'import' end,
+            v_import, left(btrim(p_import_name), 200), v_by);
+    v_added := v_added + 1;
+  end loop;
+
+  return jsonb_build_object('added', v_added, 'unchanged', v_unchanged,
+                            'import_id', case when v_added > 0 then v_import end);
+end;
+$$;
+
+create or replace function public.admin_delete_token_entry(p_id bigint)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+begin
+  select r.course into v_course
+  from public.token_entries e join public.roster r on r.code = e.roster_code
+  where e.id = p_id;
+  if v_course is null then
+    raise exception 'That change is already gone.';
+  end if;
+  perform public.require_instructor(v_course);
+  delete from public.token_entries e where e.id = p_id;
+end;
+$$;
+
+-- Remove every change one spreadsheet import added. Returns how many.
+create or replace function public.admin_undo_token_import(p_import_id uuid)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[];
+  v_n       integer;
+begin
+  select coalesce(array_agg(distinct r.course), '{}') into v_courses
+  from public.token_entries e join public.roster r on r.code = e.roster_code
+  where e.import_id = p_import_id;
+  if v_courses = '{}' then
+    raise exception 'That import is already gone.';
+  end if;
+  for i in 1 .. array_length(v_courses, 1) loop
+    perform public.require_instructor(v_courses[i]);
+  end loop;
+  delete from public.token_entries e where e.import_id = p_import_id;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+create or replace function public.admin_token_settings(p_course text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+begin
+  perform public.require_instructor(v_course);
+  return coalesce((
+    select jsonb_build_object('start_tokens', s.start_tokens, 'show_students', s.show_students,
+                              'updated_at', s.updated_at, 'updated_by', s.updated_by)
+    from public.token_settings s where s.course = v_course),
+    jsonb_build_object('start_tokens', 1, 'show_students', false));
+end;
+$$;
+
+-- Change the starting tokens and/or whether students see their balance
+-- (null leaves that one as it is).
+create or replace function public.admin_set_token_settings(
+  p_course text, p_start_tokens integer default null, p_show_students boolean default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text := lower(btrim(coalesce(p_course, '')));
+begin
+  if v_course = '' then
+    raise exception 'Pick a course.';
+  end if;
+  perform public.require_instructor(v_course);
+  if p_start_tokens is not null and p_start_tokens not between -100 and 100 then
+    raise exception 'Starting tokens must be between -100 and 100.';
+  end if;
+  insert into public.token_settings (course, start_tokens, show_students, updated_at, updated_by)
+  values (v_course, coalesce(p_start_tokens, 1), coalesce(p_show_students, false), now(),
+          lower(btrim(auth.jwt() ->> 'email')))
+  on conflict (course) do update set
+    start_tokens  = coalesce(p_start_tokens, public.token_settings.start_tokens),
+    show_students = coalesce(p_show_students, public.token_settings.show_students),
+    updated_at    = now(),
+    updated_by    = excluded.updated_by;
+  return public.admin_token_settings(v_course);
+end;
+$$;
+
+revoke all on function public.admin_tokens(text, text) from public, anon;
+grant execute on function public.admin_tokens(text, text) to authenticated;
+revoke all on function public.admin_token_entries(text, text, text) from public, anon;
+grant execute on function public.admin_token_entries(text, text, text) to authenticated;
+revoke all on function public.admin_add_tokens(text, text, jsonb, text, text) from public, anon;
+grant execute on function public.admin_add_tokens(text, text, jsonb, text, text) to authenticated;
+revoke all on function public.admin_delete_token_entry(bigint) from public, anon;
+grant execute on function public.admin_delete_token_entry(bigint) to authenticated;
+revoke all on function public.admin_undo_token_import(uuid) from public, anon;
+grant execute on function public.admin_undo_token_import(uuid) to authenticated;
+revoke all on function public.admin_token_settings(text) from public, anon;
+grant execute on function public.admin_token_settings(text) to authenticated;
+revoke all on function public.admin_set_token_settings(text, integer, boolean) from public, anon;
+grant execute on function public.admin_set_token_settings(text, integer, boolean) to authenticated;
