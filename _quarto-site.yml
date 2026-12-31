@@ -32,6 +32,7 @@ book:
         - schedule.qmd
         - checklist.qmd
         - office-hours.qmd
+        - puzzle.qmd
         - policies.qmd
         - ai-policy.qmd
         - student-services.qmd
