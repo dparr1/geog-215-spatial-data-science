@@ -1,0 +1,38 @@
+<!--
+  Class map gallery: shows the "Class Map Gallery" links (left sidebar, and
+  the previous/next buttons on the pages beside it) only
+  while the gallery is on (admin page /admin/gallery.html, setup.sql section
+  22), and always for instructors. The answer is kept for 10 minutes in this
+  browser tab so most pages don't ask again. geog215.org only.
+-->
+<style>
+  html:not(.sds-gallery-on) .sidebar-item:has(> .sidebar-item-container > a[href$="gallery.html"]),
+  html:not(.sds-gallery-on) .sidebar-item a[href$="gallery.html"],
+  html:not(.sds-gallery-on) .page-navigation a[href$="gallery.html"] { display: none !important; }
+</style>
+<script>
+(() => {
+  "use strict";
+  const MAX_AGE = 10 * 60 * 1000;
+  function apply(status) {
+    if (status && (status.enabled || status.instructor)) document.documentElement.classList.add("sds-gallery-on");
+  }
+  function start(detail) {
+    if (!detail || !detail.client) return;
+    const key = "sds-gallery-status:" + detail.course;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (saved && Date.now() - saved.at < MAX_AGE) { apply(saved.status); return; }
+    } catch (_) { /* fine */ }
+    detail.client.rpc("gallery_status", { p_course: detail.course }).then(({ data, error }) => {
+      if (error) return;   // not set up yet: keep the link hidden
+      apply(data);
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), status: data })); } catch (_) { /* fine */ }
+    });
+  }
+  // On the gallery page itself the link always shows (it's the current page).
+  if (/\/gallery(\.html)?$/.test(location.pathname)) document.documentElement.classList.add("sds-gallery-on");
+  document.addEventListener("sds:unlocked", (e) => start(e.detail));
+  if (window.sdsAuth) start(window.sdsAuth);
+})();
+</script>

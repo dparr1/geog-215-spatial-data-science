@@ -16,6 +16,8 @@ format:
     # Then video viewing: which parts of embedded YouTube videos each
     # signed-in student played (admin page, Videos tab).
     # Then "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/).
+    # Then the class map gallery's sidebar link, shown only while the
+    # gallery is on (assets/gallery-link.html).
     # Then the "Version / Beta (testing)" note under each page title.
     include-after-body:
       - assets/questions.html
@@ -23,6 +25,7 @@ format:
       - assets/notifications.html
       - assets/video-tracking.html
       - assets/tutor.html
+      - assets/gallery-link.html
       - assets/version-note.html
 
 # GA4 for geog215.org only. daveparr.com/intro-spatial-data-science/ gets daveparr.com's own tag

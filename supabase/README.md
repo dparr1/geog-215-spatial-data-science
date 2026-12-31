@@ -56,6 +56,8 @@ a new question or cell on the admin page.
 | `admin/index.html` | Your admin page at https://geog215.org/admin/ (geog215.org only, never daveparr.com). |
 | `admin/live.html` | Live polls: write them, present them in class, and see the answers (see [Live polls](#live-polls-in-class)). |
 | `live/index.html` | The students' phone page for live polls, at https://geog215.org/live/. |
+| `admin/gallery.html` | The class map gallery's settings, approvals and votes (see [Class map gallery](#class-map-gallery-optional)). |
+| `gallery.qmd`, `assets/gallery.js`, `assets/gallery.css` | The students' gallery page, at https://geog215.org/gallery.html. `assets/gallery-link.html` shows its sidebar link only while it's on. |
 
 ## One-time setup
 
@@ -406,6 +408,49 @@ million tiles a month with a free key (no account): change `TILES` in both
 
 `setup.sql` adds a draft **Example live poll** with one question of each
 type (once; deleting it doesn't bring it back).
+
+## Class map gallery (optional)
+
+Students post maps from their projects to **geog215.org/gallery.html** and
+vote for their favorites (section 22 of `setup.sql`). **It is off until you
+turn it on.** While it's off, students don't see the **Class Map Gallery**
+link in the sidebar (`assets/gallery-link.html` hides it) and the page says
+the gallery isn't open. You always see it, so you can try it first.
+
+- **You:** https://geog215.org/admin/gallery.html (or **Map gallery** at the
+  top of the admin page). Turn the gallery on or off, open or close posting
+  and voting, choose whether students see the vote counts and the top three
+  maps for each project ("Class favorites"), and set how many votes each
+  student has per project (default 3) and how many maps they can post per
+  term (default 4).
+- **Approval:** on by default. New maps, and maps whose words a student
+  changes, wait for you (**Approve**, **Hide** with an optional note the
+  student sees, **Delete**, or **Approve all waiting**).
+- **Students:** pick a picture (PNG, JPEG or WebP), a project (1 to 4 or
+  Other), a title, alt text (required) and an optional caption, and choose
+  whether to **Show my name** ("Ada L."; off by default, so classmates see
+  "A classmate"). Only active students who have agreed to the course data
+  consent can post, vote or see the gallery, and only maps from their own
+  course and term. They can't vote for their own map, and never see who voted.
+- **Downloads:** maps with their vote counts, and how many votes each student
+  cast (for participation), as CSV.
+
+**Storage on the free plan.** Pictures go in the private Storage bucket
+`class-maps` (`<course>/<account id>/`), which `setup.sql` creates (5 MB per
+file, images only). Supabase's free plan has 1 GB of file storage, 5 GB of
+downloads a month and no image resizing, so the page shrinks each picture in
+the student's browser before uploading it: at most 1600 pixels across, plus
+a 480-pixel thumbnail for the grid. On the textbook's own map figures that
+came to about 100 KB per map (up to about 200 KB), so 200 students posting 4
+maps each is roughly 0.1 to 0.2 GB, and a student looking through all 800
+thumbnails downloads about 12 MB. The admin page shows
+how much is used; when a term is over, download the CSV and use **Delete
+every map in this term**. Pictures open through signed links that expire
+after a day, so a link copied out of the gallery stops working.
+
+**Removing a student** from the roster deletes their maps and votes in that
+course and term; their picture files stay until **Delete unused picture
+files** on the gallery admin page.
 
 ## Weekly quiz leaderboard
 
