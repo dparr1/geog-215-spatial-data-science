@@ -29,6 +29,9 @@ project:
     # Rastie pictures the course tutor shows when a student asks about Rastie
     # (assets/tutor.html; cartoon Rastie from the quiz dragon and the cover).
     - assets/tutor/
+    # Projection playground (chapters/projection-playground.qmd): its script,
+    # styles, and vendored D3 + world map, loaded from raw HTML.
+    - assets/projection-playground/
 
 book:
   title: "Introduction to Spatial Data Science"

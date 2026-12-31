@@ -3,7 +3,8 @@
    chapter above it. These are the chapters/*-exercise.qmd and
    chapters/*-quiz.qmd files. */
 .sidebar-item a.sidebar-link[href$="-exercise.html"],
-.sidebar-item a.sidebar-link[href$="-quiz.html"] {
+.sidebar-item a.sidebar-link[href$="-quiz.html"],
+.sidebar-item a.sidebar-link[href$="/projection-playground.html"] {
   padding-left: 1.25rem;
 }
 
