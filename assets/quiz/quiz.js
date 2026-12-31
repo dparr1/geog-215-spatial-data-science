@@ -593,7 +593,7 @@
       };
       root.addEventListener("keydown", onKey);
       return {
-        check: async () => ({ correct: picked.right }),
+        check: async () => ({ correct: picked.right, answer: picked.label }),
         lock: () => {
           root.removeEventListener("keydown", onKey);
           buttons.forEach((b, i) => {
@@ -636,7 +636,7 @@
         if (e.key === "Enter") { e.preventDefault(); submit(); }
       });
       return {
-        check: async () => ({ correct: fillIsRight(input.value, q) }),
+        check: async () => ({ correct: fillIsRight(input.value, q), answer: input.value }),
         lock: () => { input.disabled = true; },
         focus: () => input.focus(),
       };
@@ -674,7 +674,7 @@
       body.appendChild(bank);
       const chosen = () => Array.from(answerLine.querySelectorAll(".sds-q-tile"), (t) => t.dataset.text);
       return {
-        check: async () => ({ correct: chosen().join("\u0000") === q.answer.join("\u0000") }),
+        check: async () => ({ correct: chosen().join("\u0000") === q.answer.join("\u0000"), answer: chosen().join(" ") }),
         lock: () => tiles.forEach((t) => { t.disabled = true; }),
         focus: () => { const first = bank.querySelector(".sds-q-tile"); if (first) first.focus(); },
       };
@@ -787,6 +787,15 @@
         p_label: q.code ? q.prompt + " " + q.code.replace(/\s*\n\s*/g, "; ") : q.prompt,
         p_correct: !!result.correct, p_first_try: firstTry,
       });
+      // Which wrong answer they gave (not for R code questions), for the admin
+      // page's Stuck points tab: the most popular wrong answer is usually the
+      // misconception to reteach. Saved after the answer itself.
+      if (!result.correct && result.answer != null && String(result.answer).trim() !== "") {
+        const answerSave = this.lastSave;
+        this.lastSave = answerSave.then(() => record("record_quiz_wrong_answer", {
+          p_chapter: this.bank.id, p_question: q.id, p_answer: String(result.answer).slice(0, 200),
+        }));
+      }
 
       // Update the bar straight away, as Duolingo does.
       const top = this.root.querySelector(".sds-q-top");
