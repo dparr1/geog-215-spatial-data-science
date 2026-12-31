@@ -165,6 +165,7 @@
   const plural = (n, unit) => {
     if (unit === "in a row") return unit;
     if (n === 1) return unit;
+    if (unit.endsWith("z")) return unit + "zes";  // unit quiz -> unit quizzes
     return unit.endsWith("y") ? unit.slice(0, -1) + "ies" : unit + "s";
   };
   const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
