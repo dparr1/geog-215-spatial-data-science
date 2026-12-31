@@ -5988,3 +5988,159 @@ begin
   end if;
 end;
 $$;
+
+
+-- 19. My progress page ------------------------------------------------------------
+-- geog215.org/progress.html shows each student, in one place: which chapters
+-- they have read, their self-check answers, chapter and unit quiz results,
+-- total quiz points, daily quiz streak, and (from the Semester Checklist page)
+-- what's due next. Everything comes from tables above; the only new data is
+-- page_progress.read_at, the first time a student reached the end of a
+-- chapter after reading it for a while (assets/progress-read.html decides,
+-- in the browser). Before this section, the site only knew a chapter was
+-- opened. Instructors open the page for one student from the admin page
+-- (Students tab, "Progress"), which adds ?student=<roster code>.
+
+alter table public.page_progress add column if not exists read_at timestamptz;
+
+-- Same rules as record_page_visit: active students who agreed, never
+-- instructors. Keeps the first time; later reads change nothing.
+create or replace function public.record_page_read(p_page text, p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_page   text := public.normalize_page(left(p_page, 300));
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  insert into public.page_progress as p (user_id, course, term, page, read_at)
+  values (auth.uid(), v_course, v_term, v_page, now())
+  on conflict (user_id, course, term, page) do update
+    set read_at = coalesce(p.read_at, now());
+end;
+$$;
+
+revoke all on function public.record_page_read(text, text) from public, anon;
+grant execute on function public.record_page_read(text, text) to authenticated;
+
+-- Everything the progress page shows for one student, course and term, as one
+-- JSON object (internal: my_progress checks who is asking first).
+create or replace function public.sds_progress(p_user uuid, p_course text, p_term text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'course', p_course,
+    'term', p_term,
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'page', public.normalize_page(p.page), 'visits', p.visits,
+               'first_visit', p.first_visit, 'last_visit', p.last_visit, 'read_at', p.read_at)
+             order by p.page)
+      from public.page_progress p
+      where p.user_id = p_user and p.course = p_course and p.term = p_term
+        and (p.page like '/chapters/%' or p.page like '/units/%')), '[]'::jsonb),
+    'checks', coalesce((
+      select jsonb_agg(jsonb_build_object('page', q.page, 'answered', q.answered, 'right', q.right_n))
+      from (select public.normalize_page(r.page) as page, count(*)::int as answered,
+                   count(*) filter (where r.ever_correct)::int as right_n
+            from public.quiz_responses r
+            where r.user_id = p_user and r.course = p_course and r.term = p_term
+            group by 1) q), '[]'::jsonb),
+    'code', coalesce((
+      select jsonb_agg(jsonb_build_object('page', c.page, 'runs', c.runs))
+      from (select public.normalize_page(r.page) as page, sum(r.runs)::int as runs
+            from public.code_runs r
+            where r.user_id = p_user and r.course = p_course and r.term = p_term
+            group by 1) c), '[]'::jsonb),
+    'quizzes', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'chapter', s.chapter, 'title', s.title, 'sessions', s.sessions,
+               'finished', s.finished, 'best_score', s.best_score, 'points', s.points,
+               'best_first_try', s.best_first_try, 'last_at', s.last_at)
+             order by s.chapter)
+      from (select x.chapter, max(x.chapter_title) as title, count(*)::int as sessions,
+                   count(x.completed_at)::int as finished,
+                   max(x.score) filter (where x.completed_at is not null) as best_score,
+                   sum(x.score)::int as points,
+                   -- best share of questions right the first time, in a finished quiz
+                   max(round(100.0 * x.first_try_correct / nullif(x.questions, 0)))
+                     filter (where x.completed_at is not null)::int as best_first_try,
+                   max(x.last_at) as last_at
+            from public.chapter_quiz_sessions x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+            group by x.chapter) s), '[]'::jsonb),
+    'points', (select coalesce(sum(x.score), 0)::int from public.chapter_quiz_sessions x
+               where x.user_id = p_user and x.course = p_course and x.term = p_term),
+    'streak', (select jsonb_build_object(
+                 'day_streak', coalesce(k.day_streak, 0), 'best_day_streak', coalesce(k.best_day_streak, 0),
+                 'quiz_days', coalesce(k.quiz_days, 0), 'recent_days', coalesce(k.recent_days, '{}'::date[]),
+                 'today', (now() at time zone 'America/New_York')::date)
+               from (select 1) one
+               left join public.quiz_day_streaks(p_course, p_term, p_user) k on true)
+  );
+$$;
+
+revoke all on function public.sds_progress(uuid, text, text) from public, anon, authenticated;
+
+-- The progress page calls this. A student gets their own progress in their
+-- current enrollment for the course (null if they aren't an active student
+-- who agreed to the course data terms). An instructor gets
+-- {"instructor": true}, or one student's progress when p_student is that
+-- student's roster code in a course they teach (with "student" = their name).
+create or replace function public.my_progress(p_course text default null, p_student text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+  v_user   uuid;
+  v_name   text;
+  v_code   text := nullif(upper(btrim(coalesce(p_student, ''))), '');
+begin
+  if auth.uid() is null then
+    return null;
+  end if;
+  if public.is_instructor() then
+    if v_code is null then
+      return jsonb_build_object('instructor', true);
+    end if;
+    select r.course, r.term, r.user_id, r.student_name into v_course, v_term, v_user, v_name
+    from public.roster r
+    where r.code = v_code and r.course = any (public.require_instructor(p_course));
+    if v_course is null then
+      raise exception 'No student with that code in your courses.' using errcode = '42501';
+    end if;
+    return jsonb_build_object('instructor', true, 'student', v_name, 'student_code', v_code)
+           || case when v_user is null
+                   then jsonb_build_object('course', v_course, 'term', v_term, 'not_signed_in', true)
+                   else public.sds_progress(v_user, v_course, v_term) end;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return null;
+  end if;
+  return public.sds_progress(auth.uid(), v_course, v_term);
+end;
+$$;
+
+revoke all on function public.my_progress(text, text) from public, anon;
+grant execute on function public.my_progress(text, text) to authenticated;

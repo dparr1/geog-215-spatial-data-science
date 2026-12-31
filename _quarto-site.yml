@@ -1,7 +1,8 @@
 # Full site (default profile): course pages, top menu, and the textbook.
 # Used for geog215.org (`--profile geog215` turns this on too).
 book:
-  # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, and Textbook.
+  # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, My Progress,
+  # and Textbook (My Progress needs sign-in on geog215.org).
   # Welcome, Start Here, Syllabus, How Grading Works, Schedule, Checklist,
   # Learning Experiments Guide,
   # Quad Handbook, Policies,
@@ -19,6 +20,8 @@ book:
         text: Schedule
       - href: checklist.qmd
         text: Checklist
+      - href: progress.qmd
+        text: My Progress
       - href: preface.qmd
         text: Textbook
 
@@ -31,6 +34,7 @@ book:
         - grading.qmd
         - schedule.qmd
         - checklist.qmd
+        - progress.qmd
         - office-hours.qmd
         - policies.qmd
         - ai-policy.qmd
