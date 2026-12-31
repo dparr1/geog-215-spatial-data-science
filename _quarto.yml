@@ -13,6 +13,8 @@ project:
   resources:
     - quizzes/*.json
     - assets/quiz/
+    # Daily Map Puzzle (puzzle.qmd): script, map data and d3 libraries.
+    - assets/puzzle/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
     # Chapter exercise files that students download from the chapter
@@ -26,11 +28,16 @@ project:
     - downloads/*.docx
     - downloads/*.pdf
     - assets/checklist.js
+    # My Progress page script (progress.qmd).
+    - assets/progress.js
     # Rastie pictures the course tutor shows when a student asks about Rastie
     # (assets/tutor.html; cartoon Rastie from the quiz dragon and the cover).
     - assets/tutor/
     # Rastie's face on the badges (assets/badges.html).
     - assets/badges/
+    # Projection playground (chapters/projection-playground.qmd): its script,
+    # styles, and vendored D3 + world map, loaded from raw HTML.
+    - assets/projection-playground/
 
 book:
   title: "Introduction to Spatial Data Science"
@@ -73,6 +80,8 @@ format:
       - assets/schedule.css
       # Semester Checklist page (checklist.qmd).
       - assets/checklist.css
+      # My Progress page (progress.qmd).
+      - assets/progress.css
       # Reader-chosen font and text size ("Aa" menu by search).
       - assets/reader-settings.css
       # Book cover beside the Welcome text (index.qmd).

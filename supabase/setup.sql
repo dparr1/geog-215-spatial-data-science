@@ -5994,6 +5994,487 @@ end;
 $$;
 
 
+-- 19. My progress page ------------------------------------------------------------
+-- geog215.org/progress.html shows each student, in one place: which chapters
+-- they have read, their self-check answers, chapter and unit quiz results,
+-- total quiz points, daily quiz streak, and (from the Semester Checklist page)
+-- what's due next. Everything comes from tables above; the only new data is
+-- page_progress.read_at, the first time a student reached the end of a
+-- chapter after reading it for a while (assets/progress-read.html decides,
+-- in the browser). Before this section, the site only knew a chapter was
+-- opened. Instructors open the page for one student from the admin page
+-- (Students tab, "Progress"), which adds ?student=<roster code>.
+
+alter table public.page_progress add column if not exists read_at timestamptz;
+
+-- Same rules as record_page_visit: active students who agreed, never
+-- instructors. Keeps the first time; later reads change nothing.
+create or replace function public.record_page_read(p_page text, p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_page   text := public.normalize_page(left(p_page, 300));
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  insert into public.page_progress as p (user_id, course, term, page, read_at)
+  values (auth.uid(), v_course, v_term, v_page, now())
+  on conflict (user_id, course, term, page) do update
+    set read_at = coalesce(p.read_at, now());
+end;
+$$;
+
+revoke all on function public.record_page_read(text, text) from public, anon;
+grant execute on function public.record_page_read(text, text) to authenticated;
+
+-- Everything the progress page shows for one student, course and term, as one
+-- JSON object (internal: my_progress checks who is asking first).
+create or replace function public.sds_progress(p_user uuid, p_course text, p_term text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'course', p_course,
+    'term', p_term,
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'page', public.normalize_page(p.page), 'visits', p.visits,
+               'first_visit', p.first_visit, 'last_visit', p.last_visit, 'read_at', p.read_at)
+             order by p.page)
+      from public.page_progress p
+      where p.user_id = p_user and p.course = p_course and p.term = p_term
+        and (p.page like '/chapters/%' or p.page like '/units/%')), '[]'::jsonb),
+    'checks', coalesce((
+      select jsonb_agg(jsonb_build_object('page', q.page, 'answered', q.answered, 'right', q.right_n))
+      from (select public.normalize_page(r.page) as page, count(*)::int as answered,
+                   count(*) filter (where r.ever_correct)::int as right_n
+            from public.quiz_responses r
+            where r.user_id = p_user and r.course = p_course and r.term = p_term
+            group by 1) q), '[]'::jsonb),
+    'code', coalesce((
+      select jsonb_agg(jsonb_build_object('page', c.page, 'runs', c.runs))
+      from (select public.normalize_page(r.page) as page, sum(r.runs)::int as runs
+            from public.code_runs r
+            where r.user_id = p_user and r.course = p_course and r.term = p_term
+            group by 1) c), '[]'::jsonb),
+    'quizzes', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'chapter', s.chapter, 'title', s.title, 'sessions', s.sessions,
+               'finished', s.finished, 'best_score', s.best_score, 'points', s.points,
+               'best_first_try', s.best_first_try, 'last_at', s.last_at)
+             order by s.chapter)
+      from (select x.chapter, max(x.chapter_title) as title, count(*)::int as sessions,
+                   count(x.completed_at)::int as finished,
+                   max(x.score) filter (where x.completed_at is not null) as best_score,
+                   sum(x.score)::int as points,
+                   -- best share of questions right the first time, in a finished quiz
+                   max(round(100.0 * x.first_try_correct / nullif(x.questions, 0)))
+                     filter (where x.completed_at is not null)::int as best_first_try,
+                   max(x.last_at) as last_at
+            from public.chapter_quiz_sessions x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+            group by x.chapter) s), '[]'::jsonb),
+    'points', (select coalesce(sum(x.score), 0)::int from public.chapter_quiz_sessions x
+               where x.user_id = p_user and x.course = p_course and x.term = p_term),
+    'streak', (select jsonb_build_object(
+                 'day_streak', coalesce(k.day_streak, 0), 'best_day_streak', coalesce(k.best_day_streak, 0),
+                 'quiz_days', coalesce(k.quiz_days, 0), 'recent_days', coalesce(k.recent_days, '{}'::date[]),
+                 'today', (now() at time zone 'America/New_York')::date)
+               from (select 1) one
+               left join public.quiz_day_streaks(p_course, p_term, p_user) k on true)
+  );
+$$;
+
+revoke all on function public.sds_progress(uuid, text, text) from public, anon, authenticated;
+
+-- The progress page calls this. A student gets their own progress in their
+-- current enrollment for the course (null if they aren't an active student
+-- who agreed to the course data terms). An instructor gets
+-- {"instructor": true}, or one student's progress when p_student is that
+-- student's roster code in a course they teach (with "student" = their name).
+create or replace function public.my_progress(p_course text default null, p_student text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+  v_user   uuid;
+  v_name   text;
+  v_code   text := nullif(upper(btrim(coalesce(p_student, ''))), '');
+begin
+  if auth.uid() is null then
+    return null;
+  end if;
+  if public.is_instructor() then
+    if v_code is null then
+      return jsonb_build_object('instructor', true);
+    end if;
+    select r.course, r.term, r.user_id, r.student_name into v_course, v_term, v_user, v_name
+    from public.roster r
+    where r.code = v_code and r.course = any (public.require_instructor(p_course));
+    if v_course is null then
+      raise exception 'No student with that code in your courses.' using errcode = '42501';
+    end if;
+    return jsonb_build_object('instructor', true, 'student', v_name, 'student_code', v_code)
+           || case when v_user is null
+                   then jsonb_build_object('course', v_course, 'term', v_term, 'not_signed_in', true)
+                   else public.sds_progress(v_user, v_course, v_term) end;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return null;
+  end if;
+  return public.sds_progress(auth.uid(), v_course, v_term);
+end;
+$$;
+
+revoke all on function public.my_progress(text, text) from public, anon;
+grant execute on function public.my_progress(text, text) to authenticated;
+
+
+-- 20. Daily map puzzle (Wordle style) --------------------------------------------
+-- geog215.org/puzzle.html: one puzzle a day, the same for the whole class, in
+-- three rounds (assets/puzzle/puzzle.js):
+--   place       name a country or U.S. state from its outline (6 guesses;
+--               each wrong guess shows how far away and in which direction)
+--   projection  name the map projection of a world map (4 guesses; each
+--               guess shows whether its family and what it preserves match)
+--   map         spot the biggest problem with a thematic map (2 guesses)
+-- The day is Eastern time (America/New_York), and the puzzle changes at
+-- midnight. The puzzles themselves live in the page, not here: this section
+-- only keeps each student's result for each round, once (the first try
+-- counts), so the page can show their stats and daily streak on any device,
+-- how the class did today, and the admin page's Map puzzle tab.
+-- Like the other progress tables, results need the course data consent
+-- (section 14, through current_enrollment()); instructors and guests can play
+-- but nothing is saved. Practice only: nothing here counts toward grades.
+create table if not exists public.puzzle_results (
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  course      text not null references public.courses (course) on update cascade,
+  term        text not null,
+  puzzle_day  date not null,
+  round       text not null check (round in ('place', 'projection', 'map')),
+  answer      text not null,                         -- what the right answer was
+  guesses     smallint not null check (guesses between 1 and 6),
+  solved      boolean not null,
+  detail      jsonb not null default '[]'::jsonb,    -- the guesses, in order
+  played_at   timestamptz not null default now(),
+  primary key (user_id, course, term, puzzle_day, round)
+);
+
+create index if not exists puzzle_results_day_idx on public.puzzle_results (course, term, puzzle_day);
+
+alter table public.puzzle_results enable row level security;
+-- Everything goes through the functions below.
+revoke all on table public.puzzle_results from anon, authenticated;
+
+-- Saves one round's result for the signed-in student. p_day must be today
+-- (or yesterday, for a puzzle started just before midnight), Eastern time.
+-- Returns true when saved, false when this round was already saved for that
+-- day (the first result stands) or the user isn't an active student who has
+-- agreed to the consent.
+create or replace function public.record_puzzle_result(
+  p_day date, p_round text, p_answer text, p_guesses integer, p_solved boolean,
+  p_detail jsonb default '[]'::jsonb, p_course text default null
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+  v_today  date := (now() at time zone 'America/New_York')::date;
+  v_n      integer;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return false;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return false;
+  end if;
+  if p_day is null or p_day not in (v_today, v_today - 1) then
+    raise exception 'That puzzle day is over.' using errcode = '22023';
+  end if;
+  if p_round not in ('place', 'projection', 'map') then
+    raise exception 'Unknown round %.', p_round using errcode = '22023';
+  end if;
+  insert into public.puzzle_results (user_id, course, term, puzzle_day, round, answer, guesses, solved, detail)
+  values (auth.uid(), v_course, v_term, p_day, p_round, left(coalesce(p_answer, ''), 100),
+          least(greatest(coalesce(p_guesses, 1), 1), 6), coalesce(p_solved, false),
+          case when jsonb_typeof(p_detail) = 'array' and length(p_detail::text) <= 2000
+               then p_detail else '[]'::jsonb end)
+  on conflict do nothing;
+  get diagnostics v_n = row_count;
+  return v_n > 0;
+end;
+$$;
+
+revoke all on function public.record_puzzle_result(date, text, text, integer, boolean, jsonb, text) from public, anon;
+grant execute on function public.record_puzzle_result(date, text, text, integer, boolean, jsonb, text) to authenticated;
+
+-- Daily puzzle streaks for one course and term, or one student when p_user is
+-- given (internal). A puzzle day counts when all three rounds were played
+-- (solved or not). Like the quiz streak (section 15), a streak stays alive
+-- through the day after the last puzzle day.
+create or replace function public.puzzle_streaks(p_course text, p_term text, p_user uuid default null)
+returns table (
+  user_id uuid, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, last_day date
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with today as (
+    select (now() at time zone 'America/New_York')::date as t
+  ),
+  rounds as (
+    select r.user_id, r.puzzle_day, r.solved
+    from public.puzzle_results r
+    where r.course = p_course and r.term = p_term and (p_user is null or r.user_id = p_user)
+  ),
+  days as (
+    select x.user_id, x.puzzle_day as d
+    from rounds x
+    group by 1, 2
+    having count(*) >= 3
+  ),
+  runs as (
+    select y.user_id, max(y.d) as last_d, count(*)::int as len
+    from (select dd.*, dd.d - (row_number() over (partition by dd.user_id order by dd.d))::int as grp
+          from days dd) y
+    group by y.user_id, y.grp
+  )
+  select u.user_id,
+         coalesce((select r.len from runs r cross join today
+                   where r.user_id = u.user_id and r.last_d >= today.t - 1), 0),
+         coalesce((select max(r.len) from runs r where r.user_id = u.user_id), 0),
+         (select count(*)::int from days dd where dd.user_id = u.user_id),
+         (select count(*)::int from rounds x where x.user_id = u.user_id),
+         (select count(*)::int from rounds x where x.user_id = u.user_id and x.solved),
+         (select max(x.puzzle_day) from rounds x where x.user_id = u.user_id)
+  from (select distinct x.user_id from rounds x) u;
+$$;
+
+revoke all on function public.puzzle_streaks(text, text, uuid) from public, anon, authenticated;
+
+-- The signed-in student's own puzzle stats in their current enrollment:
+-- streaks and totals, today's date (Eastern), today's saved rounds (so another
+-- device shows them as played), and how many rounds they solved in 1, 2, 3...
+-- guesses (guess_counts[1] = solved in one guess). No row for instructors,
+-- guests, or anyone who isn't an active student who has agreed to the consent.
+create or replace function public.my_puzzle_stats(p_course text default null)
+returns table (
+  today date, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, guess_counts integer[], today_rounds jsonb
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+  v_today  date := (now() at time zone 'America/New_York')::date;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  return query
+    select v_today,
+           coalesce(k.day_streak, 0), coalesce(k.best_day_streak, 0), coalesce(k.days_played, 0),
+           coalesce(k.rounds_played, 0), coalesce(k.rounds_solved, 0),
+           (select array_agg((select count(*)::int from public.puzzle_results r
+                              where r.user_id = auth.uid() and r.course = v_course and r.term = v_term
+                                and r.solved and r.guesses = g) order by g)
+            from generate_series(1, 6) g),
+           coalesce((select jsonb_object_agg(r.round, jsonb_build_object(
+                              'answer', r.answer, 'guesses', r.guesses, 'solved', r.solved, 'detail', r.detail))
+                     from public.puzzle_results r
+                     where r.user_id = auth.uid() and r.course = v_course and r.term = v_term
+                       and r.puzzle_day = v_today), '{}'::jsonb)
+    from (select 1) one
+    left join public.puzzle_streaks(v_course, v_term, auth.uid()) k on true;
+end;
+$$;
+
+revoke all on function public.my_puzzle_stats(text) from public, anon;
+grant execute on function public.my_puzzle_stats(text) to authenticated;
+
+-- How the class did on one day's puzzle (default today), for the page's
+-- "Your class today" box: per round, how many students played, how many
+-- solved it, and how many solved it in 1, 2, 3... guesses. Counts only, never
+-- names. Students see their own course and term; instructors pass p_term (or
+-- get every term).
+create or replace function public.puzzle_class_day(
+  p_course text default null, p_day date default null, p_term text default null
+)
+returns table (round text, players integer, solved integer, guess_counts integer[])
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+  v_day    date := coalesce(p_day, (now() at time zone 'America/New_York')::date);
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  if public.is_instructor(p_course) then
+    v_course := coalesce(nullif(btrim(coalesce(p_course, '')), ''), 'geog215');
+    v_term := p_term;
+  else
+    select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+    if v_course is null then
+      return;
+    end if;
+  end if;
+  return query
+    select rr.round,
+           (select count(*)::int from public.puzzle_results r
+            where r.course = v_course and (v_term is null or r.term = v_term)
+              and r.puzzle_day = v_day and r.round = rr.round),
+           (select count(*)::int from public.puzzle_results r
+            where r.course = v_course and (v_term is null or r.term = v_term)
+              and r.puzzle_day = v_day and r.round = rr.round and r.solved),
+           (select array_agg((select count(*)::int from public.puzzle_results r
+                              where r.course = v_course and (v_term is null or r.term = v_term)
+                                and r.puzzle_day = v_day and r.round = rr.round
+                                and r.solved and r.guesses = g) order by g)
+            from generate_series(1, 6) g)
+    from (values ('place', 1), ('projection', 2), ('map', 3)) rr(round, n)
+    order by rr.n;
+end;
+$$;
+
+revoke all on function public.puzzle_class_day(text, date, text) from public, anon;
+grant execute on function public.puzzle_class_day(text, date, text) to authenticated;
+
+-- Admin page, Map puzzle tab: every student who has played (by roster code),
+-- for one term or every term when p_term is null.
+create or replace function public.admin_puzzle_students(p_course text default null, p_term text default null)
+returns table (
+  code text, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, last_day date
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, k.day_streak, k.best_day_streak, k.days_played, k.rounds_played, k.rounds_solved, k.last_day
+    from (select distinct r0.course, r0.term from public.roster r0
+          where r0.course = any (v_courses) and (p_term is null or r0.term = p_term)) ct
+    cross join lateral public.puzzle_streaks(ct.course, ct.term) k
+    join public.roster r on r.user_id = k.user_id and r.course = ct.course and r.term = ct.term;
+end;
+$$;
+
+revoke all on function public.admin_puzzle_students(text, text) from public, anon;
+grant execute on function public.admin_puzzle_students(text, text) to authenticated;
+
+-- Admin page, Map puzzle tab: the last p_days days (default 14), newest first,
+-- with each day's answers and how many students played and solved each round.
+create or replace function public.admin_puzzle_days(p_course text default null, p_term text default null, p_days integer default 14)
+returns table (
+  puzzle_day date, players integer,
+  place_answer text, place_played integer, place_solved integer,
+  projection_answer text, projection_played integer, projection_solved integer,
+  map_answer text, map_played integer, map_solved integer
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+  v_today   date := (now() at time zone 'America/New_York')::date;
+begin
+  return query
+    select d.d,
+           (select count(distinct r.user_id)::int from public.puzzle_results r
+            where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'place'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'place'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'place' and r.solved),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'projection'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'projection'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'projection' and r.solved),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'map'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'map'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'map' and r.solved)
+    from (select (v_today - g)::date as d from generate_series(0, greatest(least(coalesce(p_days, 14), 120), 1) - 1) g) d
+    order by d.d desc;
+end;
+$$;
+
+revoke all on function public.admin_puzzle_days(text, text, integer) from public, anon;
+grant execute on function public.admin_puzzle_days(text, text, integer) to authenticated;
+
+-- Removing a student from a course and term removes their puzzle results there.
+create or replace function public.sds_delete_puzzle_results()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.puzzle_results p
+    where p.user_id = old.user_id and p.course = old.course and p.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_puzzle_results() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_puzzle_results on public.roster;
+create trigger sds_delete_puzzle_results
+  after delete on public.roster
+  for each row execute function public.sds_delete_puzzle_results();
+
+
 -- 21. Rastie badges --------------------------------------------------------------
 -- Students earn badges from Rastie (the textbooks' dragon) for milestones:
 -- reading, finishing chapter and unit quizzes, daily quiz streaks, running R

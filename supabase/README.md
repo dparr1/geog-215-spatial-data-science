@@ -35,6 +35,7 @@ only (never instructors) through `assets/auth-gate.html`:
 | Weekly quiz leaderboard | (none; reads `chapter_quiz_sessions`) | When a student finishes a quiz, `quiz_week_leaderboard` gives the quiz page the top ten weekly scores in their course and term (weeks run Saturday to Friday, Chapel Hill time; a quiz counts in the week it was started). Students appear under made-up leaderboard names such as "Swift Meridian" (`sds_quiz_nickname`), never their real names, because quiz scores are education records under FERPA. `admin_quiz_week` gives the admin page's **Weekly quizzes** tab every student's scores for a week, with real names and leaderboard names. Section 5d of `setup.sql`. |
 | Daily quiz streaks | (none; reads `chapter_quiz_sessions`) | When a student finishes their first quiz of the day, `quiz_day_streak` gives the quiz page how many days in a row (Eastern time) they have finished at least one chapter or unit quiz, and the quiz page shows it with an animated flame and number, Duolingo style. `admin_quiz_day_streaks` adds **Daily streak**, **Longest daily streak** and **Quiz days** columns to the admin page's **Quiz scores** tab. Section 15 of `setup.sql`. |
 | Rastie badges | `badge_awards` | `my_badges` works out which badges a student has reached from the tables above (and questions, polls and video viewing) on each page load and soon after a quiz, code run or video, and saves when each was first earned and whether Rastie has shown it to them yet. `admin_badges` gives the admin page's **Badges** tab. Section 21 of `setup.sql`. |
+| Daily map puzzle | `puzzle_results` | A student finishes a round of the Daily Map Puzzle (`puzzle.qmd`, `assets/puzzle/puzzle.js`): the day, the round, the right answer, their guesses and whether they solved it. Only the first try at each round counts. The admin page's **Map puzzle** tab shows each student's puzzle days and streak, and the last 14 days. Section 20 of `setup.sql`. |
 | Self-check quiz answers | `quiz_responses` | A student picks or types an answer to a webexercises question (`mcq()`, `torf()`, `fitb()`, `longmcq()`). Typed answers are saved when they leave the box or stop typing for 2 seconds. It keeps the latest answer, the number of attempts, and whether they got it right at least once. |
 | Code runs | `code_runs` | A student runs a webR cell with **Run Code** or Shift/Ctrl+Enter. Cells that run by themselves when the page loads don't count. It keeps the number of runs, how many ended in an R error, and the code as they last ran it. |
 
@@ -817,6 +818,51 @@ site before releasing it.
   files under `/exercises/` can still be downloaded by anyone who knows the
   link, and the public daveparr.com copies of the books aren't gated.
 
+## Daily map puzzle
+
+A Wordle-style puzzle at geog215.org/puzzle.html (sidebar: **Daily Map
+Puzzle**, under Course; students must be signed in). One puzzle a day, the
+same for the whole class, changing at midnight Eastern time, in three rounds:
+
+1. **Place:** name a country (or, every third day, a U.S. state) from its
+   outline. Six guesses; each wrong one shows the distance in miles, an arrow
+   pointing the way, and how close it is. After three misses it names the
+   continent (or Census region).
+2. **Projection:** name the projection of a world map from 19 choices. Four
+   guesses; each shows whether the guess's family (cylindrical,
+   pseudocylindrical, conic, azimuthal) and what it keeps true (shape, area,
+   distance, compromise) match. After two misses, Tissot's circles appear.
+3. **Map mistake:** a U.S. state map with one design problem (raw counts,
+   Mercator, rainbow or diverging colors, equal intervals on skewed data, no
+   legend, reversed colors, too many classes, red next to green, missing
+   Alaska and Hawaii). Two guesses, then an explanation and a textbook link.
+
+At the end students get a Wordle-style emoji summary to copy, their stats
+(puzzle days, rounds solved, streak, guess counts) and how the class did
+today (counts only, no names). A **puzzle day** counts for the streak when all
+three rounds were played. There's also a practice puzzle (random, not saved),
+and `puzzle.html#puzzle=12` plays puzzle #12 as practice, to preview a day
+(#1 is December 31, 2026).
+
+- **Database** (section 20): `puzzle_results` (one row per student, day and
+  round; first try kept), `record_puzzle_result`, `my_puzzle_stats`,
+  `puzzle_class_day`, `admin_puzzle_students`, `admin_puzzle_days`, and a
+  roster-delete trigger. Results need the course data consent, like other
+  progress; instructors and guests can play but nothing is saved for them.
+- **Before section 20 is run**, the puzzle still works, with stats kept in the
+  browser only (`localStorage` key `sds-puzzle`), and the Map puzzle tab says
+  the section is missing.
+- **Content:** the projections and the thematic maps are lists at the top of
+  `assets/puzzle/puzzle.js`. The country and state outlines are in
+  `assets/puzzle/places.json`, made by `scripts/make-puzzle-data.cjs` from
+  Natural Earth (world-atlas and us-atlas); the d3-geo libraries are in
+  `assets/puzzle/lib/`.
+- Answers are checked in the browser, so treat it as practice, not a grade.
+
+To set it up, paste section 20 of `setup.sql` (from `-- 20. Daily map
+puzzle` to the end of that section) into the SQL Editor and run it, then merge
+the site change.
+
 ## Adding another class
 
 Another class can use this same Supabase project, Resend domain and admin
@@ -880,3 +926,28 @@ project, or a different book).
 - Students who set up with the very first version of the sign-in have
   accounts named `<code>@students.geog215.org`; they show as **No email** on
   the admin page. Delete and re-add them with their real email.
+
+## My Progress page
+
+https://geog215.org/progress.html (**My Progress** in the top menu) shows
+each signed-in student, in one place: chapters read, chapter and unit quizzes
+finished (best score, tries), total quiz points, daily quiz streak, practice
+questions right, and **What's next** (the next tasks from the Semester
+Checklist that they haven't ticked; readings tick themselves once read).
+Section 19 of `setup.sql` adds it:
+
+- `page_progress.read_at`: the first time a student reached the end of a
+  chapter after it had been on screen for a third of its reading time (at
+  least 2 minutes). `assets/progress-read.html` decides in the browser and
+  calls `record_page_read()`. Chapters opened before this section show as
+  *Opened* until the student reads them to the end again.
+- `my_progress(p_course, p_student)`: the page's data as one JSON object. A
+  student gets only their own. You get one student's when `p_student` is
+  their roster code: the **Progress** button on the admin page's Students
+  tab opens `progress.html?student=<code>`.
+
+Run section 19 **before** merging the page, or it says the database isn't set up.
+
+Other features can add a card to the page: listen for the `sds:progress`
+event on `document` (`detail.data` is the progress, `detail.extras` the
+element to add to), or read `window.sdsProgressPage` if your script loads later.
