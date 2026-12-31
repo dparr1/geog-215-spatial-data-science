@@ -32,6 +32,11 @@ node scripts/hide-pages.mjs _book
 rm -rf _book/admin
 cp -R admin _book/admin
 
+# Live polls, the phone side (geog215.org/live/): students answer the
+# questions you present from /admin/live.html. geog215.org only.
+rm -rf _book/live
+cp -R live _book/live
+
 # Home-screen app files (manifest, icons, splash screens, offline page,
 # service worker) go in
 # the site root, where assets/pwa-head.html links to them. geog215.org only.

@@ -4942,3 +4942,1049 @@ revoke all on function public.admin_exercise_releases(text) from public, anon;
 grant execute on function public.admin_exercise_releases(text) to authenticated;
 revoke all on function public.admin_set_exercise_release(text, text, boolean) from public, anon;
 grant execute on function public.admin_set_exercise_release(text, text, boolean) to authenticated;
+
+-- 18. Live polls (in class, Poll Everywhere style) --------------------------------
+-- Questions you show one at a time on the classroom screen while students
+-- answer on their phones. You write a live poll on the admin page
+-- (/admin/live.html), press Present, and the screen shows the question, a QR
+-- code and the join code. Students scan it or go to geog215.org/live and type
+-- the code. You move through the questions, open and close voting, show the
+-- results and reveal the right answer; phones follow along.
+--
+-- Each live poll is either
+--   signed in   (anonymous = false, the default): only students in the class
+--               (and instructors) can answer, signed in to geog215.org, and
+--               each answer is saved with their account, so you can count
+--               participation. Like the survey polls in section 8, a student
+--               needs to have agreed to the course data consent (section 14).
+--   anonymous   (anonymous = true): anyone with the code can answer without
+--               an account; the phone makes up a random id so each phone gets
+--               one answer per question. Nothing links an answer to a person,
+--               even when the phone happens to be signed in.
+--
+-- Question kinds:
+--   single     pick one option; options in `correct` are the right answer(s)
+--   multi      pick any number of options; `correct` = the right set
+--   scale      a number from scale_min to scale_max (at most 11 values)
+--   wordcloud  one to max_words short words or phrases, shown as a word cloud
+--   text       a short sentence, shown as a wall of answers
+--   map        tap a point on a map (centred on map_lat/map_lng at map_zoom);
+--              answer_lat/answer_lng is the right place, if there is one
+--
+-- Why phones check in instead of using Supabase Realtime: on the free plan,
+-- Realtime allows 200 connections and 100 messages a second, which a full
+-- 200-student room plus the screen would go over. Instead each phone asks
+-- live_state() every few seconds while the page is open, which costs one
+-- small query (when nothing has changed it answers {"unchanged": true}).
+-- The presenter screen asks admin_live_results() every 2 seconds.
+create table if not exists public.live_polls (
+  id               uuid primary key default gen_random_uuid(),
+  course           text not null references public.courses (course) on update cascade on delete cascade,
+  term             text,                                  -- null: every term of the course
+  title            text not null,
+  code             text not null unique check (code ~ '^[A-Z0-9]{4,12}$'),
+  anonymous        boolean not null default false,
+  live             boolean not null default false,        -- students can join and see questions
+  current_question uuid,                                  -- the question on the screen
+  accepting        boolean not null default true,         -- voting open for it
+  show_results     boolean not null default false,        -- phones see the results too
+  show_answer      boolean not null default false,        -- right answer revealed
+  version          bigint not null default 1,             -- goes up with every change
+  created_at       timestamptz not null default now(),
+  created_by       text,
+  updated_at       timestamptz not null default now(),
+  started_at       timestamptz
+);
+
+create index if not exists live_polls_course_idx on public.live_polls (course, term);
+
+create table if not exists public.live_questions (
+  id            uuid primary key default gen_random_uuid(),
+  poll_id       uuid not null references public.live_polls (id) on delete cascade,
+  position      integer not null default 0,
+  kind          text not null check (kind in ('single', 'multi', 'scale', 'wordcloud', 'text', 'map')),
+  prompt        text not null,
+  options       text[] not null default '{}',
+  correct       text[] not null default '{}',
+  scale_min     integer not null default 1,
+  scale_max     integer not null default 5,
+  min_label     text,
+  max_label     text,
+  max_words     integer not null default 1 check (max_words between 1 and 5),
+  map_lat       double precision,
+  map_lng       double precision,
+  map_zoom      integer,
+  answer_lat    double precision,
+  answer_lng    double precision,
+  hidden_words  text[] not null default '{}'              -- word cloud words you hid
+);
+
+create index if not exists live_questions_poll_idx on public.live_questions (poll_id, position);
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conrelid = 'public.live_polls'::regclass and conname = 'live_polls_current_question_fkey') then
+    alter table public.live_polls add constraint live_polls_current_question_fkey
+      foreign key (current_question) references public.live_questions (id) on delete set null;
+  end if;
+end;
+$$;
+
+-- One answer per person per question (answering again replaces it).
+-- who = 'u:<user id>' (signed-in polls) or 'g:<random phone id>' (anonymous).
+create table if not exists public.live_responses (
+  id              uuid primary key default gen_random_uuid(),
+  poll_id         uuid not null references public.live_polls (id) on delete cascade,
+  question_id     uuid not null references public.live_questions (id) on delete cascade,
+  user_id         uuid references auth.users (id) on delete cascade,   -- null in anonymous polls
+  who             text not null,
+  course          text not null,
+  term            text,
+  from_instructor boolean not null default false,
+  answer          jsonb not null,
+  hidden          boolean not null default false,       -- hidden from the screen by you
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  unique (question_id, who)
+);
+
+create index if not exists live_responses_poll_idx on public.live_responses (poll_id);
+create index if not exists live_responses_user_idx on public.live_responses (user_id) where user_id is not null;
+
+alter table public.live_polls enable row level security;
+alter table public.live_questions enable row level security;
+alter table public.live_responses enable row level security;
+-- Everything goes through the functions below; nobody reads these tables
+-- directly from the browser.
+revoke all on table public.live_polls from anon, authenticated;
+revoke all on table public.live_questions from anon, authenticated;
+revoke all on table public.live_responses from anon, authenticated;
+
+-- Join codes are compared without case, spaces or dashes.
+create or replace function public.sds_live_code(p_code text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select nullif(upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')), '');
+$$;
+
+revoke all on function public.sds_live_code(text) from public, anon, authenticated;
+
+-- A new 6-character join code that no live poll uses yet.
+create or replace function public.sds_new_live_code()
+returns text
+language plpgsql
+volatile
+set search_path = ''
+as $$
+declare
+  v_code text;
+begin
+  loop
+    v_code := left(public.new_access_code(), 6);
+    exit when not exists (select 1 from public.live_polls p where p.code = v_code);
+  end loop;
+  return v_code;
+end;
+$$;
+
+revoke all on function public.sds_new_live_code() from public, anon, authenticated;
+
+-- A question as the phones and the screen see it. The right answer is
+-- included only when p_answer is true.
+create or replace function public.sds_live_question_json(q public.live_questions, p_answer boolean)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'id', q.id, 'position', q.position, 'kind', q.kind, 'prompt', q.prompt,
+    'options', case when q.kind in ('single', 'multi') then to_jsonb(q.options) end,
+    'scale_min', case when q.kind = 'scale' then q.scale_min end,
+    'scale_max', case when q.kind = 'scale' then q.scale_max end,
+    'min_label', case when q.kind = 'scale' then q.min_label end,
+    'max_label', case when q.kind = 'scale' then q.max_label end,
+    'max_words', case when q.kind = 'wordcloud' then q.max_words end,
+    'map_lat', case when q.kind = 'map' then q.map_lat end,
+    'map_lng', case when q.kind = 'map' then q.map_lng end,
+    'map_zoom', case when q.kind = 'map' then q.map_zoom end,
+    'correct', case when p_answer and q.kind in ('single', 'multi') and cardinality(q.correct) > 0
+                    then to_jsonb(q.correct) end,
+    'answer_lat', case when p_answer and q.kind = 'map' then q.answer_lat end,
+    'answer_lng', case when p_answer and q.kind = 'map' then q.answer_lng end,
+    'has_answer', (q.kind in ('single', 'multi') and cardinality(q.correct) > 0)
+                  or (q.kind = 'map' and q.answer_lat is not null)
+  ));
+$$;
+
+revoke all on function public.sds_live_question_json(public.live_questions, boolean) from public, anon, authenticated;
+
+-- How a word cloud word is counted: lower case, letters, digits, spaces,
+-- apostrophes and dashes only, single spaces.
+create or replace function public.sds_live_word(p_word text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select nullif(btrim(regexp_replace(regexp_replace(lower(coalesce(p_word, '')),
+           '[^[:alnum:][:space:]''-]', '', 'g'), '\s+', ' ', 'g')), '');
+$$;
+
+revoke all on function public.sds_live_word(text) from public, anon, authenticated;
+
+-- The results of one question, ready to draw:
+--   single/multi  {"total", "counts": [{"label", "n"}]} in option order
+--   scale         {"total", "counts": [{"label": "1", "n"}...], "mean"}
+--   wordcloud     {"total", "words": [{"word", "n"}...]} (top 100, hidden words left out)
+--   text          {"total", "answers": [{"id", "text"}...]} (newest 150 not hidden)
+--   map           {"total", "points": [{"id", "lat", "lng"}...]} (newest 1000 not hidden)
+-- total = how many people answered.
+create or replace function public.sds_live_results(p_question uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  q       public.live_questions;
+  v_total integer;
+  v_out   jsonb;
+begin
+  select * into q from public.live_questions x where x.id = p_question;
+  if q.id is null then
+    return null;
+  end if;
+  select count(*) into v_total from public.live_responses r where r.question_id = q.id;
+
+  if q.kind in ('single', 'multi') then
+    select coalesce(jsonb_agg(jsonb_build_object('label', o.label, 'n', (
+             select count(*) from public.live_responses r
+             where r.question_id = q.id
+               and (r.answer = to_jsonb(o.label)
+                    or (jsonb_typeof(r.answer) = 'array' and r.answer ? o.label))))
+           order by o.ord), '[]'::jsonb)
+    into v_out
+    from unnest(q.options) with ordinality as o (label, ord);
+    return jsonb_build_object('total', v_total, 'counts', v_out);
+  elsif q.kind = 'scale' then
+    select coalesce(jsonb_agg(jsonb_build_object('label', v::text, 'n', (
+             select count(*) from public.live_responses r
+             where r.question_id = q.id and r.answer = to_jsonb(v)))
+           order by v), '[]'::jsonb)
+    into v_out
+    from generate_series(q.scale_min, q.scale_max) v;
+    return jsonb_build_object('total', v_total, 'counts', v_out,
+      'mean', (select round(avg((r.answer #>> '{}')::numeric), 2) from public.live_responses r
+               where r.question_id = q.id and jsonb_typeof(r.answer) = 'number'));
+  elsif q.kind = 'wordcloud' then
+    select coalesce(jsonb_agg(jsonb_build_object('word', w.word, 'n', w.n) order by w.n desc, w.word), '[]'::jsonb)
+    into v_out
+    from (
+      select public.sds_live_word(e) as word, count(distinct r.id) as n
+      from public.live_responses r, jsonb_array_elements_text(r.answer) e
+      where r.question_id = q.id and not r.hidden and jsonb_typeof(r.answer) = 'array'
+      group by 1
+      having public.sds_live_word(e) is not null
+         and not (public.sds_live_word(e) = any (q.hidden_words))
+      order by 2 desc, 1
+      limit 100
+    ) w;
+    return jsonb_build_object('total', v_total, 'words', v_out);
+  elsif q.kind = 'text' then
+    select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'text', t.txt) order by t.created_at desc), '[]'::jsonb)
+    into v_out
+    from (
+      select r.id, r.answer #>> '{}' as txt, r.created_at
+      from public.live_responses r
+      where r.question_id = q.id and not r.hidden
+      order by r.created_at desc
+      limit 150
+    ) t;
+    return jsonb_build_object('total', v_total, 'answers', v_out);
+  else -- map
+    select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'lat', p.lat, 'lng', p.lng)), '[]'::jsonb)
+    into v_out
+    from (
+      select r.id, (r.answer ->> 'lat')::double precision as lat, (r.answer ->> 'lng')::double precision as lng
+      from public.live_responses r
+      where r.question_id = q.id and not r.hidden
+      order by r.created_at desc
+      limit 1000
+    ) p;
+    return jsonb_build_object('total', v_total, 'points', v_out);
+  end if;
+end;
+$$;
+
+revoke all on function public.sds_live_results(uuid) from public, anon, authenticated;
+
+-- Who is answering a live poll: 'u:<id>' with their course and term (signed-in
+-- polls), or 'g:<phone id>' (anonymous polls). Returns a row with an error
+-- word instead when they can't answer:
+--   sign_in      a signed-in poll and they aren't signed in
+--   not_in_class signed in, but not in this class and term (or no consent yet)
+--   no_guest     an anonymous poll and the phone sent no id
+create or replace function public.sds_live_who(p public.live_polls, p_guest text)
+returns table (who text, user_id uuid, course text, term text, test boolean, problem text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+begin
+  if p.anonymous then
+    if p_guest is null or p_guest !~ '^[A-Za-z0-9-]{16,64}$' then
+      return query select null::text, null::uuid, p.course, p.term, false, 'no_guest'::text;
+    else
+      return query select 'g:' || p_guest, null::uuid, p.course, p.term, false, null::text;
+    end if;
+    return;
+  end if;
+  if auth.uid() is null then
+    return query select null::text, null::uuid, p.course, p.term, false, 'sign_in'::text;
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p.course) e;
+  if v_course is not null and (p.term is null or p.term = v_term) then
+    return query select 'u:' || auth.uid()::text, auth.uid(), v_course, v_term, false, null::text;
+  elsif public.is_instructor(p.course) then
+    return query select 'u:' || auth.uid()::text, auth.uid(), p.course, p.term, true, null::text;
+  else
+    return query select null::text, null::uuid, p.course, p.term, false, 'not_in_class'::text;
+  end if;
+end;
+$$;
+
+revoke all on function public.sds_live_who(public.live_polls, text) from public, anon, authenticated;
+
+-- What a phone asks every few seconds. p_version = the version it already
+-- has: if nothing changed (and results aren't showing), the answer is just
+-- {"version": n, "unchanged": true}. Anyone may ask (anonymous polls need no
+-- account); a signed-in poll tells a phone that isn't signed in to sign in.
+create or replace function public.live_state(
+  p_code text, p_guest text default null, p_version bigint default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  p      public.live_polls;
+  q      public.live_questions;
+  w      record;
+  v_mine jsonb;
+  v_n    integer;
+begin
+  select * into p from public.live_polls x where x.code = public.sds_live_code(p_code);
+  if p.id is null then
+    return jsonb_build_object('found', false);
+  end if;
+  if p_version is not null and p_version = p.version and not (p.live and p.show_results) then
+    return jsonb_build_object('version', p.version, 'unchanged', true);
+  end if;
+  if not p.live then
+    return jsonb_build_object('found', true, 'live', false, 'title', p.title,
+                              'anonymous', p.anonymous, 'version', p.version);
+  end if;
+  select * into w from public.sds_live_who(p, p_guest);
+  if w.problem is not null then
+    return jsonb_build_object('found', true, 'live', true, 'title', p.title,
+                              'anonymous', p.anonymous, 'version', p.version, 'problem', w.problem);
+  end if;
+  select * into q from public.live_questions x where x.id = p.current_question and x.poll_id = p.id;
+  if q.id is not null then
+    select r.answer into v_mine from public.live_responses r
+    where r.question_id = q.id and r.who = w.who;
+    select count(*) into v_n from public.live_questions x where x.poll_id = p.id;
+  end if;
+  return jsonb_strip_nulls(jsonb_build_object(
+    'found', true, 'live', true, 'title', p.title, 'anonymous', p.anonymous,
+    'version', p.version,
+    'question', case when q.id is not null then public.sds_live_question_json(q, p.show_answer) end,
+    'number', case when q.id is not null then
+                (select count(*) from public.live_questions x
+                 where x.poll_id = p.id and (x.position, x.id::text) <= (q.position, q.id::text)) end,
+    'of', v_n,
+    'accepting', p.accepting and q.id is not null,
+    'show_results', p.show_results,
+    'show_answer', p.show_answer,
+    'results', case when q.id is not null and p.show_results then public.sds_live_results(q.id) end,
+    'mine', v_mine
+  ));
+end;
+$$;
+
+revoke all on function public.live_state(text, text, bigint) from public;
+grant execute on function public.live_state(text, text, bigint) to anon, authenticated;
+
+-- A phone's answer to the question on the screen. Answering again replaces
+-- the earlier answer, as long as voting is open. Returns the saved answer.
+create or replace function public.live_answer(
+  p_code text, p_question uuid, p_answer jsonb, p_guest text default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  p      public.live_polls;
+  q      public.live_questions;
+  w      record;
+  v_val  jsonb := p_answer;
+  v_out  jsonb;
+  v_txt  text;
+  v_list text[] := '{}';
+  v_item text;
+  v_num  numeric;
+  v_lat  double precision;
+  v_lng  double precision;
+begin
+  select * into p from public.live_polls x where x.code = public.sds_live_code(p_code);
+  if p.id is null or not p.live then
+    raise exception 'This poll isn''t running right now.';
+  end if;
+  if p.current_question is distinct from p_question then
+    raise exception 'The question has changed. Answer the one on the screen.';
+  end if;
+  if not p.accepting then
+    raise exception 'Voting is closed for this question.';
+  end if;
+  select * into w from public.sds_live_who(p, p_guest);
+  if w.problem = 'sign_in' then
+    raise exception 'Sign in to geog215.org to answer this poll.' using errcode = '42501';
+  elsif w.problem = 'not_in_class' then
+    raise exception 'This poll is for students in the class. Open geog215.org once to finish signing in.' using errcode = '42501';
+  elsif w.problem is not null then
+    raise exception 'Reload the page and try again.';
+  end if;
+  select * into q from public.live_questions x where x.id = p_question and x.poll_id = p.id;
+  if q.id is null then
+    raise exception 'That question no longer exists.';
+  end if;
+  if v_val is null or v_val = 'null'::jsonb then
+    raise exception 'Pick or type an answer first.';
+  end if;
+
+  if q.kind = 'single' then
+    v_txt := v_val #>> '{}';
+    if jsonb_typeof(v_val) <> 'string' or not (v_txt = any (q.options)) then
+      raise exception 'Pick one of the choices.';
+    end if;
+    v_out := to_jsonb(v_txt);
+  elsif q.kind = 'multi' then
+    if jsonb_typeof(v_val) <> 'array' then
+      raise exception 'Pick from the list.';
+    end if;
+    for v_item in select e from jsonb_array_elements_text(v_val) e loop
+      if not (v_item = any (q.options)) then
+        raise exception 'Pick from the list.';
+      end if;
+      if not (v_item = any (v_list)) then
+        v_list := v_list || v_item;
+      end if;
+    end loop;
+    if cardinality(v_list) = 0 then
+      raise exception 'Pick at least one.';
+    end if;
+    -- Keep them in option order.
+    select to_jsonb(array_agg(o order by n)) into v_out
+    from unnest(q.options) with ordinality as t (o, n) where o = any (v_list);
+  elsif q.kind = 'scale' then
+    if jsonb_typeof(v_val) <> 'number' then
+      raise exception 'Pick a number.';
+    end if;
+    v_num := (v_val #>> '{}')::numeric;
+    if v_num <> trunc(v_num) or v_num < q.scale_min or v_num > q.scale_max then
+      raise exception 'Pick a number from % to %.', q.scale_min, q.scale_max;
+    end if;
+    v_out := to_jsonb(v_num::integer);
+  elsif q.kind = 'wordcloud' then
+    if jsonb_typeof(v_val) = 'string' then
+      v_val := jsonb_build_array(v_val);
+    end if;
+    if jsonb_typeof(v_val) <> 'array' then
+      raise exception 'Type a word or two.';
+    end if;
+    for v_item in select btrim(regexp_replace(e, '\s+', ' ', 'g')) from jsonb_array_elements_text(v_val) e loop
+      continue when v_item = '' or lower(v_item) = any (select lower(x) from unnest(v_list) x);
+      if length(v_item) > 40 then
+        raise exception 'Keep each entry to 40 characters or fewer.';
+      end if;
+      v_list := v_list || v_item;
+    end loop;
+    if cardinality(v_list) = 0 then
+      raise exception 'Type a word or two.';
+    end if;
+    if cardinality(v_list) > q.max_words then
+      raise exception 'Up to % entries, please.', q.max_words;
+    end if;
+    v_out := to_jsonb(v_list);
+  elsif q.kind = 'text' then
+    v_txt := btrim(v_val #>> '{}');
+    if jsonb_typeof(v_val) <> 'string' or v_txt = '' then
+      raise exception 'Type an answer first.';
+    end if;
+    if length(v_txt) > 280 then
+      raise exception 'Keep it to 280 characters or fewer.';
+    end if;
+    v_out := to_jsonb(v_txt);
+  else -- map
+    begin
+      v_lat := (v_val ->> 'lat')::double precision;
+      v_lng := (v_val ->> 'lng')::double precision;
+    exception when others then
+      raise exception 'Tap a place on the map.';
+    end;
+    if v_lat is null or v_lng is null or v_lat not between -90 and 90 then
+      raise exception 'Tap a place on the map.';
+    end if;
+    -- The map wraps around: bring the longitude back to -180..180.
+    v_lng := v_lng - 360 * floor((v_lng + 180) / 360);
+    v_out := jsonb_build_object('lat', round(v_lat::numeric, 5), 'lng', round(v_lng::numeric, 5));
+  end if;
+
+  insert into public.live_responses as r
+    (poll_id, question_id, user_id, who, course, term, from_instructor, answer)
+  values (p.id, q.id, w.user_id, w.who, w.course, w.term, w.test, v_out)
+  on conflict (question_id, who) do update
+    set answer = excluded.answer, updated_at = now(), hidden = false;
+  return v_out;
+end;
+$$;
+
+revoke all on function public.live_answer(text, uuid, jsonb, text) from public;
+grant execute on function public.live_answer(text, uuid, jsonb, text) to anon, authenticated;
+
+-- Admin: the live polls of a course (all courses you teach when null), for a
+-- term (polls for every term are always listed).
+create or replace function public.admin_live_polls(p_course text default null, p_term text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', p.id, 'course', p.course, 'term', p.term, 'title', p.title, 'code', p.code,
+             'anonymous', p.anonymous, 'live', p.live, 'updated_at', p.updated_at,
+             'started_at', p.started_at,
+             'questions', (select count(*) from public.live_questions q where q.poll_id = p.id),
+             'responses', (select count(*) from public.live_responses r where r.poll_id = p.id),
+             'people', (select count(distinct r.who) from public.live_responses r where r.poll_id = p.id))
+           order by p.live desc, p.updated_at desc)
+    from public.live_polls p
+    where p.course = any (v_courses)
+      and (p_term is null or p.term is null or p.term = p_term)
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- Admin: one live poll with its questions (right answers included) and its
+-- current state, for the editor and the presenter screen.
+create or replace function public.admin_live_poll(p_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  p public.live_polls;
+begin
+  select * into p from public.live_polls x where x.id = p_id;
+  if p.id is null then
+    raise exception 'That live poll no longer exists.';
+  end if;
+  perform public.require_instructor(p.course);
+  return jsonb_build_object(
+    'id', p.id, 'course', p.course, 'term', p.term, 'title', p.title, 'code', p.code,
+    'anonymous', p.anonymous, 'live', p.live, 'current_question', p.current_question,
+    'accepting', p.accepting, 'show_results', p.show_results, 'show_answer', p.show_answer,
+    'version', p.version, 'updated_at', p.updated_at, 'started_at', p.started_at,
+    'questions', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'id', q.id, 'position', q.position, 'kind', q.kind, 'prompt', q.prompt,
+               'options', to_jsonb(q.options), 'correct', to_jsonb(q.correct),
+               'scale_min', q.scale_min, 'scale_max', q.scale_max,
+               'min_label', q.min_label, 'max_label', q.max_label, 'max_words', q.max_words,
+               'map_lat', q.map_lat, 'map_lng', q.map_lng, 'map_zoom', q.map_zoom,
+               'answer_lat', q.answer_lat, 'answer_lng', q.answer_lng,
+               'hidden_words', to_jsonb(q.hidden_words),
+               'responses', (select count(*) from public.live_responses r where r.question_id = q.id))
+             order by q.position, q.id)
+      from public.live_questions q where q.poll_id = p.id), '[]'::jsonb));
+end;
+$$;
+
+-- Admin: create (no "id") or update a live poll and its questions, as JSON:
+-- {"id", "course", "term", "title", "anonymous",
+--  "questions": [{"id" (to keep an existing question), "kind", "prompt", ...}]}
+-- Questions left out are deleted with their answers. Changing a question's
+-- kind deletes its answers. Returns admin_live_poll().
+create or replace function public.admin_save_live_poll(p_poll jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_id      uuid := nullif(p_poll ->> 'id', '')::uuid;
+  v_course  text := lower(btrim(coalesce(p_poll ->> 'course', '')));
+  v_term    text := nullif(btrim(coalesce(p_poll ->> 'term', '')), '');
+  v_title   text := btrim(coalesce(p_poll ->> 'title', ''));
+  v_anon    boolean := coalesce((p_poll ->> 'anonymous')::boolean, false);
+  v_old     public.live_polls;
+  v_q       jsonb;
+  v_qid     uuid;
+  v_kind    text;
+  v_prompt  text;
+  v_opts    text[];
+  v_corr    text[];
+  v_smin    integer;
+  v_smax    integer;
+  v_words   integer;
+  v_keep    uuid[] := '{}';
+  v_pos     integer := 0;
+  v_lat     double precision;
+  v_lng     double precision;
+  v_alat    double precision;
+  v_alng    double precision;
+  v_zoom    integer;
+  v_email   text := lower(btrim(auth.jwt() ->> 'email'));
+begin
+  if v_title = '' then
+    raise exception 'Give the poll a title.';
+  end if;
+  if jsonb_typeof(coalesce(p_poll -> 'questions', '[]'::jsonb)) <> 'array' then
+    raise exception 'questions must be a list.';
+  end if;
+  if v_id is not null then
+    select * into v_old from public.live_polls x where x.id = v_id;
+    if v_old.id is null then
+      raise exception 'That live poll no longer exists.';
+    end if;
+    perform public.require_instructor(v_old.course);
+    if v_course = '' then
+      v_course := v_old.course;
+    end if;
+    if v_old.anonymous <> v_anon and exists (select 1 from public.live_responses r where r.poll_id = v_id) then
+      raise exception 'This poll already has answers, so it can''t switch between signed-in and anonymous. Clear its answers or make a copy.';
+    end if;
+  end if;
+  if v_course = '' then
+    raise exception 'Pick a course.';
+  end if;
+  perform public.require_instructor(v_course);
+
+  if v_id is null then
+    insert into public.live_polls (course, term, title, code, anonymous, created_by)
+    values (v_course, v_term, left(v_title, 200), public.sds_new_live_code(), v_anon, v_email)
+    returning id into v_id;
+  else
+    update public.live_polls set
+      course = v_course, term = v_term, title = left(v_title, 200), anonymous = v_anon,
+      updated_at = now(), version = version + 1
+    where id = v_id;
+  end if;
+
+  for v_q in select e from jsonb_array_elements(coalesce(p_poll -> 'questions', '[]'::jsonb)) e loop
+    v_pos := v_pos + 1;
+    v_kind := coalesce(v_q ->> 'kind', '');
+    v_prompt := btrim(coalesce(v_q ->> 'prompt', ''));
+    if v_kind not in ('single', 'multi', 'scale', 'wordcloud', 'text', 'map') then
+      raise exception 'Question %: pick a question type.', v_pos;
+    end if;
+    if v_prompt = '' then
+      raise exception 'Question %: type the question.', v_pos;
+    end if;
+    select coalesce(array_agg(x order by n), '{}') into v_opts from (
+      select distinct on (btrim(e)) btrim(e) as x, n
+      from jsonb_array_elements_text(coalesce(v_q -> 'options', '[]'::jsonb)) with ordinality as t (e, n)
+      where btrim(e) <> '' order by btrim(e), n) o;
+    select coalesce(array_agg(distinct btrim(e)), '{}') into v_corr
+    from jsonb_array_elements_text(coalesce(v_q -> 'correct', '[]'::jsonb)) e
+    where btrim(e) <> '';
+    if v_kind in ('single', 'multi') then
+      if cardinality(v_opts) < 2 or cardinality(v_opts) > 12 then
+        raise exception 'Question %: give 2 to 12 choices.', v_pos;
+      end if;
+      if not (v_corr <@ v_opts) then
+        raise exception 'Question %: a right answer must be one of the choices.', v_pos;
+      end if;
+      if v_kind = 'single' and cardinality(v_corr) > 1 then
+        raise exception 'Question %: a pick-one question has at most one right answer.', v_pos;
+      end if;
+    else
+      v_opts := '{}';
+      v_corr := '{}';
+    end if;
+    v_smin := coalesce((v_q ->> 'scale_min')::integer, 1);
+    v_smax := coalesce((v_q ->> 'scale_max')::integer, 5);
+    if v_kind = 'scale' and (v_smin >= v_smax or v_smax - v_smin > 10) then
+      raise exception 'Question %: a scale runs from a low number to a higher one, with at most 11 steps.', v_pos;
+    end if;
+    v_words := coalesce((v_q ->> 'max_words')::integer, 1);
+    if v_words not between 1 and 5 then
+      raise exception 'Question %: each student can give 1 to 5 words.', v_pos;
+    end if;
+    v_lat := (v_q ->> 'map_lat')::double precision;
+    v_lng := (v_q ->> 'map_lng')::double precision;
+    v_zoom := (v_q ->> 'map_zoom')::integer;
+    v_alat := (v_q ->> 'answer_lat')::double precision;
+    v_alng := (v_q ->> 'answer_lng')::double precision;
+    if v_kind = 'map' then
+      -- Default view: the whole world.
+      v_lat := coalesce(v_lat, 20);
+      v_lng := coalesce(v_lng, 0);
+      v_zoom := least(greatest(coalesce(v_zoom, 2), 1), 18);
+      if v_lat not between -85 and 85 or v_lng not between -180 and 180 then
+        raise exception 'Question %: the map centre is off the map.', v_pos;
+      end if;
+      if (v_alat is null) <> (v_alng is null)
+         or v_alat not between -90 and 90 or v_alng not between -180 and 180 then
+        raise exception 'Question %: the right place needs a latitude and a longitude.', v_pos;
+      end if;
+    else
+      v_lat := null; v_lng := null; v_zoom := null; v_alat := null; v_alng := null;
+    end if;
+
+    v_qid := nullif(v_q ->> 'id', '')::uuid;
+    if v_qid is not null and exists (select 1 from public.live_questions x where x.id = v_qid and x.poll_id = v_id) then
+      if exists (select 1 from public.live_questions x where x.id = v_qid and x.kind <> v_kind) then
+        delete from public.live_responses r where r.question_id = v_qid;
+      end if;
+      update public.live_questions set
+        position = v_pos, kind = v_kind, prompt = left(v_prompt, 500), options = v_opts, correct = v_corr,
+        scale_min = v_smin, scale_max = v_smax,
+        min_label = nullif(btrim(coalesce(v_q ->> 'min_label', '')), ''),
+        max_label = nullif(btrim(coalesce(v_q ->> 'max_label', '')), ''),
+        max_words = v_words, map_lat = v_lat, map_lng = v_lng, map_zoom = v_zoom,
+        answer_lat = v_alat, answer_lng = v_alng
+      where id = v_qid;
+    else
+      insert into public.live_questions
+        (poll_id, position, kind, prompt, options, correct, scale_min, scale_max, min_label, max_label,
+         max_words, map_lat, map_lng, map_zoom, answer_lat, answer_lng)
+      values (v_id, v_pos, v_kind, left(v_prompt, 500), v_opts, v_corr, v_smin, v_smax,
+              nullif(btrim(coalesce(v_q ->> 'min_label', '')), ''),
+              nullif(btrim(coalesce(v_q ->> 'max_label', '')), ''),
+              v_words, v_lat, v_lng, v_zoom, v_alat, v_alng)
+      returning id into v_qid;
+    end if;
+    v_keep := v_keep || v_qid;
+  end loop;
+
+  delete from public.live_questions x where x.poll_id = v_id and not (x.id = any (v_keep));
+  return public.admin_live_poll(v_id);
+end;
+$$;
+
+-- Admin: run a live poll. p_action:
+--   start          students can join; shows p_question (else the current or first)
+--   stop           ends it: phones say the poll is over (answers are kept)
+--   show           puts p_question on the screen, voting open, results hidden
+--   voting         p_value 'on' / 'off': open or close voting
+--   results        p_value 'on' / 'off': show the results on phones too
+--   answer         p_value 'on' / 'off': reveal the right answer (closes voting)
+--   clear          deletes every answer to p_question (or the whole poll when null)
+--   hide_word      hides word p_value from p_question's word cloud
+--   unhide_words   shows p_question's hidden words again
+--   hide_response  hides answer p_value (its id) from the screen
+--   new_code       gives the poll a new join code
+-- Returns admin_live_poll().
+create or replace function public.admin_live_control(
+  p_id uuid, p_action text, p_question uuid default null, p_value text default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  p     public.live_polls;
+  v_q   uuid;
+  v_on  boolean := lower(coalesce(p_value, '')) in ('on', 'true', '1', 'yes');
+begin
+  select * into p from public.live_polls x where x.id = p_id for update;
+  if p.id is null then
+    raise exception 'That live poll no longer exists.';
+  end if;
+  perform public.require_instructor(p.course);
+  if p_question is not null and not exists (
+       select 1 from public.live_questions q where q.id = p_question and q.poll_id = p.id) then
+    raise exception 'That question isn''t in this poll.';
+  end if;
+
+  if p_action = 'start' then
+    v_q := coalesce(p_question, p.current_question,
+                    (select q.id from public.live_questions q where q.poll_id = p.id
+                     order by q.position, q.id limit 1));
+    update public.live_polls set live = true, current_question = v_q,
+      accepting = case when v_q is distinct from p.current_question or not p.live then true else accepting end,
+      show_results = case when v_q is distinct from p.current_question then false else show_results end,
+      show_answer = case when v_q is distinct from p.current_question then false else show_answer end,
+      started_at = case when p.live then started_at else now() end
+    where id = p.id;
+  elsif p_action = 'stop' then
+    update public.live_polls set live = false where id = p.id;
+  elsif p_action = 'show' then
+    if p_question is null then
+      raise exception 'Pick a question to show.';
+    end if;
+    update public.live_polls set current_question = p_question, accepting = true,
+      show_results = false, show_answer = false
+    where id = p.id;
+  elsif p_action = 'voting' then
+    update public.live_polls set accepting = v_on where id = p.id;
+  elsif p_action = 'results' then
+    update public.live_polls set show_results = v_on where id = p.id;
+  elsif p_action = 'answer' then
+    update public.live_polls set show_answer = v_on,
+      accepting = case when v_on then false else accepting end
+    where id = p.id;
+  elsif p_action = 'clear' then
+    delete from public.live_responses r
+    where r.poll_id = p.id and (p_question is null or r.question_id = p_question);
+  elsif p_action = 'hide_word' then
+    if p_question is null or public.sds_live_word(p_value) is null then
+      raise exception 'Pick a word to hide.';
+    end if;
+    update public.live_questions set hidden_words = array_append(
+      array_remove(hidden_words, public.sds_live_word(p_value)), public.sds_live_word(p_value))
+    where id = p_question;
+  elsif p_action = 'unhide_words' then
+    update public.live_questions set hidden_words = '{}' where id = p_question;
+  elsif p_action = 'hide_response' then
+    update public.live_responses set hidden = true
+    where poll_id = p.id and id = nullif(p_value, '')::uuid;
+  elsif p_action = 'new_code' then
+    update public.live_polls set code = public.sds_new_live_code() where id = p.id;
+  else
+    raise exception 'Unknown action %.', p_action;
+  end if;
+
+  update public.live_polls set version = version + 1, updated_at = now() where id = p.id;
+  return public.admin_live_poll(p.id);
+end;
+$$;
+
+-- Admin: what the presenter screen asks every 2 seconds: the poll's state
+-- (version, live, current question, toggles) and the current question's
+-- results.
+create or replace function public.admin_live_results(p_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  p public.live_polls;
+begin
+  select * into p from public.live_polls x where x.id = p_id;
+  if p.id is null then
+    raise exception 'That live poll no longer exists.';
+  end if;
+  perform public.require_instructor(p.course);
+  return jsonb_build_object(
+    'version', p.version, 'code', p.code, 'live', p.live, 'current_question', p.current_question,
+    'accepting', p.accepting, 'show_results', p.show_results, 'show_answer', p.show_answer,
+    'results', case when p.current_question is not null then public.sds_live_results(p.current_question) end,
+    'people', (select count(distinct r.who) from public.live_responses r where r.poll_id = p.id));
+end;
+$$;
+
+-- Admin: every answer to a live poll, for the participation table and the
+-- CSV download. Signed-in polls give the student's name and email; anonymous
+-- polls give only a made-up "Phone 1", "Phone 2"... per phone.
+create or replace function public.admin_live_responses(p_id uuid)
+returns table (
+  question_id uuid, question_no integer, prompt text, kind text,
+  person text, student_name text, email text, term text, from_instructor boolean,
+  answer jsonb, correct boolean, hidden boolean, answered_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  p public.live_polls;
+begin
+  select * into p from public.live_polls x where x.id = p_id;
+  if p.id is null then
+    raise exception 'That live poll no longer exists.';
+  end if;
+  perform public.require_instructor(p.course);
+  return query
+    with qs as (
+      select q.*, row_number() over (order by q.position, q.id)::integer as no
+      from public.live_questions q where q.poll_id = p.id
+    ), people as (
+      select r.who, 'Phone ' || dense_rank() over (order by min(r.created_at), r.who) as label
+      from public.live_responses r where r.poll_id = p.id group by r.who
+    )
+    select qs.id, qs.no, qs.prompt, qs.kind,
+           case when p.anonymous then pe.label else r.who end,
+           coalesce(ro.student_name, case when r.from_instructor then 'Instructor (test)' end, u.email),
+           coalesce(ro.email, lower(u.email)), r.term, r.from_instructor, r.answer,
+           case
+             when qs.kind = 'single' and cardinality(qs.correct) > 0 then (r.answer #>> '{}') = any (qs.correct)
+             when qs.kind = 'multi' and cardinality(qs.correct) > 0 then
+               (select coalesce(array_agg(e order by e), '{}') from jsonb_array_elements_text(r.answer) e)
+               = (select array_agg(c order by c) from unnest(qs.correct) c)
+           end,
+           r.hidden, r.updated_at
+    from public.live_responses r
+    join qs on qs.id = r.question_id
+    left join people pe on pe.who = r.who
+    left join auth.users u on u.id = r.user_id
+    left join lateral (
+      select ro.student_name, ro.email from public.roster ro
+      where ro.user_id = r.user_id and ro.course = r.course and ro.term = r.term
+      order by ro.added_at desc limit 1) ro on true
+    where r.poll_id = p.id
+    order by qs.no, r.updated_at;
+end;
+$$;
+
+-- Admin: delete a live poll with all of its questions and answers, or make
+-- a copy of one (questions only, a new join code, not running).
+create or replace function public.admin_delete_live_poll(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+begin
+  select p.course into v_course from public.live_polls p where p.id = p_id;
+  if v_course is null then
+    return;
+  end if;
+  perform public.require_instructor(v_course);
+  delete from public.live_polls p where p.id = p_id;
+end;
+$$;
+
+create or replace function public.admin_copy_live_poll(p_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  p     public.live_polls;
+  v_new uuid;
+begin
+  select * into p from public.live_polls x where x.id = p_id;
+  if p.id is null then
+    raise exception 'That live poll no longer exists.';
+  end if;
+  perform public.require_instructor(p.course);
+  insert into public.live_polls (course, term, title, code, anonymous, created_by)
+  values (p.course, p.term, left('Copy of ' || p.title, 200), public.sds_new_live_code(), p.anonymous,
+          lower(btrim(auth.jwt() ->> 'email')))
+  returning id into v_new;
+  insert into public.live_questions
+    (poll_id, position, kind, prompt, options, correct, scale_min, scale_max, min_label, max_label,
+     max_words, map_lat, map_lng, map_zoom, answer_lat, answer_lng)
+  select v_new, q.position, q.kind, q.prompt, q.options, q.correct, q.scale_min, q.scale_max,
+         q.min_label, q.max_label, q.max_words, q.map_lat, q.map_lng, q.map_zoom, q.answer_lat, q.answer_lng
+  from public.live_questions q where q.poll_id = p.id;
+  return public.admin_live_poll(v_new);
+end;
+$$;
+
+revoke all on function public.admin_live_polls(text, text) from public, anon;
+grant execute on function public.admin_live_polls(text, text) to authenticated;
+revoke all on function public.admin_live_poll(uuid) from public, anon;
+grant execute on function public.admin_live_poll(uuid) to authenticated;
+revoke all on function public.admin_save_live_poll(jsonb) from public, anon;
+grant execute on function public.admin_save_live_poll(jsonb) to authenticated;
+revoke all on function public.admin_live_control(uuid, text, uuid, text) from public, anon;
+grant execute on function public.admin_live_control(uuid, text, uuid, text) to authenticated;
+revoke all on function public.admin_live_results(uuid) from public, anon;
+grant execute on function public.admin_live_results(uuid) to authenticated;
+revoke all on function public.admin_live_responses(uuid) from public, anon;
+grant execute on function public.admin_live_responses(uuid) to authenticated;
+revoke all on function public.admin_delete_live_poll(uuid) from public, anon;
+grant execute on function public.admin_delete_live_poll(uuid) to authenticated;
+revoke all on function public.admin_copy_live_poll(uuid) from public, anon;
+grant execute on function public.admin_copy_live_poll(uuid) to authenticated;
+
+-- Removing a student from a course and term removes their live poll answers
+-- there too (anonymous answers have no account, so they stay).
+create or replace function public.sds_delete_live_responses()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.live_responses r
+    where r.user_id = old.user_id and r.course = old.course and r.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_live_responses() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_live_responses on public.roster;
+create trigger sds_delete_live_responses
+  after delete on public.roster
+  for each row execute function public.sds_delete_live_responses();
+
+-- An example to start from (a draft, not running): one question of each kind.
+-- Re-running this file doesn't add it again, even after you delete it.
+do $$
+declare
+  v_id uuid;
+begin
+  if exists (select 1 from public.courses c where c.course = 'geog215')
+     and to_regclass('public.sds_seeded') is not null
+     and not exists (select 1 from public.sds_seeded s where s.key = 'live-poll-example') then
+    insert into public.live_polls (course, term, title, code, anonymous, created_by)
+    values ('geog215', null, 'Example live poll (try it, then edit or delete)', public.sds_new_live_code(), false, 'setup.sql')
+    returning id into v_id;
+    insert into public.live_questions (poll_id, position, kind, prompt, options, correct) values
+      (v_id, 1, 'single', 'Which of these is a raster data model?',
+       '{"A shapefile of county boundaries","A satellite image","A table of street addresses","A GeoJSON of bus stops"}',
+       '{"A satellite image"}');
+    insert into public.live_questions (poll_id, position, kind, prompt, max_words) values
+      (v_id, 2, 'wordcloud', 'In a word or two: what comes to mind when you hear "spatial data"?', 2);
+    insert into public.live_questions (poll_id, position, kind, prompt, scale_min, scale_max, min_label, max_label) values
+      (v_id, 3, 'scale', 'How confident do you feel about joins right now?', 1, 5, 'Lost', 'I could teach it');
+    insert into public.live_questions (poll_id, position, kind, prompt, map_lat, map_lng, map_zoom, answer_lat, answer_lng) values
+      (v_id, 4, 'map', 'Tap where you think the Old Well is.', 35.9105, -79.0504, 15, 35.91204, -79.05121);
+    insert into public.live_questions (poll_id, position, kind, prompt) values
+      (v_id, 5, 'text', 'What is still muddy from today''s class?');
+    insert into public.sds_seeded (key) values ('live-poll-example');
+  end if;
+end;
+$$;

@@ -1,0 +1,606 @@
+<!doctype html>
+<!--
+  Live polls, the phone side: https://geog215.org/live/
+
+  Students scan the QR code on the classroom screen (it opens
+  /live/?c=CODE) or open geog215.org/live and type the join code. The
+  instructor runs the poll from /admin/live.html; this page follows along.
+
+  Copied into the site by scripts/cloudflare-build.sh (geog215.org only). It
+  is not part of the Quarto book and has no sign-in gate of its own:
+  - Signed-in polls use the student's geog215.org sign-in, which supabase-js
+    keeps in this browser's localStorage for the whole site. A student who
+    isn't signed in is sent to sign in on the textbook first.
+  - Anonymous polls need no account. The phone makes up a random id
+    (localStorage sds-live-guest) so it gets one answer per question.
+
+  Every few seconds, while the page is showing, it asks live_state()
+  (supabase/setup.sql section 18) what is on the screen. That is one small
+  query; when nothing changed the answer is just {"unchanged": true}.
+  Supabase Realtime isn't used: its free plan allows 200 connections and
+  100 messages a second, which a full classroom would go over.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13294B">
+<title>Live poll · GEOG 215</title>
+<link rel="icon" href="/favicon-32.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --navy: #13294B; --blue: #4B9CD3; --blue-dark: #1F5F8B;
+    --bg: #f4f6f8; --surface: #fff; --text: #1f2933; --muted: #52606d; --border: #cfd6dd;
+    --ok: #1e7b4f; --ok-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea; --pick: #e7f1fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10161c; --surface: #1b2229; --text: #e4e9ee; --muted: #9aa6b2; --border: #33404c;
+      --blue-dark: #8cc2ea; --ok: #6fd3a0; --ok-bg: #173327; --bad: #ff8a7a; --bad-bg: #3d1d1a; --pick: #1d3346;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 18px/1.45 "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--navy); color: #fff; padding: 10px 16px calc(10px) 16px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 10px;
+  }
+  header .brand { font-weight: 700; font-size: 1rem; }
+  header .title { flex: 1; min-width: 0; font-size: 0.9rem; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+  main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 1.35rem; line-height: 1.3; margin: 4px 0 14px; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 18px; }
+  .center { text-align: center; }
+  label.big { display: block; font-weight: 600; margin-bottom: 8px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: inherit; background: var(--surface);
+    border: 2px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--blue); }
+  #code-input { font-size: 1.6rem; letter-spacing: 0.18em; text-transform: uppercase; text-align: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 52px; margin-top: 14px; padding: 10px 16px; border-radius: 10px;
+    border: 2px solid var(--blue-dark); background: var(--blue-dark); color: #fff;
+    font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  @media (prefers-color-scheme: dark) { .btn { color: #0d1a26; } }
+  .btn.secondary { background: transparent; color: var(--blue-dark); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .choices { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+  .choice {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px;
+    border: 2px solid var(--border); border-radius: 10px; background: var(--surface); color: inherit;
+    font: inherit; text-align: left; cursor: pointer;
+  }
+  .choice .mark {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700;
+  }
+  .choice.multi .mark { border-radius: 6px; }
+  .choice[aria-pressed="true"], .choice[aria-checked="true"] { border-color: var(--blue-dark); background: var(--pick); }
+  .choice[aria-pressed="true"] .mark, .choice[aria-checked="true"] .mark { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
+  .choice.right { border-color: var(--ok); background: var(--ok-bg); }
+  .choice.right .mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .choice:disabled { cursor: default; }
+  .choice .txt { flex: 1; }
+  .choice .pct { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .scale { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .scale .choice { width: auto; min-width: 52px; justify-content: center; padding: 10px; font-weight: 700; font-size: 1.15rem; }
+  .scale-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; margin-top: 8px; gap: 12px; }
+  .words { display: grid; gap: 10px; }
+  .status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.bad { background: var(--bad-bg); color: var(--bad); }
+  .status.info { background: var(--pick); color: var(--blue-dark); }
+  .counter { text-align: right; color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  #map { height: 58vh; min-height: 300px; border-radius: 10px; border: 2px solid var(--border); }
+  .results { margin-top: 18px; }
+  .results h2 { font-size: 1rem; margin: 0 0 8px; }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 8px; font-size: 0.9rem; }
+  .bar .track { grid-column: 1 / -1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--blue); }
+  .bar.right .fill { background: var(--ok); }
+  .cloud { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: center; }
+  .cloud span { color: var(--blue-dark); font-weight: 700; line-height: 1.1; }
+  .wall { display: grid; gap: 8px; }
+  .wall div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.95rem; }
+  .wait-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); margin-right: 8px; animation: pulse 1.4s infinite ease-in-out; }
+  @keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .wait-dot { animation: none; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 0 16px 20px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">GEOG 215 · Live poll</span>
+  <span class="title" id="poll-title"></span>
+</header>
+<main>
+  <!-- 1. Type the join code -->
+  <form id="join" class="card" hidden>
+    <label class="big" for="code-input">Type the code on the screen</label>
+    <input type="text" id="code-input" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required>
+    <button class="btn" type="submit">Join</button>
+    <div id="join-msg" class="status bad" role="alert" hidden></div>
+  </form>
+
+  <!-- 2. Everything after joining -->
+  <section id="poll" hidden>
+    <div id="view"></div>
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+  </section>
+</main>
+<footer>
+  <span id="footer-who"></span>
+  <a href="/privacy.html">Privacy</a> · <a href="#" id="leave" hidden>Use another code</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+  "use strict";
+  // Same project and key as assets/auth-gate.html.
+  const SUPABASE_URL = "https://liihdtyoqneslfbfgqml.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_HIAkOd2ci4DGcgGMRMj-vQ_Ttu6WFqb";
+  const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+  // OpenStreetMap's own tiles: free for normal interactive use with this
+  // attribution (operations.osmfoundation.org/policies/tiles). CARTO's
+  // basemaps need a (free) key since Sept 2026; to switch, change both
+  // lines here and in admin/live.html.
+  const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const EVERY_MS = 3000;           // how often to ask while the page is showing
+  const CODE_KEY = "sds-live-code";
+  const GUEST_KEY = "sds-live-guest";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (_) { /* fine */ } },
+  };
+  const cleanCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  // The phone's made-up id for anonymous polls.
+  function guestId() {
+    let g = store.get(GUEST_KEY);
+    if (!g || !/^[A-Za-z0-9-]{16,64}$/.test(g)) {
+      g = (crypto.randomUUID ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""));
+      store.set(GUEST_KEY, g);
+    }
+    return g;
+  }
+
+  let sb = null;
+  let code = "";
+  let st = null;            // the last full live_state answer
+  let shownKey = "";        // what the question area was drawn for
+  let timer = null;
+  let busy = false;
+  let failures = 0;
+  let draft = null;         // the answer being put together (multi, words, map)
+  let map = null, mapMarker = null, mapAnswer = null;
+
+  function say(text) { $("live-status").textContent = text; }
+
+  // ---- Talking to the database ----------------------------------------------
+  async function rpc(fn, args) {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw new Error(error.message || "Something went wrong.");
+    return data;
+  }
+
+  async function check() {
+    if (busy || !code) return;
+    busy = true;
+    try {
+      const s = await rpc("live_state", { p_code: code, p_guest: guestId(), p_version: st && st.version != null ? st.version : null });
+      failures = 0;
+      if (s && s.unchanged) return;
+      if (!s || s.found === false) {
+        showJoin("No poll has the code " + code + ". Check the screen and try again.");
+        return;
+      }
+      st = s;
+      render();
+    } catch (e) {
+      failures += 1;
+      if (failures === 3) say("Can't reach the poll. Still trying.");
+    } finally {
+      busy = false;
+      schedule();
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!code || document.hidden) return;
+    // A little randomness so a whole room doesn't ask at the same moment;
+    // slower after errors.
+    const wait = (failures ? Math.min(30000, EVERY_MS * (1 + failures)) : EVERY_MS) + Math.random() * 800;
+    timer = setTimeout(check, wait);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) check(); else clearTimeout(timer);
+  });
+
+  // ---- Joining ----------------------------------------------------------------
+  function showJoin(msg) {
+    code = ""; st = null; shownKey = "";
+    clearTimeout(timer);
+    store.del(CODE_KEY);
+    $("poll").hidden = true;
+    $("join").hidden = false;
+    $("leave").hidden = true;
+    $("poll-title").textContent = "";
+    $("join-msg").hidden = !msg;
+    $("join-msg").textContent = msg || "";
+    if (!msg) $("code-input").value = "";
+    $("code-input").focus();
+  }
+
+  function join(c) {
+    code = cleanCode(c);
+    if (!code) { showJoin(); return; }
+    store.set(CODE_KEY, code);
+    st = null; shownKey = "";
+    $("join").hidden = true;
+    $("poll").hidden = false;
+    $("leave").hidden = false;
+    $("view").innerHTML = '<div class="card center"><span class="wait-dot" aria-hidden="true"></span>Joining…</div>';
+    check();
+  }
+
+  $("join").addEventListener("submit", (e) => { e.preventDefault(); join($("code-input").value); });
+  $("leave").addEventListener("click", (e) => { e.preventDefault(); showJoin(); });
+
+  // ---- Drawing ----------------------------------------------------------------
+  function waiting(title, text) {
+    return `<div class="card center"><h1>${esc(title)}</h1><p class="meta"><span class="wait-dot" aria-hidden="true"></span>${esc(text)}</p></div>`;
+  }
+
+  function render() {
+    $("poll-title").textContent = st.title || "";
+    const q = st.question;
+    // Redraw the question only when something about it changed, so a half-
+    // typed answer isn't wiped every few seconds.
+    const key = JSON.stringify([st.live, st.problem, q && q.id, st.accepting, st.show_answer]);
+    if (key !== shownKey) {
+      shownKey = key;
+      draft = null;
+      destroyMap();
+      $("view").innerHTML = drawMain();
+      wireMain();
+      if (q) say("Question " + (st.number || "") + ": " + q.prompt);
+    } else {
+      markMine();
+    }
+    drawResults();
+  }
+
+  function drawMain() {
+    if (!st.live) return waiting(st.title || "Live poll", "This poll isn't running right now. Keep this page open: the first question shows up here when it starts.");
+    if (st.problem === "sign_in") {
+      return `<div class="card"><h1>Sign in first</h1>
+        <p>This poll is for students in the class, so it uses your geog215.org sign-in.</p>
+        <a class="btn" href="/preface.html">Sign in to geog215.org</a>
+        <p class="meta" style="margin-top:12px">Then come back to <strong>geog215.org/live</strong> (or scan the code again). Code: <strong>${esc(code)}</strong></p></div>`;
+    }
+    if (st.problem === "not_in_class") {
+      return `<div class="card"><h1>Finish signing in on the textbook</h1>
+        <p>You're signed in, but this poll is for students in the class. Open geog215.org and finish any steps there (such as the course data agreement), then come back.</p>
+        <a class="btn" href="/preface.html">Open geog215.org</a></div>`;
+    }
+    if (st.problem) return waiting(st.title, "Reload the page to join again.");
+    const q = st.question;
+    if (!q) return waiting(st.title || "Live poll", "Waiting for the next question…");
+    const head = `<p class="meta">Question ${esc(st.number || "")}${st.of ? " of " + esc(st.of) : ""}${st.anonymous ? " · anonymous" : ""}</p>
+      <h1 id="q-prompt">${esc(q.prompt)}</h1>`;
+    const closed = !st.accepting;
+    let body = "";
+    if (q.kind === "single" || q.kind === "multi") {
+      const multi = q.kind === "multi";
+      body = `<div class="choices" role="${multi ? "group" : "radiogroup"}" aria-labelledby="q-prompt">` +
+        q.options.map((o, i) => `<button type="button" class="choice${multi ? " multi" : ""}" data-opt="${i}"
+            ${multi ? 'role="checkbox" aria-checked="false"' : 'role="radio" aria-checked="false"'} ${closed ? "disabled" : ""}>
+          <span class="mark" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span class="txt">${esc(o)}</span><span class="pct"></span></button>`).join("") +
+        `</div>` + (multi && !closed ? `<button class="btn" type="button" id="send">Send</button>` : "");
+    } else if (q.kind === "scale") {
+      let b = "";
+      for (let v = q.scale_min; v <= q.scale_max; v++) {
+        b += `<button type="button" class="choice" role="radio" aria-checked="false" data-val="${v}" ${closed ? "disabled" : ""}>${v}</button>`;
+      }
+      body = `<div class="scale" role="radiogroup" aria-labelledby="q-prompt">${b}</div>` +
+        ((q.min_label || q.max_label) ? `<div class="scale-ends"><span>${esc(q.scale_min)} = ${esc(q.min_label || "")}</span><span>${esc(q.scale_max)} = ${esc(q.max_label || "")}</span></div>` : "");
+    } else if (q.kind === "wordcloud") {
+      const n = q.max_words || 1;
+      let inputs = "";
+      for (let i = 0; i < n; i++) {
+        inputs += `<input type="text" class="word" maxlength="40" autocomplete="off" aria-label="${n > 1 ? "Word or phrase " + (i + 1) : "Your word or phrase"}" ${closed ? "disabled" : ""}>`;
+      }
+      body = `<p class="meta">${n > 1 ? "Up to " + n + " words or short phrases, one per box." : "One word or short phrase."}</p>
+        <div class="words">${inputs}</div>` + (closed ? "" : `<button class="btn" type="button" id="send">Send</button>`);
+    } else if (q.kind === "text") {
+      body = `<label class="sr-only" for="txt">Your answer</label>
+        <textarea id="txt" rows="4" maxlength="280" ${closed ? "disabled" : ""}></textarea><div class="counter" id="txt-count">0 / 280</div>` +
+        (closed ? "" : `<button class="btn" type="button" id="send">Send</button>`);
+    } else if (q.kind === "map") {
+      body = `<p class="meta">${closed ? "" : "Tap the map to drop your pin, then send it. Pinch or use + and − to zoom."}</p>
+        <div id="map" role="application" aria-label="Map: tap to place your answer"></div>` +
+        (closed ? "" : `<button class="btn" type="button" id="send" disabled>Send this spot</button>`);
+    }
+    return `<div>${head}${body}<div id="msg" role="status"></div><div class="results" id="results" hidden></div></div>`;
+  }
+
+  function setMsg(kind, text) {
+    const el = $("msg");
+    if (!el) return;
+    el.className = text ? "status " + kind : "";
+    el.textContent = text || "";
+  }
+
+  // Show what this phone has already sent (and the right answer, if shown).
+  function markMine() {
+    const q = st.question;
+    if (!q) return;
+    const mine = st.mine;
+    const correct = st.show_answer && q.correct ? q.correct : null;
+    if (q.kind === "single" || q.kind === "multi") {
+      const picked = q.kind === "multi" ? (draft || mine || []) : (mine != null ? [mine] : []);
+      document.querySelectorAll("[data-opt]").forEach((b) => {
+        const o = q.options[+b.dataset.opt];
+        b.setAttribute("aria-checked", picked.includes(o) ? "true" : "false");
+        b.classList.toggle("right", !!(correct && correct.includes(o)));
+        b.classList.toggle("wrong", !!(correct && !correct.includes(o) && picked.includes(o)));
+      });
+    } else if (q.kind === "scale") {
+      document.querySelectorAll("[data-val]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.val === mine)));
+    } else if (q.kind === "wordcloud" && mine && draft == null) {
+      document.querySelectorAll("input.word").forEach((inp, i) => { if (!inp.value) inp.value = mine[i] || ""; });
+    } else if (q.kind === "text" && mine && draft == null) {
+      if (!$("txt").value) { $("txt").value = mine; countTxt(); }
+    } else if (q.kind === "map" && map && mine && !mapMarker) {
+      placeMarker([mine.lat, mine.lng]);
+    }
+    if (q.kind === "map" && map && st.show_answer && q.answer_lat != null && !mapAnswer) {
+      mapAnswer = L.circleMarker([q.answer_lat, q.answer_lng], { radius: 11, color: "#1e7b4f", weight: 3, fillColor: "#6fd3a0", fillOpacity: 0.9 })
+        .addTo(map).bindTooltip("Right answer", { permanent: true, direction: "top" });
+    }
+
+    if (!st.accepting) {
+      let text = "Voting is closed.";
+      if (correct && (q.kind === "single" || q.kind === "multi")) {
+        const right = q.kind === "single" ? mine != null && correct.includes(mine)
+          : mine && mine.length === correct.length && mine.every((m) => correct.includes(m));
+        text = mine == null ? "Voting is closed. The right answer is marked in green." : right ? "You got it right! 🎉" : "Not this time. The right answer is marked in green.";
+        setMsg(right ? "ok" : "info", text);
+        return;
+      }
+      if (q.kind === "map" && st.show_answer && q.answer_lat != null && mine) {
+        const km = distanceKm(mine.lat, mine.lng, q.answer_lat, q.answer_lng);
+        setMsg("info", "Your pin was " + fmtDistance(km) + " from the right place.");
+        return;
+      }
+      setMsg("info", mine != null ? "Voting is closed. Your answer was sent." : text);
+    } else if (mine != null && !$("msg").textContent) {
+      setMsg("ok", "✓ Sent. You can change your answer until voting closes.");
+    }
+  }
+
+  function wireMain() {
+    const q = st.question;
+    if (!q || !st.live || st.problem) return;
+    if (q.kind === "single") {
+      document.querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => send(q.options[+b.dataset.opt])));
+    } else if (q.kind === "multi") {
+      draft = st.mine ? st.mine.slice() : [];
+      document.querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
+        const o = q.options[+b.dataset.opt];
+        draft = draft.includes(o) ? draft.filter((x) => x !== o) : draft.concat(o);
+        markMine();
+      }));
+      if ($("send")) $("send").addEventListener("click", () => {
+        if (!draft.length) { setMsg("bad", "Pick at least one."); return; }
+        send(q.options.filter((o) => draft.includes(o)));
+      });
+    } else if (q.kind === "scale") {
+      document.querySelectorAll("[data-val]").forEach((b) => b.addEventListener("click", () => send(+b.dataset.val)));
+    } else if (q.kind === "wordcloud") {
+      const inputs = Array.from(document.querySelectorAll("input.word"));
+      inputs.forEach((inp) => inp.addEventListener("input", () => { draft = true; }));
+      inputs.forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && $("send")) $("send").click(); }));
+      if ($("send")) $("send").addEventListener("click", () => {
+        const words = inputs.map((i) => i.value.trim()).filter(Boolean);
+        if (!words.length) { setMsg("bad", "Type a word first."); return; }
+        send(words);
+      });
+    } else if (q.kind === "text") {
+      $("txt").addEventListener("input", () => { draft = true; countTxt(); });
+      if ($("send")) $("send").addEventListener("click", () => {
+        const t = $("txt").value.trim();
+        if (!t) { setMsg("bad", "Type an answer first."); return; }
+        send(t);
+      });
+    } else if (q.kind === "map") {
+      initMap(q);
+      if ($("send")) $("send").addEventListener("click", () => {
+        if (!mapMarker) return;
+        const ll = mapMarker.getLatLng();
+        send({ lat: ll.lat, lng: ll.lng });
+      });
+    }
+    markMine();
+  }
+
+  function countTxt() { if ($("txt-count")) $("txt-count").textContent = $("txt").value.length + " / 280"; }
+
+  async function send(answer) {
+    const q = st.question;
+    const btns = document.querySelectorAll("#view button");
+    btns.forEach((b) => { b.disabled = true; });
+    setMsg("info", "Sending…");
+    try {
+      const saved = await rpc("live_answer", { p_code: code, p_question: q.id, p_answer: answer, p_guest: guestId() });
+      st.mine = saved;
+      draft = q.kind === "multi" ? saved.slice() : null;
+      setMsg("ok", "✓ Sent. You can change your answer until voting closes.");
+      say("Answer sent.");
+      markMine();
+    } catch (e) {
+      setMsg("bad", e.message);
+      // The question may have moved on: look again now.
+      setTimeout(check, 300);
+    } finally {
+      btns.forEach((b) => { b.disabled = false; });
+      if (q.kind === "map" && $("send")) $("send").disabled = !mapMarker;
+    }
+  }
+
+  // Results, when the instructor shows them on phones too.
+  function drawResults() {
+    const el = $("results");
+    if (!el) return;
+    const q = st.question, r = st.results;
+    if (!q || !st.show_results || !r) { el.hidden = true; el.innerHTML = ""; clearPct(); return; }
+    el.hidden = false;
+    const total = r.total || 0;
+    let html = `<h2>Results · ${total} ${total === 1 ? "answer" : "answers"}</h2>`;
+    if (q.kind === "single" || q.kind === "multi") {
+      // Shown inside the choices instead.
+      document.querySelectorAll("[data-opt]").forEach((b) => {
+        const c = r.counts[+b.dataset.opt];
+        b.querySelector(".pct").textContent = c ? Math.round(100 * c.n / Math.max(total, 1)) + "%" : "";
+      });
+    } else if (q.kind === "scale") {
+      const max = Math.max(1, ...r.counts.map((c) => c.n));
+      html += r.counts.map((c) => `<div class="bar"><span>${esc(c.label)}</span><span>${c.n}</span>
+        <div class="track"><div class="fill" style="width:${(100 * c.n / max).toFixed(1)}%"></div></div></div>`).join("") +
+        (r.mean != null ? `<p class="meta">Average: <strong>${esc(r.mean)}</strong></p>` : "");
+    } else if (q.kind === "wordcloud") {
+      const max = Math.max(1, ...r.words.map((w) => w.n));
+      html += `<div class="cloud">` + r.words.slice(0, 40).map((w) =>
+        `<span style="font-size:${(0.85 + 1.6 * w.n / max).toFixed(2)}rem">${esc(w.word)}</span>`).join("") + `</div>`;
+    } else if (q.kind === "text") {
+      html += `<div class="wall">` + r.answers.slice(0, 40).map((a) => `<div>${esc(a.text)}</div>`).join("") + `</div>`;
+    } else if (q.kind === "map") {
+      drawMapPoints(r.points || []);
+    }
+    el.innerHTML = html;
+  }
+
+  function clearPct() { document.querySelectorAll(".choice .pct").forEach((p) => { p.textContent = ""; }); }
+
+  // ---- Map questions (Leaflet, loaded only when needed) ------------------------
+  let leafletLoading = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletLoading) return leafletLoading;
+    leafletLoading = new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.css";
+      document.head.appendChild(css);
+      const s = document.createElement("script");
+      s.src = LEAFLET + "leaflet.js";
+      s.onload = resolve;
+      s.onerror = () => { leafletLoading = null; reject(new Error("Couldn't load the map.")); };
+      document.head.appendChild(s);
+    });
+    return leafletLoading;
+  }
+
+  let pointsLayer = null;
+  async function initMap(q) {
+    try { await loadLeaflet(); } catch (e) { setMsg("bad", e.message + " Check your connection and reload."); return; }
+    if (!$("map") || (st.question && st.question.id !== q.id)) return;
+    map = L.map("map", { worldCopyJump: true }).setView([q.map_lat, q.map_lng], q.map_zoom || 2);
+    L.tileLayer(TILES, { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map);
+    if (st.accepting) {
+      map.on("click", (e) => {
+        placeMarker([e.latlng.lat, e.latlng.lng]);
+        draft = true;
+        if ($("send")) $("send").disabled = false;
+        setMsg("", "");
+      });
+    }
+    markMine();
+    drawResults();
+  }
+
+  function placeMarker(ll) {
+    if (!map) return;
+    if (mapMarker) mapMarker.setLatLng(ll);
+    else mapMarker = L.circleMarker(ll, { radius: 10, color: "#13294B", weight: 3, fillColor: "#4B9CD3", fillOpacity: 0.95 }).addTo(map).bindTooltip("Your pin");
+  }
+
+  function drawMapPoints(points) {
+    if (!map) return;
+    if (pointsLayer) pointsLayer.remove();
+    pointsLayer = L.layerGroup(points.map((p) => L.circleMarker([p.lat, p.lng],
+      { radius: 5, color: "#1F5F8B", weight: 1, fillColor: "#4B9CD3", fillOpacity: 0.5, interactive: false }))).addTo(map);
+    if (mapMarker) mapMarker.bringToFront();
+  }
+
+  function destroyMap() {
+    if (map) { map.remove(); }
+    map = null; mapMarker = null; mapAnswer = null; pointsLayer = null;
+  }
+
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const R = 6371, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function fmtDistance(km) {
+    if (km < 1) return Math.round(km * 1000) + " m (" + Math.round(km * 3280.84) + " ft)";
+    return (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()) + " km (" + (km * 0.621371 < 10 ? (km * 0.621371).toFixed(1) : Math.round(km * 0.621371).toLocaleString()) + " mi)";
+  }
+
+  // ---- Start --------------------------------------------------------------------
+  async function start() {
+    if (!window.supabase || !window.supabase.createClient) {
+      $("join").hidden = false;
+      $("join-msg").hidden = false;
+      $("join-msg").textContent = "Couldn't load the poll. Check your connection and reload.";
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && session.user && session.user.email) $("footer-who").textContent = "Signed in as " + session.user.email + " · ";
+    } catch (_) { /* not signed in */ }
+    const params = new URLSearchParams(location.search);
+    const fromLink = cleanCode(params.get("c") || location.hash.slice(1));
+    if (fromLink) {
+      // Keep the address short and code-free once joined (no ?c= in history).
+      history.replaceState(null, "", location.pathname);
+      join(fromLink);
+    } else if (store.get(CODE_KEY)) {
+      join(store.get(CODE_KEY));
+    } else {
+      showJoin();
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
