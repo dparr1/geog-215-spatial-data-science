@@ -84,6 +84,9 @@ book:
         - chapters/location-coordinate-systems.qmd
         - chapters/location-coordinate-systems-exercise.qmd
         - chapters/location-coordinate-systems-quiz.qmd
+        # Drag countries around and watch projections distort them
+        # (assets/projection-playground/). geog215.org only, not the PDF.
+        - chapters/projection-playground.qmd
         - chapters/census-data-apis.qmd
         - chapters/census-data-apis-exercise.qmd
         - chapters/census-data-apis-quiz.qmd
