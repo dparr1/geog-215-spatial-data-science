@@ -35,6 +35,7 @@ book:
         - schedule.qmd
         - checklist.qmd
         - progress.qmd
+        - my-tokens.qmd
         - office-hours.qmd
         - puzzle.qmd
         - policies.qmd

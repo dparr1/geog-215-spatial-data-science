@@ -357,6 +357,7 @@
 
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="students" aria-selected="true">Students</button>
+      <button role="tab" data-tab="tokens" aria-selected="false">Tokens<span class="count" id="tokens-count" hidden></span></button>
       <button role="tab" data-tab="consent" aria-selected="false">Consent<span class="count" id="consent-count" hidden></span></button>
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
       <button role="tab" data-tab="tutor" aria-selected="false">Tutor<span class="count" id="tutor-count" hidden></span></button>
@@ -1024,6 +1025,178 @@
       </div>
     </div>
 
+    <!-- Tokens (section 24 of setup.sql) -->
+    <div class="panel" data-panel="tokens" hidden>
+      <p class="hint">Each student's token balance: the tokens everyone starts with, plus what they earn, minus what they
+        spend. Give or take tokens below (for one student or everyone you check), or import a spreadsheet. Students see
+        their own balance and its history on the site's <strong>My Tokens</strong> page once you turn that on, and
+        never anyone else's.</p>
+      <p class="msg" id="tok-msg"></p>
+      <div id="tok-main">
+        <div class="stats" id="tok-stats"></div>
+
+        <div class="toolbar">
+          <div>
+            <label for="tok-start">Everyone starts with</label>
+            <input id="tok-start" type="number" min="-100" max="100" step="1" style="width:7em">
+          </div>
+          <div>
+            <label for="tok-visible">Students can see their balance</label>
+            <select id="tok-visible">
+              <option value="false">No, not yet (My Tokens says to check Canvas)</option>
+              <option value="true">Yes, on the My Tokens page</option>
+            </select>
+          </div>
+          <div class="toolbar-action">
+            <button class="btn secondary" type="button" id="tok-settings-save">Save</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Give or take tokens</h3>
+        <p class="hint">Check students in the table below (or use the checkbox in its heading for everyone shown), then
+          pick a reason. <strong>Set balance to</strong> makes each checked student's balance that number, whatever it
+          was.</p>
+        <form id="tok-form" class="toolbar" autocomplete="off">
+          <div>
+            <label for="tok-preset">Reason</label>
+            <select id="tok-preset"></select>
+          </div>
+          <div style="flex:0 1 9em">
+            <label for="tok-mode">How</label>
+            <select id="tok-mode">
+              <option value="add">Change by</option>
+              <option value="set">Set balance to</option>
+            </select>
+          </div>
+          <div style="flex:0 1 7em">
+            <label for="tok-amount">Tokens</label>
+            <input id="tok-amount" type="number" min="-1000" max="1000" step="1" required>
+          </div>
+          <div>
+            <label for="tok-reason">Note students see</label>
+            <input id="tok-reason" maxlength="300" placeholder="e.g. Project 1 Excellent">
+          </div>
+          <div style="flex:0 1 11em">
+            <label for="tok-date">Date</label>
+            <input id="tok-date" type="date">
+          </div>
+          <div class="toolbar-action">
+            <button class="btn" type="submit" id="tok-apply">Apply to checked students</button>
+          </div>
+        </form>
+
+        <h3 class="section-title">Import from a spreadsheet</h3>
+        <p class="hint">A CSV or Excel (.xlsx) file, such as a Canvas gradebook export or a Google Sheet downloaded as
+          CSV or .xlsx, or cells copied from a spreadsheet and pasted below. It needs a column that names each student
+          (email, name, onyen or whatever is in the Group column) and a column of tokens. Pick the term at the top
+          first. You see every row before anything changes, and you can undo an import.</p>
+        <div class="toolbar">
+          <div>
+            <label for="tok-file">Spreadsheet file</label>
+            <input id="tok-file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          </div>
+        </div>
+        <details id="tok-paste-box">
+          <summary>Or paste cells from a spreadsheet</summary>
+          <label for="tok-paste" style="margin-top:8px">Cells, with the heading row first</label>
+          <textarea id="tok-paste" style="min-height:110px" spellcheck="false"
+            placeholder="Student&#9;Tokens&#10;Adams, Amy&#9;3&#10;Brown, Bob&#9;-1"></textarea>
+          <div class="row-gap"><button class="btn secondary" type="button" id="tok-paste-read">Read pasted cells</button></div>
+        </details>
+
+        <div id="tok-import" hidden>
+          <div class="toolbar" style="margin-top:12px">
+            <div>
+              <label for="tok-col-who">Column that names the student</label>
+              <select id="tok-col-who"></select>
+            </div>
+            <div>
+              <label for="tok-col-val">Column of tokens</label>
+              <select id="tok-col-val"></select>
+            </div>
+            <div>
+              <label for="tok-imp-mode">The numbers are</label>
+              <select id="tok-imp-mode">
+                <option value="set">Each student's balance (set it)</option>
+                <option value="add">Changes to add (+2, -3)</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div>
+              <label for="tok-col-reason">Note column (optional)</label>
+              <select id="tok-col-reason"></select>
+            </div>
+            <div>
+              <label for="tok-col-date">Date column (optional)</label>
+              <select id="tok-col-date"></select>
+            </div>
+            <div>
+              <label for="tok-imp-reason">Note for rows without one</label>
+              <input id="tok-imp-reason" maxlength="300">
+            </div>
+          </div>
+          <div class="stats" id="tok-imp-stats"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="num" data-nosort>Row</th><th data-nosort>In the spreadsheet</th><th data-nosort>Student</th>
+                <th class="num" data-nosort>Number</th><th class="num" data-nosort>Now</th><th class="num" data-nosort>After</th>
+                <th data-nosort>Note</th><th data-nosort>Status</th></tr></thead>
+              <tbody id="tok-imp-body"></tbody>
+            </table>
+          </div>
+          <div class="row-gap">
+            <button class="btn" type="button" id="tok-imp-apply">Import</button>
+            <button class="btn secondary" type="button" id="tok-imp-cancel">Cancel</button>
+          </div>
+        </div>
+        <div id="tok-imports"></div>
+
+        <h3 class="section-title">Balances</h3>
+        <div class="toolbar">
+          <div>
+            <label for="tok-search">Search</label>
+            <input id="tok-search" type="search" placeholder="Name, email or group">
+          </div>
+          <div>
+            <label for="tok-filter">Show</label>
+            <select id="tok-filter">
+              <option value="">Everyone</option>
+              <option value="neg">Negative balance</option>
+              <option value="zero">Zero</option>
+              <option value="pos">Above zero</option>
+            </select>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="tok-csv">Export to CSV</button>
+            <button class="btn secondary" type="button" id="tok-xlsx">Export to Excel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th data-nosort><input type="checkbox" id="tok-check-all" aria-label="Check every student shown" style="width:auto"></th>
+              <th>Name</th><th>Email</th><th>Group</th><th>Term</th>
+              <th class="num">Earned</th><th class="num">Spent</th><th class="num">Balance</th><th>Last change</th>
+              <th data-nosort></th>
+            </tr></thead>
+            <tbody id="tok-body"></tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title" id="tok-hist-title">Recent changes</h3>
+        <div class="row-gap" id="tok-hist-actions" hidden>
+          <button class="btn secondary small" type="button" id="tok-hist-all">Show everyone's changes</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Student</th><th class="num">Change</th><th>Note</th><th>How</th><th>By</th><th data-nosort></th></tr></thead>
+            <tbody id="tok-hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Course tutor (section 16 of setup.sql; supabase/functions/tutor/) -->
     <div class="panel" data-panel="tutor" hidden>
       <p class="hint">The <strong>Ask Rastie</strong> chat on the textbook pages. It answers with Claude Haiku from
@@ -1323,7 +1496,7 @@
     $("who").textContent = "Signed in as " + session.user.email;
     show("dashboard");
     // geog215.org/admin/#exercises (the link on a hidden exercise page).
-    if (location.hash === "#exercises") selectTab("exercises");
+    if (location.hash === "#exercises" || location.hash === "#tokens") selectTab(location.hash.slice(1));
     try {
       await loadCourses();
     } catch (e) {
@@ -1399,6 +1572,7 @@
     loadKeys().catch((e) => keysMsg("Couldn't list the keys: " + e.message, true));
     loadDemo();
     loadExercises();
+    loadTokens();
     loadTutor();
     loadStuck();
     try {
@@ -4353,6 +4527,681 @@
     });
   }
 
+  // ---- Tokens (section 24 of setup.sql) ------------------------------------
+  // Balances are the course's starting tokens plus every change. Changes come
+  // from the form (checked students), or from a spreadsheet import that is
+  // previewed here first and sent as one admin_add_tokens call.
+  const tok = {
+    rows: [], entries: [], settings: null, error: "",
+    checked: new Set(), historyFor: "",
+    sheet: null,       // { name, head: [...], rows: [[...]] } while importing
+    preview: [],       // one per spreadsheet row
+    picks: {},         // spreadsheet row index -> roster code picked by hand
+  };
+  const TOKEN_PRESETS = [
+    ["", "", "Pick a reason, or type one"],
+    ["Excellent project", 1],
+    ["Took part in class", 1],
+    ["Went above and beyond", 1],
+    ["University Approved Absence", 3],
+    ["Late work, days 5 to 7", -2],
+    ["Late work, days 8 to 10", -4],
+    ["Late work, days 11 to 13", -8],
+    ["Resubmission", -2],
+    ["Replaced an absence", -3],
+  ];
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s"));
+  const signed = (n) => (n > 0 ? "+" + n : String(n));
+  const todayEastern = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+
+  function tokMsg(text, isError) {
+    $("tok-msg").className = isError ? "msg error" : "msg";
+    $("tok-msg").textContent = text || "";
+  }
+
+  async function loadTokens() {
+    if (!scope.course) return;
+    try {
+      const [rows, entries, settings] = await Promise.all([
+        rpc("admin_tokens", scopeArgs()),
+        rpc("admin_token_entries", scopeArgs()),
+        rpc("admin_token_settings", { p_course: scope.course }),
+      ]);
+      tok.rows = (rows || []).filter((r) => r.course === scope.course);
+      tok.entries = entries || [];
+      tok.settings = settings || { start_tokens: 1, show_students: false };
+      if (tok.error) tokMsg("");   // setup was run since the last load
+      tok.error = "";
+    } catch (e) {
+      tok.rows = []; tok.entries = []; tok.settings = null;
+      tok.error = /admin_tokens|admin_token_/.test(e.message)
+        ? "Tokens aren't set up yet. Run section 24 of supabase/setup.sql (GEOG 215 repo) in the Supabase SQL Editor."
+        : "Couldn't load tokens: " + e.message;
+      tokMsg(tok.error, true);
+    }
+    const codes = new Set(tok.rows.map((r) => r.code));
+    [...tok.checked].forEach((c) => { if (!codes.has(c)) tok.checked.delete(c); });
+    if (tok.historyFor && !codes.has(tok.historyFor)) tok.historyFor = "";
+    renderTokens();
+    if (tok.sheet) buildPreview();
+  }
+
+  function renderTokens() {
+    $("tok-main").hidden = !!tok.error;
+    const s = tok.settings || { start_tokens: 1, show_students: false };
+    if (document.activeElement !== $("tok-start")) $("tok-start").value = s.start_tokens;
+    $("tok-visible").value = String(!!s.show_students);
+    const neg = tok.rows.filter((r) => r.balance < 0).length;
+    $("tokens-count").hidden = !neg;
+    $("tokens-count").textContent = neg ? String(neg) : "";
+    $("tokens-count").title = plural(neg, "student") + " below zero";
+    const n = tok.rows.length;
+    const total = tok.rows.reduce((a, r) => a + r.balance, 0);
+    const stat = (v, l) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`;
+    $("tok-stats").innerHTML = [
+      stat(n, "Students"),
+      stat(n ? (total / n).toFixed(1) : "–", "Average balance"),
+      stat(neg, "Below zero"),
+      stat(tok.rows.reduce((a, r) => a + Number(r.earned), 0), "Tokens earned"),
+      stat(tok.rows.reduce((a, r) => a + Number(r.spent), 0), "Tokens spent"),
+      stat(s.show_students ? "Yes" : "No", "Students can see it"),
+    ].join("");
+    renderTokenTable();
+    renderTokenHistory();
+    renderImports();
+  }
+
+  function tokenRowsShown() {
+    const q = $("tok-search").value.trim().toLowerCase();
+    const f = $("tok-filter").value;
+    return tok.rows.filter((r) =>
+      (!q || [r.student_name, r.email, r.note].some((v) => (v || "").toLowerCase().includes(q))) &&
+      (!f || (f === "neg" ? r.balance < 0 : f === "zero" ? r.balance === 0 : r.balance > 0)));
+  }
+
+  function renderTokenTable() {
+    const rows = tokenRowsShown();
+    $("tok-body").innerHTML = rows.length ? rows.map((r) => `<tr class="${r.active ? "" : "muted"}">
+      <td><input type="checkbox" data-tokcheck="${esc(r.code)}" style="width:auto" ${tok.checked.has(r.code) ? "checked" : ""}
+        aria-label="Check ${esc(r.student_name)}"></td>
+      <td><button class="linkish" type="button" data-tokhist="${esc(r.code)}">${esc(r.student_name)}</button></td>
+      <td>${esc(r.email || "")}</td>
+      <td>${esc(r.note || "")}</td>
+      <td>${esc(r.term)}</td>
+      <td class="num">${Number(r.earned)}</td>
+      <td class="num">${Number(r.spent)}</td>
+      <td class="num"><strong${r.balance < 0 ? ' style="color:var(--danger)"' : ""}>${r.balance}</strong></td>
+      <td>${r.last_change ? when(r.last_change) : ""}</td>
+      <td class="actions"><button class="btn secondary small" type="button" data-tokhist="${esc(r.code)}">History</button></td>
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">${tok.rows.length ? "Nobody matches." : "No students on the roster for this course and term."}</td></tr>`;
+    const shown = rows.map((r) => r.code);
+    const nChecked = shown.filter((c) => tok.checked.has(c)).length;
+    $("tok-check-all").checked = !!shown.length && nChecked === shown.length;
+    $("tok-check-all").indeterminate = nChecked > 0 && nChecked < shown.length;
+    $("tok-apply").textContent = tok.checked.size
+      ? "Apply to " + plural(tok.checked.size, "checked student")
+      : "Apply to checked students";
+  }
+
+  function renderTokenHistory() {
+    const r = tok.historyFor && tok.rows.find((x) => x.code === tok.historyFor);
+    const list = r ? tok.entries.filter((e) => e.code === r.code) : tok.entries.slice(0, 300);
+    $("tok-hist-title").textContent = r
+      ? `${r.student_name}: ${plural(r.balance, "token")} (started with ${r.start_tokens})`
+      : "Recent changes";
+    $("tok-hist-actions").hidden = !r;
+    $("tok-hist-body").innerHTML = list.length ? list.map((e) => `<tr>
+      <td>${esc(e.entry_date)}</td>
+      <td>${esc(e.student_name)}</td>
+      <td class="num"><strong>${esc(signed(e.delta))}</strong></td>
+      <td class="wrap">${esc(e.reason)}</td>
+      <td>${e.source === "import" ? "Import" + (e.import_name ? ": " + esc(e.import_name) : "") : "By hand"}</td>
+      <td>${esc(e.created_by || "")} <small>${when(e.created_at)}</small></td>
+      <td class="actions"><button class="btn danger small" type="button" data-tokdel="${e.id}">Delete</button></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">${r ? "No changes yet: " + esc(r.student_name) + " has the starting tokens." : "No changes yet."}</td></tr>`;
+  }
+
+  // Imports still in the list of changes, newest first, each with Undo.
+  function renderImports() {
+    const by = new Map();
+    tok.entries.forEach((e) => {
+      if (!e.import_id) return;
+      const g = by.get(e.import_id) || { id: e.import_id, name: e.import_name, at: e.created_at, n: 0 };
+      g.n++;
+      by.set(e.import_id, g);
+    });
+    const list = [...by.values()].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5);
+    $("tok-imports").innerHTML = list.length ? `<p class="hint" style="margin-top:12px">Recent imports:</p>` + list.map((g) =>
+      `<div class="row-gap" style="margin:4px 0;align-items:center">${esc(g.name || "Import")} · ${plural(g.n, "change")} · ${when(g.at)}
+        <button class="btn danger small" type="button" data-tokundo="${esc(g.id)}">Undo import</button></div>`).join("") : "";
+  }
+
+  async function saveTokenSettings() {
+    const start = Number($("tok-start").value);
+    if (!Number.isInteger(start) || start < -100 || start > 100) {
+      tokMsg("Starting tokens must be a whole number from -100 to 100.", true);
+      return;
+    }
+    const show = $("tok-visible").value === "true";
+    const was = tok.settings || {};
+    if (show && !was.show_students &&
+        !confirm("Show every student their token balance and its history on the My Tokens page?")) return;
+    $("tok-settings-save").disabled = true;
+    try {
+      tok.settings = await rpc("admin_set_token_settings",
+        { p_course: scope.course, p_start_tokens: start, p_show_students: show });
+      tokMsg(show ? "Saved. Students can see their balance on My Tokens." : "Saved. Students can't see their balance yet.");
+    } catch (e) {
+      tokMsg("Couldn't save: " + e.message, true);
+    }
+    $("tok-settings-save").disabled = false;
+    await loadTokens();
+  }
+
+  async function applyTokenForm(event) {
+    event.preventDefault();
+    const codes = tok.rows.filter((r) => tok.checked.has(r.code)).map((r) => r.code);
+    const mode = $("tok-mode").value;
+    const amount = Number($("tok-amount").value);
+    const reason = $("tok-reason").value.trim();
+    const date = $("tok-date").value || todayEastern();
+    if (!codes.length) { tokMsg("Check at least one student in the Balances table first.", true); return; }
+    if ($("tok-amount").value === "" || !Number.isInteger(amount) || Math.abs(amount) > 1000) {
+      tokMsg("Tokens must be a whole number (use a minus sign to take tokens away).", true); return;
+    }
+    if (mode === "add" && amount === 0) { tokMsg("A change of 0 tokens does nothing.", true); return; }
+    const what = mode === "set" ? `set the balance to ${amount} for` : `${amount > 0 ? "give" : "take"} ${plural(Math.abs(amount), "token")} ${amount > 0 ? "to" : "from"}`;
+    if (codes.length > 1 && !confirm(`${what[0].toUpperCase() + what.slice(1)} ${plural(codes.length, "student")}?`)) return;
+    $("tok-apply").disabled = true;
+    try {
+      const res = await rpc("admin_add_tokens", {
+        p_course: scope.course, p_mode: mode,
+        p_rows: codes.map((code) => ({ code, value: amount, reason, date })),
+        p_reason: reason || null,
+      });
+      tokMsg(`Done: ${plural(res.added, "change")} saved` + (res.unchanged ? `, ${res.unchanged} already at that balance.` : "."));
+      tok.checked.clear();
+      $("tok-amount").value = ""; $("tok-reason").value = ""; $("tok-preset").value = "";
+    } catch (e) {
+      tokMsg("Couldn't save: " + e.message, true);
+    }
+    $("tok-apply").disabled = false;
+    await loadTokens();
+  }
+
+  async function deleteTokenEntry(id) {
+    const e = tok.entries.find((x) => String(x.id) === String(id));
+    if (!e || !confirm(`Delete ${signed(e.delta)} for ${e.student_name} (${e.reason || "no note"})? Their balance changes back.`)) return;
+    try {
+      await rpc("admin_delete_token_entry", { p_id: e.id });
+      tokMsg("Deleted.");
+    } catch (err) {
+      tokMsg("Couldn't delete: " + err.message, true);
+    }
+    await loadTokens();
+  }
+
+  async function undoTokenImport(id) {
+    const n = tok.entries.filter((e) => e.import_id === id).length;
+    if (!confirm(`Undo this import? Its ${plural(n, "change")} will be deleted.`)) return;
+    try {
+      const removed = await rpc("admin_undo_token_import", { p_import_id: id });
+      tokMsg(`Import undone: ${plural(removed, "change")} deleted.`);
+    } catch (e) {
+      tokMsg("Couldn't undo: " + e.message, true);
+    }
+    await loadTokens();
+  }
+
+  function exportTokens(kind) {
+    const head = ["Name", "Email", "Group", "Term", "Starting tokens", "Earned", "Spent", "Balance"];
+    const rows = tokenRowsShown().map((r) => [r.student_name, r.email || "", r.note || "", r.term,
+      r.start_tokens, Number(r.earned), Number(r.spent), r.balance]);
+    const base = `${scope.course}-tokens-${(scope.term || "all-terms").replace(/\s+/g, "-").toLowerCase()}`;
+    const blob = kind === "csv"
+      ? new Blob(["\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" })
+      : xlsxBlob([{ name: "Tokens", rows: [head, ...rows], widths: [26, 28, 14, 14, 10, 10, 10, 10] }]);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = base + (kind === "csv" ? ".csv" : ".xlsx");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner(`Downloaded ${plural(rows.length, "student")}.`);
+  }
+
+  // ---- Reading spreadsheets ----
+  // CSV / TSV / pasted cells: quoted fields, "" escapes, line breaks in quotes.
+  function parseDelimited(text) {
+    text = text.replace(/^\ufeff/, "");
+    const first = text.split(/\r?\n/, 1)[0] || "";
+    const count = (ch) => first.split(ch).length - 1;
+    const delim = count("\t") > 0 ? "\t" : count(";") > count(",") ? ";" : ",";
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === "") q = true;
+      else if (c === delim) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // .xlsx: a zip of XML files. Read the zip's directory, inflate the parts we
+  // need with the browser's DecompressionStream, and take the first sheet.
+  async function readXlsx(buf) {
+    const bytes = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("this isn't an .xlsx file. Save it as .xlsx or CSV and try again.");
+    const files = new Map();
+    let p = dv.getUint32(eocd + 16, true);
+    const total = dv.getUint16(eocd + 10, true);
+    const dec = new TextDecoder();
+    for (let k = 0; k < total; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true), extra = dv.getUint16(p + 30, true), comment = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      files.set(name, { method, size, local });
+      p += 46 + nameLen + extra + comment;
+    }
+    async function text(name) {
+      const f = files.get(name);
+      if (!f) return null;
+      const start = f.local + 30 + dv.getUint16(f.local + 26, true) + dv.getUint16(f.local + 28, true);
+      const data = bytes.subarray(start, start + f.size);
+      if (f.method === 0) return dec.decode(data);
+      if (f.method !== 8) throw new Error("this .xlsx file uses a compression the page can't read.");
+      if (typeof DecompressionStream === "undefined") throw new Error("this browser can't open .xlsx files. Save the sheet as CSV instead.");
+      const out = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(out).text();
+    }
+    const xml = (s) => new DOMParser().parseFromString(s, "application/xml");
+    const kids = (el, tag) => [...el.getElementsByTagName("*")].filter((n) => n.localName === tag);
+    // The first sheet in the workbook's order.
+    let sheetPath = "xl/worksheets/sheet1.xml";
+    const wb = await text("xl/workbook.xml"), rels = await text("xl/_rels/workbook.xml.rels");
+    if (wb && rels) {
+      const sheet = kids(xml(wb), "sheet")[0];
+      const rid = sheet && [...sheet.attributes].find((a) => a.localName === "id" && /relationships/.test(a.namespaceURI || a.name));
+      const rel = rid && kids(xml(rels), "Relationship").find((r) => r.getAttribute("Id") === rid.value);
+      if (rel) {
+        const t = rel.getAttribute("Target");
+        sheetPath = t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, "");
+      }
+    }
+    const sheetXml = await text(sheetPath);
+    if (!sheetXml) throw new Error("couldn't find a sheet in this file.");
+    const sstXml = await text("xl/sharedStrings.xml");
+    const strings = sstXml ? kids(xml(sstXml), "si").map((si) => kids(si, "t").map((t) => t.textContent).join("")) : [];
+    const colIndex = (ref) => {
+      const m = /^([A-Z]+)/.exec(ref || "");
+      if (!m) return -1;
+      return [...m[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    };
+    const rows = [];
+    kids(xml(sheetXml), "row").forEach((rowEl) => {
+      const r = Number(rowEl.getAttribute("r")) - 1;
+      const row = [];
+      let next = 0;
+      kids(rowEl, "c").forEach((c) => {
+        const ci = c.getAttribute("r") ? colIndex(c.getAttribute("r")) : next;
+        next = ci + 1;
+        const type = c.getAttribute("t");
+        const v = kids(c, "v")[0], is = kids(c, "is")[0];
+        let val = "";
+        if (type === "s") val = strings[Number(v && v.textContent)] ?? "";
+        else if (type === "inlineStr") val = is ? kids(is, "t").map((t) => t.textContent).join("") : "";
+        else if (type === "b") val = v && v.textContent === "1" ? "TRUE" : "FALSE";
+        else val = v ? v.textContent : "";
+        row[ci] = val;
+      });
+      rows[r >= 0 ? r : rows.length] = [...row].map((x) => x ?? "");
+    });
+    return [...rows].map((r) => r || []);
+  }
+
+  // Excel stores dates as days since 1899-12-30.
+  function cellDate(v) {
+    const t = String(v || "").trim();
+    if (!t) return "";
+    if (/^\d{5}(\.\d+)?$/.test(t)) {
+      const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * DAY);
+      return d.toISOString().slice(0, 10);
+    }
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(t);
+    if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+    return "";
+  }
+
+  // "5", "5.00", "+2", "−3" (Unicode minus), "(3)" -> numbers; else null.
+  function cellNumber(v) {
+    let t = String(v ?? "").trim().replace(/[\u2212\u2013]/g, "-").replace(/,/g, "");
+    if (!t) return null;
+    const paren = /^\((.*)\)$/.exec(t);
+    if (paren) t = "-" + paren[1];
+    if (!/^[+-]?\d+(\.\d+)?$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  // ---- Matching spreadsheet rows to students ----
+  const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+  // "Brown, Bob Lee" -> "Bob Lee Brown"
+  const displayOrder = (s) => { const i = String(s).indexOf(","); return i < 0 ? String(s) : s.slice(i + 1) + " " + s.slice(0, i); };
+  function nameKeys(name) {
+    const w = words(displayOrder(name));
+    if (!w.length) return [];
+    const keys = ["n:" + [...w].sort().join(" ")];
+    if (w.length > 2) keys.push("fl:" + w[0] + " " + w[w.length - 1]);
+    return keys;
+  }
+
+  function tokenIndex() {
+    const idx = new Map();
+    const add = (k, code) => { if (!k) return; const s = idx.get(k) || new Set(); s.add(code); idx.set(k, s); };
+    tok.rows.forEach((r) => {
+      const email = fold(r.email);
+      if (email) { add("e:" + email, r.code); add("id:" + email.split("@")[0], r.code); }
+      words(r.note).forEach((w) => add("id:" + w, r.code));
+      nameKeys(r.student_name).forEach((k) => add(k, r.code));
+      const w = words(r.student_name);
+      if (w.length > 2) add("fl:" + w[0] + " " + w[w.length - 1], r.code);
+    });
+    return idx;
+  }
+
+  // The roster codes a spreadsheet cell could mean.
+  function matchCell(idx, v) {
+    const t = fold(v);
+    if (!t) return [];
+    const tries = [];
+    if (t.includes("@")) tries.push("e:" + t, "id:" + t.split("@")[0]);
+    else {
+      if (/^[a-z0-9._-]+$/.test(t)) tries.push("id:" + t);
+      tries.push(...nameKeys(v));
+    }
+    for (const k of tries) {
+      const s = idx.get(k);
+      if (s && s.size) return [...s];
+    }
+    return [];
+  }
+
+  const skipRow = (cell) => /^\s*$|points possible|^\s*test student\s*$|^\s*student,\s*test\s*$/i.test(String(cell || ""));
+
+  function guessColumns() {
+    const { head, rows } = tok.sheet;
+    const idx = tokenIndex();
+    const ncol = Math.max(head.length, ...rows.map((r) => r.length));
+    let who = 0, best = -1;
+    for (let c = 0; c < ncol; c++) {
+      const n = rows.filter((r) => matchCell(idx, r[c]).length === 1).length;
+      if (n > best) { best = n; who = c; }
+    }
+    const h = (c) => String(head[c] || "");
+    const numericShare = (c) => {
+      const vals = rows.filter((r) => !skipRow(r[who])).map((r) => r[c]).filter((v) => String(v ?? "").trim() !== "");
+      return vals.length ? vals.filter((v) => Number.isFinite(cellNumber(v))).length / vals.length : 0;
+    };
+    const cols = [...Array(ncol).keys()].filter((c) => c !== who);
+    let val = cols.find((c) => /token/i.test(h(c)) && numericShare(c) > 0.5);
+    if (val == null) val = cols.find((c) => /balance|change|amount/i.test(h(c)) && numericShare(c) > 0.5);
+    if (val == null) val = [...cols].reverse().find((c) => numericShare(c) > 0.8 && !/(^|\b)(id|sis|pid)\b/i.test(h(c)));
+    const reason = cols.find((c) => c !== val && /reason|note|comment|why|description/i.test(h(c)));
+    const date = cols.find((c) => c !== val && /date|when/i.test(h(c)));
+    const mode = /change|delta|add|earn|spent|\+/i.test(h(val)) ? "add" : "set";
+    return { who, val: val ?? -1, reason: reason ?? -1, date: date ?? -1, mode };
+  }
+
+  function fillColumnPickers(g) {
+    const { head } = tok.sheet;
+    const ncol = Math.max(head.length, ...tok.sheet.rows.map((r) => r.length));
+    const opts = [...Array(ncol).keys()].map((c) => [String(c), (head[c] && String(head[c]).trim()) || "Column " + (c + 1)]);
+    const fill = (id, v, none) => {
+      $(id).innerHTML = (none ? `<option value="-1">${esc(none)}</option>` : "") +
+        opts.map(([c, l]) => `<option value="${c}">${esc(l)}</option>`).join("");
+      $(id).value = String(v);
+    };
+    fill("tok-col-who", g.who);
+    fill("tok-col-val", g.val, g.val < 0 ? "Pick the column of tokens" : null);
+    fill("tok-col-reason", g.reason, "None");
+    fill("tok-col-date", g.date, "None (today)");
+    $("tok-imp-mode").value = g.mode;
+  }
+
+  async function startImport(name, grid) {
+    grid = grid.filter((r) => r.some((v) => String(v ?? "").trim() !== ""));
+    if (grid.length < 2) { tokMsg("The spreadsheet needs a heading row and at least one student.", true); return; }
+    if (!scope.term) { tokMsg("Pick a term at the top of the page first, so each row matches one enrollment.", true); return; }
+    if (!tok.rows.length) { tokMsg("There are no students on the roster for this course and term to match.", true); return; }
+    tok.sheet = { name, head: grid[0].map((v) => String(v ?? "")), rows: grid.slice(1).map((r) => r.map((v) => String(v ?? ""))) };
+    tok.picks = {};
+    fillColumnPickers(guessColumns());
+    $("tok-imp-reason").value = "";
+    $("tok-import").hidden = false;
+    tokMsg("");
+    buildPreview();
+    $("tok-import").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function buildPreview() {
+    const s = tok.sheet;
+    if (!s) return;
+    const col = (id) => Number($(id).value);
+    const who = col("tok-col-who"), val = col("tok-col-val"), rc = col("tok-col-reason"), dc = col("tok-col-date");
+    const mode = $("tok-imp-mode").value;
+    const idx = tokenIndex();
+    const byCode = new Map(tok.rows.map((r) => [r.code, r]));
+    const seen = new Map();
+    const plannedAdd = new Map();
+    tok.preview = s.rows.map((r, i) => {
+      const p = { i, sheetRow: i + 2, label: r[who] || "", status: "", ok: false };
+      if (skipRow(r[who])) { p.status = "skip"; return p; }
+      const codes = tok.picks[i] != null ? (tok.picks[i] ? [tok.picks[i]] : []) : matchCell(idx, r[who]);
+      p.options = codes.length > 1 ? codes : null;
+      p.code = codes.length === 1 ? codes[0] : "";
+      p.raw = val >= 0 ? r[val] : "";
+      p.num = val >= 0 ? cellNumber(r[val]) : null;
+      p.reason = rc >= 0 ? String(r[rc] || "").trim().slice(0, 300) : "";
+      p.date = dc >= 0 ? cellDate(r[dc]) : "";
+      if (!p.code) { p.status = codes.length > 1 ? "ambiguous" : "nomatch"; return p; }
+      if (p.num == null) { p.status = "blank"; return p; }
+      if (!Number.isInteger(p.num) || Math.abs(p.num) > 1000) { p.status = "badnum"; return p; }
+      const st = byCode.get(p.code);
+      if (mode === "set") {
+        if (seen.has(p.code)) { p.status = "dup"; return p; }
+        seen.set(p.code, i);
+        p.now = st.balance; p.after = p.num;
+      } else {
+        const before = st.balance + (plannedAdd.get(p.code) || 0);
+        if (p.num === 0) { p.status = "same"; p.now = before; p.after = before; return p; }
+        plannedAdd.set(p.code, (plannedAdd.get(p.code) || 0) + p.num);
+        p.now = before; p.after = before + p.num;
+      }
+      p.status = p.after === p.now ? "same" : "ok";
+      p.ok = p.status === "ok";
+      return p;
+    });
+    renderPreview();
+  }
+
+  const PREVIEW_STATUS = {
+    ok: ['<span class="badge ok">Will change</span>', ""],
+    same: ['<span class="badge neutral">No change</span>', ""],
+    skip: ['<span class="badge neutral">Skipped</span>', ""],
+    nomatch: ['<span class="badge warn">No match: pick the student</span>', ""],
+    ambiguous: ['<span class="badge warn">More than one match: pick</span>', ""],
+    blank: ['<span class="badge neutral">No number, skipped</span>', ""],
+    badnum: ['<span class="badge danger">Not a whole number</span>', ""],
+    dup: ['<span class="badge danger">Student is in the sheet twice; only the first counts</span>', ""],
+  };
+
+  function renderPreview() {
+    const list = tok.preview.filter((p) => p.status !== "skip");
+    const byCode = new Map(tok.rows.map((r) => [r.code, r]));
+    const rosterOpts = (sel) => `<option value="">Pick a student…</option>` +
+      ([...tok.rows].sort((a, b) => a.student_name.localeCompare(b.student_name)))
+        .map((r) => `<option value="${esc(r.code)}" ${r.code === sel ? "selected" : ""}>${esc(r.student_name)}${r.email ? " (" + esc(r.email) + ")" : ""}</option>`).join("");
+    const mode = $("tok-imp-mode").value;
+    const fallback = $("tok-imp-reason").value.trim() || defaultImportReason();
+    $("tok-imp-body").innerHTML = list.length ? list.map((p) => {
+      const st = p.code && byCode.get(p.code);
+      const pickable = p.status === "nomatch" || p.status === "ambiguous" || tok.picks[p.i] != null;
+      const who = pickable
+        ? `<select data-tokpick="${p.i}" aria-label="Student for spreadsheet row ${p.sheetRow}" style="min-width:14em">${rosterOpts(p.code)}</select>`
+        : st ? esc(st.student_name) + (st.email ? ` <small>${esc(st.email)}</small>` : "") : "";
+      const change = p.ok ? ` <small>(${esc(signed(p.after - p.now))})</small>` : "";
+      return `<tr class="${p.ok ? "" : "muted"}">
+        <td class="num">${p.sheetRow}</td>
+        <td>${esc(p.label)}</td>
+        <td>${who}</td>
+        <td class="num">${esc(p.raw ?? "")}</td>
+        <td class="num">${p.now ?? ""}</td>
+        <td class="num">${p.after != null ? "<strong>" + p.after + "</strong>" + change : ""}</td>
+        <td class="wrap">${p.ok ? esc(p.reason || fallback) : ""}</td>
+        <td>${PREVIEW_STATUS[p.status][0]}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="8" class="empty">No student rows in the spreadsheet.</td></tr>`;
+    const n = (k) => tok.preview.filter((p) => p.status === k).length;
+    const matched = new Set(tok.preview.filter((p) => p.code).map((p) => p.code));
+    const missing = tok.rows.filter((r) => !matched.has(r.code)).length;
+    const stat = (v, l) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`;
+    $("tok-imp-stats").innerHTML = [
+      stat(n("ok"), mode === "set" ? "Balances that change" : "Changes to add"),
+      stat(n("same"), "Already right / zero"),
+      stat(n("nomatch") + n("ambiguous"), "Rows to match by hand"),
+      stat(n("badnum") + n("dup") + n("blank"), "Rows skipped"),
+      stat(missing, "Students not in the sheet (unchanged)"),
+    ].join("");
+    $("tok-imp-apply").disabled = !n("ok") || Number($("tok-col-val").value) < 0;
+    $("tok-imp-apply").textContent = n("ok") ? "Import " + plural(n("ok"), "change") : "Nothing to import";
+  }
+
+  function defaultImportReason() {
+    const name = tok.sheet ? tok.sheet.name : "spreadsheet";
+    return $("tok-imp-mode").value === "set" ? "Balance from " + name : "From " + name;
+  }
+
+  function cancelImport() {
+    tok.sheet = null; tok.preview = []; tok.picks = {};
+    $("tok-import").hidden = true;
+    $("tok-file").value = "";
+  }
+
+  async function applyImport() {
+    const ok = tok.preview.filter((p) => p.ok);
+    if (!ok.length) return;
+    const unmatched = tok.preview.filter((p) => p.status === "nomatch" || p.status === "ambiguous").length;
+    if (unmatched && !confirm(`${plural(unmatched, "row")} still ${unmatched === 1 ? "has" : "have"} no student and will be skipped. Import the other ${plural(ok.length, "change")}?`)) return;
+    const mode = $("tok-imp-mode").value;
+    const reason = $("tok-imp-reason").value.trim() || defaultImportReason();
+    $("tok-imp-apply").disabled = true;
+    try {
+      const res = await rpc("admin_add_tokens", {
+        p_course: scope.course, p_mode: mode,
+        p_rows: ok.map((p) => ({ code: p.code, value: p.num, reason: p.reason || reason, date: p.date || null })),
+        p_reason: reason, p_import_name: tok.sheet.name.slice(0, 200),
+      });
+      cancelImport();
+      tokMsg(`Imported ${plural(res.added, "change")}` + (res.unchanged ? ` (${res.unchanged} already right)` : "") +
+        ". Use Undo import below if something looks wrong.");
+    } catch (e) {
+      tokMsg("Couldn't import: " + e.message, true);
+      $("tok-imp-apply").disabled = false;
+    }
+    await loadTokens();
+  }
+
+  async function onTokenFile() {
+    const f = $("tok-file").files[0];
+    if (!f) return;
+    try {
+      if (/\.xls$/i.test(f.name)) throw new Error("old .xls files can't be read. Save it as .xlsx or CSV.");
+      const grid = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseDelimited(await f.text());
+      await startImport(f.name, grid);
+    } catch (e) {
+      tokMsg("Couldn't read " + f.name + ": " + e.message, true);
+    }
+  }
+
+  function wireTokens() {
+    $("tok-preset").innerHTML = TOKEN_PRESETS.map(([label, n, text], i) =>
+      `<option value="${i ? i : ""}">${esc(text || label + " (" + signed(n) + ")")}</option>`).join("");
+    $("tok-preset").addEventListener("change", () => {
+      const p = TOKEN_PRESETS[Number($("tok-preset").value) || 0];
+      if (!p[0]) return;
+      $("tok-mode").value = "add";
+      $("tok-amount").value = p[1];
+      $("tok-reason").value = p[0];
+    });
+    $("tok-date").value = todayEastern();
+    $("tok-settings-save").addEventListener("click", saveTokenSettings);
+    $("tok-form").addEventListener("submit", applyTokenForm);
+    ["tok-search", "tok-filter"].forEach((id) => $(id).addEventListener("input", renderTokenTable));
+    $("tok-check-all").addEventListener("change", () => {
+      tokenRowsShown().forEach((r) => ($("tok-check-all").checked ? tok.checked.add(r.code) : tok.checked.delete(r.code)));
+      renderTokenTable();
+    });
+    $("tok-body").addEventListener("change", (e) => {
+      const cb = e.target.closest("input[data-tokcheck]");
+      if (!cb) return;
+      if (cb.checked) tok.checked.add(cb.dataset.tokcheck); else tok.checked.delete(cb.dataset.tokcheck);
+      renderTokenTable();
+    });
+    $("tok-body").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tokhist]");
+      if (!b) return;
+      tok.historyFor = b.dataset.tokhist;
+      renderTokenHistory();
+      $("tok-hist-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("tok-hist-all").addEventListener("click", () => { tok.historyFor = ""; renderTokenHistory(); });
+    $("tok-hist-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tokdel]");
+      if (b) deleteTokenEntry(b.dataset.tokdel);
+    });
+    $("tok-imports").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tokundo]");
+      if (b) undoTokenImport(b.dataset.tokundo);
+    });
+    $("tok-csv").addEventListener("click", () => exportTokens("csv"));
+    $("tok-xlsx").addEventListener("click", () => exportTokens("xlsx"));
+    $("tok-file").addEventListener("change", onTokenFile);
+    $("tok-paste-read").addEventListener("click", () => {
+      const t = $("tok-paste").value;
+      if (!t.trim()) { tokMsg("Paste some cells first.", true); return; }
+      startImport("Pasted cells", parseDelimited(t));
+    });
+    ["tok-col-who", "tok-col-val", "tok-col-reason", "tok-col-date", "tok-imp-mode"].forEach((id) =>
+      $(id).addEventListener("change", () => { if (id === "tok-col-who") tok.picks = {}; buildPreview(); }));
+    $("tok-imp-reason").addEventListener("input", renderPreview);
+    $("tok-imp-body").addEventListener("change", (e) => {
+      const s = e.target.closest("select[data-tokpick]");
+      if (!s) return;
+      tok.picks[Number(s.dataset.tokpick)] = s.value;
+      buildPreview();
+    });
+    $("tok-imp-apply").addEventListener("click", applyImport);
+    $("tok-imp-cancel").addEventListener("click", cancelImport);
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -4482,6 +5331,7 @@
     wireKeys();
     wireDemo();
     wireExercises();
+    wireTokens();
     wireTutor();
     wireBadges();
     wireStuck();

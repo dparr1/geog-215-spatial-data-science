@@ -944,6 +944,36 @@ To set it up, paste section 20 of `setup.sql` (from `-- 20. Daily map
 puzzle` to the end of that section) into the SQL Editor and run it, then merge
 the site change.
 
+
+## Tokens
+
+Each student's token balance (starting tokens + everything earned − everything
+spent), kept on the admin page's **Tokens** tab and shown to each student, for
+themselves only, on the site's **My Tokens** page (`my-tokens.qmd`).
+
+- **Database** (`setup.sql` section 24): `token_settings` (per course: starting
+  tokens, default 1, and whether students can see their balance, off at first)
+  and `token_entries` (one row per change, keyed by roster row, so removing a
+  student removes their tokens). `my_tokens()` returns only the caller's own
+  balance and history; the `admin_*token*` functions are instructors only.
+- **Give or take tokens:** check students in the Balances table, pick a reason
+  (presets follow the syllabus: Excellent project +1, University Approved
+  Absence +3, late days 5–7 −2, resubmission −2, absence −3, ...) or type one,
+  and apply. *Set balance to* makes each checked student's balance that number.
+- **Import a spreadsheet:** a CSV, TSV or .xlsx file (Canvas gradebook export,
+  Google Sheet downloaded as CSV/.xlsx) or pasted cells. Pick the term at the
+  top first. The page guesses the student column (email, name in either
+  "Last, First" or "First Last" order, onyen, or anything in the roster's
+  Group/note) and the tokens column (a heading with "Token" in it), and whether
+  the numbers are balances (set) or changes (add); you can change any of
+  them. Every row is previewed with the balance before and after; rows it
+  can't match get a student picker. Canvas's "Points Possible" and "Test
+  Student" rows are skipped. Each import can be undone from **Recent imports**.
+  Old .xls files can't be read; save them as .xlsx or CSV.
+- **Turning it on:** run section 24, then on the Tokens tab set *Students can
+  see their balance* to *Yes*. Until then My Tokens tells students to check
+  Canvas.
+
 ## Adding another class
 
 Another class can use this same Supabase project, Resend domain and admin
