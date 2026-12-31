@@ -1,0 +1,32 @@
+---
+resources:
+  - assets/gallery.js
+  - assets/gallery.css
+---
+
+# Class Map Gallery {.unnumbered}
+
+```{=html}
+<!--
+  Class map gallery: students post maps from their projects and vote for
+  their favorites. geog215.org only (listed in _quarto-site.yml, never in
+  _quarto-textbook.yml), behind the sign-in.
+
+  Off until the instructor turns it on at /admin/gallery.html. While it is
+  off, the sidebar link is hidden (assets/gallery-link.html) and this page
+  says the gallery isn't open. Database: supabase/setup.sql section 22.
+  Script and styles: assets/gallery.js and assets/gallery.css.
+-->
+```
+
+Share a map you made for a project, and see what your classmates made. When voting is open, you can vote for the maps you like best: you get a few votes for each project, and you can't vote for your own map.
+
+Before you post, check that the map has a title, a legend, and a source for its data, and that it shows nothing private about anyone. Your instructor may check each map before your classmates can see it. Your name is shown with your map only if you choose **Show my name**; otherwise classmates see "A classmate".
+
+```{=html}
+<link rel="stylesheet" href="assets/gallery.css">
+<div id="gal-root" class="gal-root" aria-live="polite">
+  <p class="gal-wait">Sign in to see the gallery.</p>
+</div>
+<script src="assets/gallery.js"></script>
+```
