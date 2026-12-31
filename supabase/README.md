@@ -54,6 +54,8 @@ a new question or cell on the admin page.
 | `supabase/functions/tutor/` | The `tutor` Edge Function: searches the site's pages and asks Claude. `prompt.ts` holds the tutor's rules. |
 | `scripts/build-tutor-index.py` | Splits the site's pages into passages and loads them into the tutor's search table (run by `.github/workflows/tutor-index.yml`). |
 | `admin/index.html` | Your admin page at https://geog215.org/admin/ (geog215.org only, never daveparr.com). |
+| `admin/live.html` | Live polls: write them, present them in class, and see the answers (see [Live polls](#live-polls-in-class)). |
+| `live/index.html` | The students' phone page for live polls, at https://geog215.org/live/. |
 
 ## One-time setup
 
@@ -351,6 +353,59 @@ you're ready, or delete it. Re-running `setup.sql` never re-adds or changes it.
 
 A direct link opens a poll on any page: `https://geog215.org/preface.html?sds-poll=<poll id>`
 (the id is in `public.polls`), for example from a Canvas announcement.
+
+## Live polls (in class)
+
+Poll Everywhere style questions you show on the classroom screen while
+students answer on their phones (section 18 of `setup.sql`).
+
+- **You:** https://geog215.org/admin/live.html (or **Live polls** at the top
+  of the admin page). Sign in on the admin page first. Write a poll, press
+  **Present**, then **Start poll**.
+- **Students:** scan the QR code on the screen, or go to
+  **geog215.org/live** and type the 6-character code. The page follows
+  along as you move through the questions.
+
+Question types: **Multiple choice** and **Pick several** (tick the right
+answer to reveal later), **Scale**, **Word cloud** (1 to 5 words each; click
+a word on the screen to hide it), **Open text** (a wall of answers; hover one
+to hide it) and **Click on a map** (set the starting view, and optionally
+the right place; the screen shows every pin and their mean centre, and once
+you reveal the answer, the median miss and each phone's own distance).
+
+Each poll is either **signed in** (the default: only students in the class,
+signed in to geog215.org and past the consent step, and answers are saved
+with their names, so the **Answers** page shows participation) or
+**anonymous** (anyone with the code, no account, no names; the phone keeps a
+random id so it gets one answer per question). A poll can't switch once it
+has answers.
+
+Presenter controls (keys in brackets): **Prev / Next** (← →), **Voting
+open/closed** (V), **Show results** on the screen and phones (R),
+**Reveal answer** (A, also closes voting), **QR code** (Q), **Full screen**
+(F), hide the control bar (H), **Clear answers**, **End poll**. Results stay
+hidden until you show them, so the first answers don't sway the rest.
+
+**Answers** (from the list) shows each question's results, a participation
+table (questions answered and right per student) and CSV downloads.
+
+**Why there's a few seconds' delay:** phones ask `live_state()` every 3
+seconds and the screen asks `admin_live_results()` every 2. Supabase
+Realtime would be instant, but its free plan allows 200 connections and 100
+messages a second, which a full 200-student room plus the screen would go
+over. Asking costs one small query per phone (about 70 a second with 200
+phones), and the answer is tiny when nothing has changed. Pages that aren't
+showing (phone locked, tab in the background) stop asking.
+
+Maps use Leaflet with OpenStreetMap's own tiles, which are free for normal
+interactive use as long as the attribution shows (it does) and there's no
+bulk downloading. They're best effort, with no guarantee. If they're ever
+slow or blocked in class, CARTO's basemaps are free for teaching up to 5
+million tiles a month with a free key (no account): change `TILES` in both
+`live/index.html` and `admin/live.html`.
+
+`setup.sql` adds a draft **Example live poll** with one question of each
+type (once; deleting it doesn't bring it back).
 
 ## Weekly quiz leaderboard
 

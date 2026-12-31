@@ -1,0 +1,1165 @@
+<!doctype html>
+<!--
+  Live polls, the instructor side: https://geog215.org/admin/live.html
+
+  Write live polls, present them on the classroom screen, and see who
+  answered. Students answer on their phones at geog215.org/live
+  (live/index.html). Everything runs through the admin_live_* functions in
+  supabase/setup.sql section 18, which refuse anyone who isn't an instructor.
+
+  Sign in on the admin page (/admin/) first: this page uses the same sign-in.
+
+  Addresses (so a reload in class lands back in the same place):
+    /admin/live.html                the list
+    /admin/live.html#edit=<id>      editor (#new for a new poll)
+    /admin/live.html#present=<id>   presenter screen
+    /admin/live.html#report=<id>    answers and participation
+
+  Presenter keys: Right/Left or Page Down/Up = next/previous question,
+  V = voting on/off, R = results on/off, A = reveal the answer,
+  Q = big QR code, F = full screen, H = hide the control bar, Esc = close.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live polls · GEOG 215 Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f4f6f8; --surface: #ffffff; --surface-2: #f8fafb;
+    --text: #1f2933; --muted: #52606d; --border: #d9dee3;
+    --accent: #2c5f8a; --accent-text: #ffffff;
+    --ok: #1e7b4f; --ok-bg: #e6f4ec;
+    --warn: #8a5a00; --warn-bg: #fdf3dc;
+    --danger: #b42318; --danger-bg: #fdecea;
+    --navy: #13294B; --carolina: #4B9CD3; --bar: #4B9CD3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.presenting) {
+      --bg: #12171c; --surface: #1b2229; --surface-2: #212a32;
+      --text: #e4e9ee; --muted: #9aa6b2; --border: #33404c;
+      --accent: #6aa3d5; --accent-text: #0d1a26;
+      --ok: #6fd3a0; --ok-bg: #173327; --warn: #f0c46b; --warn-bg: #3a2e12;
+      --danger: #ff8a7a; --danger-bg: #3d1d1a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+  input, select, textarea {
+    padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; width: 100%;
+  }
+  input[type=checkbox], input[type=radio] { width: auto; }
+  label { font-size: 0.85rem; font-weight: 600; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text);
+    font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn.secondary { background: transparent; color: var(--accent); }
+  .btn.small { padding: 4px 9px; font-size: 0.82rem; font-weight: 500; }
+  .btn.danger { border-color: var(--danger); background: transparent; color: var(--danger); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .muted { color: var(--muted); }
+  .msg { min-height: 1.2em; margin: 10px 0 0; font-size: 0.9rem; }
+  .msg.error { color: var(--danger); }
+  .msg.ok { color: var(--ok); }
+
+  /* Page frame (list, editor, report) */
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between;
+    padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .page-head h1 { font-size: 1.15rem; margin: 0; }
+  .page-head .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  main.page { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .center-card { max-width: 440px; margin: 15vh auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  td .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+  .pill.live { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .pill.anon { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; }
+  .field { display: grid; gap: 4px; }
+  .help { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; }
+
+  /* Editor */
+  .q-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--surface-2); }
+  .q-top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .q-top .num { font-weight: 700; min-width: 2em; }
+  .q-top select { width: auto; }
+  .q-top .spacer { flex: 1; }
+  .opt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .opt-row .letter { width: 1.5em; font-weight: 700; color: var(--muted); }
+  .opt-row label { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; }
+  .edit-map { height: 320px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+  .sticky-save {
+    position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+
+  /* Presenter: always light, big, high contrast, works on a projector */
+  html.presenting { --bg: #ffffff; --surface: #ffffff; --text: #13294B; --muted: #4a5a6e; --border: #d5dde6; }
+  html.presenting body { overflow: hidden; background: #fff; }
+  #present { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: #fff; color: var(--navy); }
+  .p-top {
+    display: flex; align-items: center; gap: 24px; padding: 14px 28px; background: var(--navy); color: #fff;
+  }
+  .p-top .join { flex: 1; font-size: clamp(16px, 1.8vw, 30px); }
+  .p-top .join strong { color: #fff; }
+  .p-top .join .code { display: inline-block; background: #fff; color: var(--navy); border-radius: 8px; padding: 0 12px; margin-left: 6px; letter-spacing: 0.08em; font-weight: 700; }
+  .p-top .qr-small { background: #fff; border-radius: 6px; padding: 4px; width: clamp(70px, 7vw, 120px); cursor: pointer; border: 0; }
+  .p-top .qr-small svg { display: block; width: 100%; height: auto; }
+  .p-top .count { text-align: center; min-width: 110px; }
+  .p-top .count .n { font-size: clamp(28px, 3.2vw, 54px); font-weight: 700; line-height: 1; }
+  .p-top .count .l { font-size: 0.85rem; opacity: 0.85; }
+  .p-main { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 22px 40px 12px; }
+  .p-q-meta { font-size: clamp(14px, 1.2vw, 20px); color: var(--muted); margin: 0 0 6px; }
+  .p-prompt { font-size: clamp(26px, 3.3vw, 58px); line-height: 1.15; margin: 0 0 18px; font-weight: 700; }
+  .p-body { flex: 1; min-height: 0; position: relative; }
+  .p-status {
+    display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px; font-size: 0.7em; vertical-align: middle;
+    background: var(--ok-bg); color: var(--ok); font-weight: 700;
+  }
+  .p-status.closed { background: var(--danger-bg); color: var(--danger); }
+  .bars { display: grid; gap: clamp(8px, 1.2vh, 18px); }
+  .pbar { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 16px; align-items: center; font-size: clamp(18px, 2vw, 34px); }
+  .pbar .letter {
+    width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--navy); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8em;
+  }
+  .pbar .label { overflow-wrap: anywhere; }
+  .pbar .val { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 4.2em; text-align: right; }
+  .pbar .track { grid-column: 2 / 4; height: clamp(12px, 1.8vh, 26px); background: #edf1f5; border-radius: 6px; overflow: hidden; }
+  .pbar .fill { height: 100%; width: 0; background: var(--carolina); transition: width 0.6s ease; }
+  .pbar.right .letter { background: var(--ok); }
+  .pbar.right .fill { background: #2fa36b; }
+  .pbar.right .label::after { content: "  ✓"; color: var(--ok); font-weight: 700; }
+  .pbar.dim { opacity: 0.45; }
+  .cols { display: flex; align-items: flex-end; gap: 2%; height: 100%; padding-bottom: 3.5em; position: relative; }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: clamp(16px, 1.8vw, 30px); }
+  .col .c-fill { width: 100%; background: var(--carolina); border-radius: 6px 6px 0 0; transition: height 0.6s ease; min-height: 2px; }
+  .col .c-n { font-weight: 700; margin-bottom: 4px; }
+  .col .c-l { font-weight: 700; margin-top: 6px; }
+  .scale-ends { display: flex; justify-content: space-between; font-size: clamp(14px, 1.4vw, 24px); color: var(--muted); position: absolute; left: 0; right: 0; bottom: 0; }
+  .mean-line { font-size: clamp(18px, 2vw, 32px); margin: 0 0 8px; }
+  .cloud-box { position: absolute; inset: 0; overflow: hidden; }
+  .cloud-box .w {
+    position: absolute; white-space: nowrap; font-weight: 700; line-height: 1; cursor: pointer; border: 0; background: none; padding: 0;
+    transition: left 0.5s ease, top 0.5s ease, font-size 0.5s ease;
+  }
+  .cloud-box .w:hover, .cloud-box .w:focus-visible { text-decoration: line-through; outline: none; }
+  .wall { position: absolute; inset: 0; overflow-y: auto; columns: 3 280px; column-gap: 16px; }
+  .wall .t {
+    break-inside: avoid; margin: 0 0 14px; padding: 14px 16px; background: #eef5fb; border-radius: 10px;
+    font-size: clamp(17px, 1.6vw, 28px); line-height: 1.3; position: relative;
+  }
+  .wall .t button { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; opacity: 0; }
+  .wall .t:hover button, .wall .t button:focus-visible { opacity: 1; }
+  #p-map { position: absolute; inset: 0; border-radius: 10px; border: 1px solid var(--border); }
+  .map-stats { position: absolute; z-index: 500; right: 12px; top: 12px; background: rgba(255,255,255,0.94); border-radius: 8px; padding: 8px 12px; font-size: clamp(14px, 1.3vw, 22px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .hidden-note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: clamp(18px, 2vw, 32px); }
+  .hidden-note .big { font-size: clamp(60px, 9vw, 160px); font-weight: 700; color: var(--navy); line-height: 1; }
+  .start-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .start-screen .qr { width: min(42vh, 420px); }
+  .start-screen .qr svg { width: 100%; height: auto; display: block; }
+  .start-screen .howto { font-size: clamp(22px, 2.6vw, 44px); }
+  .start-screen .howto .code { font-weight: 700; letter-spacing: 0.08em; background: var(--navy); color: #fff; padding: 0 14px; border-radius: 10px; }
+  .p-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px; background: #f1f4f7; border-top: 1px solid var(--border);
+  }
+  .p-bar .btn { font-size: 0.9rem; }
+  .p-bar .btn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .p-bar select { width: auto; max-width: 30ch; }
+  .p-bar .spacer { flex: 1; }
+  html.bar-hidden .p-bar { display: none; }
+  .p-toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 16px; border-radius: 8px; z-index: 2000; font-size: 0.95rem; }
+  .qr-overlay {
+    position: fixed; inset: 0; z-index: 1500; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+    color: var(--navy); text-align: center; cursor: pointer;
+  }
+  .qr-overlay .qr { width: min(64vh, 80vw); }
+  .qr-overlay .qr svg { width: 100%; height: auto; display: block; }
+  .qr-overlay .howto { font-size: clamp(24px, 3.4vw, 60px); }
+  .qr-overlay .howto .code { font-weight: 700; letter-spacing: 0.08em; }
+  @media (prefers-reduced-motion: reduce) { .pbar .fill, .col .c-fill, .cloud-box .w { transition: none; } }
+</style>
+</head>
+<body>
+<div id="signin" class="card center-card" hidden>
+  <h1 style="margin-top:0;font-size:1.3rem">Live polls</h1>
+  <p id="signin-text">Sign in on the admin page first, then come back here.</p>
+  <a class="btn" href="/admin/">Go to the admin page</a>
+</div>
+
+<!-- List, editor and report share this frame. -->
+<div id="frame" hidden>
+  <div class="page-head">
+    <h1 id="page-title">Live polls</h1>
+    <div class="actions">
+      <label for="course" class="muted">Course</label>
+      <select id="course" style="width:auto"></select>
+      <label for="term" class="muted">Term</label>
+      <select id="term" style="width:auto"></select>
+      <a class="btn secondary small" href="/admin/">Admin page</a>
+    </div>
+  </div>
+  <main class="page">
+    <div id="banner" class="msg" role="status"></div>
+
+    <!-- List -->
+    <section id="list" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:1.1rem">Live polls</h2>
+            <p class="muted" style="margin:0">Ask the class questions during lecture. Students answer on their phones at <strong id="live-host">geog215.org/live</strong>. For surveys students take on their own time, use the Polls tab on the admin page.</p>
+          </div>
+          <a class="btn" href="#new">New live poll</a>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow-x:auto">
+        <table>
+          <thead><tr><th>Poll</th><th>Term</th><th>Answers</th><th>Code</th><th></th></tr></thead>
+          <tbody id="list-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section id="editor" hidden>
+      <form id="edit-form" novalidate>
+        <div class="card">
+          <div class="grid2">
+            <div class="field" style="grid-column:1/-1">
+              <label for="e-title">Title</label>
+              <input id="e-title" maxlength="200" required placeholder="e.g. Week 3: coordinate systems">
+            </div>
+            <div class="field">
+              <label for="e-term">Term</label>
+              <input id="e-term" list="term-list" placeholder="Every term">
+              <datalist id="term-list"></datalist>
+              <p class="help">Leave empty to use it in every term.</p>
+            </div>
+            <div class="field">
+              <span style="font-size:0.85rem;font-weight:600">Who can answer</span>
+              <label style="font-weight:500"><input type="radio" name="e-mode" value="signed" checked> Signed-in students (answers saved with their names, so you can count participation)</label>
+              <label style="font-weight:500"><input type="radio" name="e-mode" value="anon"> Anyone with the code, anonymously (no sign-in, no names)</label>
+            </div>
+          </div>
+        </div>
+        <div id="e-questions"></div>
+        <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="muted">Add a question:</span>
+          <button type="button" class="btn secondary small" data-add="single">Multiple choice</button>
+          <button type="button" class="btn secondary small" data-add="multi">Pick several</button>
+          <button type="button" class="btn secondary small" data-add="scale">Scale</button>
+          <button type="button" class="btn secondary small" data-add="wordcloud">Word cloud</button>
+          <button type="button" class="btn secondary small" data-add="text">Open text</button>
+          <button type="button" class="btn secondary small" data-add="map">Click on a map</button>
+        </div>
+        <div class="sticky-save">
+          <button class="btn" type="submit" id="e-save">Save</button>
+          <button class="btn secondary" type="button" id="e-save-present">Save and present</button>
+          <a class="btn secondary" href="#">Cancel</a>
+          <span id="e-msg" class="msg" role="status" style="margin:0"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Report -->
+    <section id="report" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <div>
+            <h2 id="r-title" style="margin:0 0 4px;font-size:1.1rem"></h2>
+            <p id="r-sub" class="muted" style="margin:0"></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn secondary small" type="button" id="r-csv">Download answers (CSV)</button>
+            <button class="btn secondary small" type="button" id="r-csv-part">Download participation (CSV)</button>
+            <button class="btn danger small" type="button" id="r-clear">Delete all answers</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="r-part-card">
+        <h3 style="margin:0 0 8px;font-size:1rem">Participation</h3>
+        <div style="overflow-x:auto"><table><thead id="r-part-head"></thead><tbody id="r-part-body"></tbody></table></div>
+      </div>
+      <div id="r-questions"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Presenter screen -->
+<div id="present" hidden>
+  <div class="p-top">
+    <div class="join">Go to <strong id="p-host">geog215.org/live</strong> and enter <span class="code" id="p-code">······</span></div>
+    <div class="count" aria-live="off"><div class="n" id="p-count">0</div><div class="l" id="p-count-l">answers</div></div>
+    <button class="qr-small" type="button" id="p-qr-small" aria-label="Show a big QR code" title="Big QR code (Q)"></button>
+  </div>
+  <div class="p-main">
+    <p class="p-q-meta" id="p-meta"></p>
+    <h1 class="p-prompt" id="p-prompt"></h1>
+    <div class="p-body" id="p-body"></div>
+  </div>
+  <div class="p-bar" role="toolbar" aria-label="Poll controls">
+    <button class="btn secondary" type="button" id="c-prev" title="Previous question (←)">◀ Prev</button>
+    <select id="c-jump" aria-label="Jump to question"></select>
+    <button class="btn secondary" type="button" id="c-next" title="Next question (→)">Next ▶</button>
+    <button class="btn secondary" type="button" id="c-voting" aria-pressed="true" title="V">Voting open</button>
+    <button class="btn secondary" type="button" id="c-results" aria-pressed="false" title="R">Show results</button>
+    <button class="btn secondary" type="button" id="c-answer" aria-pressed="false" title="A">Reveal answer</button>
+    <button class="btn secondary" type="button" id="c-unhide" hidden>Show hidden words</button>
+    <button class="btn secondary" type="button" id="c-clear">Clear answers</button>
+    <span class="spacer"></span>
+    <button class="btn secondary" type="button" id="c-qr" title="Q">QR code</button>
+    <button class="btn secondary" type="button" id="c-full" title="F">Full screen</button>
+    <button class="btn secondary" type="button" id="c-start">Start poll</button>
+    <button class="btn danger" type="button" id="c-stop">End poll</button>
+    <a class="btn secondary" href="#" id="c-exit">Exit</a>
+  </div>
+</div>
+<div class="qr-overlay" id="qr-overlay" hidden role="dialog" aria-label="Join code">
+  <div class="qr" id="qr-big"></div>
+  <div class="howto">Go to <strong id="qr-host">geog215.org/live</strong><br>and enter <span class="code" id="qr-code"></span></div>
+  <div class="muted">Click anywhere or press Esc to close</div>
+</div>
+<div class="p-toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://liihdtyoqneslfbfgqml.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_HIAkOd2ci4DGcgGMRMj-vQ_Ttu6WFqb";
+  const QR_LIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+  // OpenStreetMap's own tiles: free for normal interactive use with this
+  // attribution (operations.osmfoundation.org/policies/tiles). CARTO's
+  // basemaps need a (free) key since Sept 2026; to switch, change both
+  // lines here and in live/index.html.
+  const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const REFRESH_MS = 2000;
+  const KINDS = {
+    single: "Multiple choice", multi: "Pick several", scale: "Scale",
+    wordcloud: "Word cloud", text: "Open text", map: "Click on a map",
+  };
+  // Dark UNC-style colors with at least 4.5:1 contrast on white.
+  const CLOUD_COLORS = ["#13294B", "#1F5F8B", "#00594C", "#B05E2B", "#4F758B", "#2B6FA3", "#5B4B8A"];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* fine */ } },
+  };
+  const letter = (i) => String.fromCharCode(65 + i);
+  const fmtDate = (s) => s ? new Date(s).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
+  let sb = null;
+  let courses = [];
+  let polls = [];
+
+  async function rpc(name, args) {
+    const { data, error } = await sb.rpc(name, args || {});
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  function banner(text, kind) {
+    $("banner").className = "msg " + (kind || "");
+    $("banner").textContent = text || "";
+  }
+
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { $("toast").hidden = true; }, 2600);
+  }
+
+  // Where students go: this site's /live/ (the course's own site if it has one).
+  function liveUrl(code) {
+    const c = courses.find((x) => x.course === currentCourse());
+    let base = location.origin;
+    if (c && c.site_url) { try { base = new URL(c.site_url).origin; } catch (_) { /* keep */ } }
+    return base + "/live/" + (code ? "?c=" + encodeURIComponent(code) : "");
+  }
+  const liveHost = () => liveUrl("").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`) && (src !== QR_LIB || window.qrcode) && (src.indexOf("leaflet") < 0 || window.L)) { resolve(); return; }
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = () => reject(new Error("couldn't load " + src));
+      document.head.appendChild(el);
+    });
+  }
+  async function loadLeaflet() {
+    if (window.L) return;
+    if (!document.querySelector('link[href$="leaflet.css"]')) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.css";
+      document.head.appendChild(css);
+    }
+    await loadScript(LEAFLET + "leaflet.js");
+  }
+  async function qrSvg(text) {
+    if (!window.qrcode) await loadScript(QR_LIB);
+    const qr = window.qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    const svg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    return svg.replace("<svg ", `<svg role="img" aria-label="QR code for ${esc(text)}" `);
+  }
+
+  // ---- Course and term (shared with the admin page's pickers) ---------------
+  const currentCourse = () => $("course").value;
+  const currentTerm = () => $("term").value;
+  function fillCourses() {
+    const saved = store.get("sds-admin-course");
+    $("course").innerHTML = courses.map((c) => `<option value="${esc(c.course)}">${esc(c.title || c.course)}</option>`).join("");
+    $("course").value = courses.some((c) => c.course === saved) ? saved : courses[0].course;
+    fillTerms(store.get("sds-admin-term:" + currentCourse()));
+  }
+  function fillTerms(want) {
+    const c = courses.find((x) => x.course === currentCourse());
+    const terms = (c && c.terms) || [];
+    $("term").innerHTML = '<option value="">All terms</option>' + terms.map((t) => `<option>${esc(t)}</option>`).join("");
+    $("term").value = want != null && (want === "" || terms.includes(want)) ? want : (terms[0] || "");
+    $("term-list").innerHTML = terms.map((t) => `<option value="${esc(t)}">`).join("");
+  }
+
+  // ---- Routing ---------------------------------------------------------------
+  function show(view) {
+    ["list", "editor", "report"].forEach((id) => { $(id).hidden = id !== view; });
+    $("frame").hidden = view === "present";
+    $("present").hidden = view !== "present";
+    document.documentElement.classList.toggle("presenting", view === "present");
+    if (view !== "present") stopPresenting();
+  }
+
+  async function route() {
+    banner("");
+    const h = location.hash.slice(1);
+    const [what, id] = h.split("=");
+    try {
+      if (what === "new") { $("page-title").textContent = "New live poll"; show("editor"); openEditor(null); }
+      else if (what === "edit" && id) { $("page-title").textContent = "Edit live poll"; show("editor"); openEditor(await rpc("admin_live_poll", { p_id: id })); }
+      else if (what === "present" && id) { show("present"); await startPresenting(id); }
+      else if (what === "report" && id) { $("page-title").textContent = "Live poll answers"; show("report"); await openReport(id); }
+      else { $("page-title").textContent = "Live polls"; show("list"); await loadList(); }
+    } catch (e) {
+      show("list");
+      banner(e.message, "error");
+      loadList().catch(() => {});
+    }
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---- List ------------------------------------------------------------------
+  async function loadList() {
+    $("live-host").textContent = liveHost();
+    polls = (await rpc("admin_live_polls", { p_course: currentCourse() || null, p_term: currentTerm() || null })) || [];
+    $("list-body").innerHTML = polls.length ? polls.map((p) => `<tr>
+        <td><strong>${esc(p.title)}</strong> ${p.live ? '<span class="pill live">Running</span>' : ""}
+          ${p.anonymous ? '<span class="pill anon">Anonymous</span>' : '<span class="pill">Signed in</span>'}
+          <div class="muted" style="font-size:0.82rem">${p.questions} question${p.questions === 1 ? "" : "s"}${p.started_at ? " · last run " + esc(fmtDate(p.started_at)) : ""}</div></td>
+        <td>${esc(p.term || "Every term")}</td>
+        <td>${p.responses ? `${p.responses} from ${p.people} ${p.anonymous ? "phone" : "student"}${p.people === 1 ? "" : "s"}` : '<span class="muted">None yet</span>'}</td>
+        <td><code>${esc(p.code)}</code></td>
+        <td><div class="row-actions">
+          <a class="btn small" href="#present=${p.id}">Present</a>
+          <a class="btn secondary small" href="#edit=${p.id}">Edit</a>
+          <a class="btn secondary small" href="#report=${p.id}">Answers</a>
+          <button class="btn secondary small" type="button" data-copy="${p.id}">Copy</button>
+          <button class="btn danger small" type="button" data-del="${p.id}">Delete</button>
+        </div></td></tr>`).join("")
+      : `<tr><td colspan="5" class="muted">No live polls for this course and term yet. Press <strong>New live poll</strong> to write one.</td></tr>`;
+  }
+
+  $("list-body").addEventListener("click", async (e) => {
+    const copy = e.target.closest("[data-copy]");
+    const del = e.target.closest("[data-del]");
+    try {
+      if (copy) {
+        const p = await rpc("admin_copy_live_poll", { p_id: copy.dataset.copy });
+        location.hash = "edit=" + p.id;
+      } else if (del) {
+        const p = polls.find((x) => x.id === del.dataset.del);
+        if (!confirm(`Delete "${p.title}" and all ${p.responses} of its answers? This can't be undone.`)) return;
+        await rpc("admin_delete_live_poll", { p_id: p.id });
+        banner("Deleted.", "ok");
+        await loadList();
+      }
+    } catch (err) { banner(err.message, "error"); }
+  });
+
+  $("course").addEventListener("change", () => {
+    store.set("sds-admin-course", currentCourse());
+    fillTerms(store.get("sds-admin-term:" + currentCourse()));
+    if ($("list").hidden === false) loadList().catch((e) => banner(e.message, "error"));
+  });
+  $("term").addEventListener("change", () => {
+    store.set("sds-admin-term:" + currentCourse(), currentTerm());
+    if ($("list").hidden === false) loadList().catch((e) => banner(e.message, "error"));
+  });
+
+  // ---- Editor ----------------------------------------------------------------
+  let editing = null;      // { id, course, questions: [...] }
+  let editMaps = [];
+
+  function blankQuestion(kind) {
+    const q = { kind, prompt: "", options: [], correct: [], scale_min: 1, scale_max: 5, max_words: 1 };
+    if (kind === "single" || kind === "multi") q.options = ["", "", ""];
+    if (kind === "map") Object.assign(q, { map_lat: 35.9049, map_lng: -79.0469, map_zoom: 13 });  // Chapel Hill
+    return q;
+  }
+
+  function openEditor(poll) {
+    editing = poll ? JSON.parse(JSON.stringify(poll)) : { id: null, course: currentCourse(), term: currentTerm() || null, anonymous: false, title: "", questions: [blankQuestion("single")] };
+    $("e-title").value = editing.title || "";
+    $("e-term").value = editing.term || "";
+    document.querySelector(`input[name=e-mode][value=${editing.anonymous ? "anon" : "signed"}]`).checked = true;
+    $("e-msg").textContent = "";
+    drawQuestions();
+    if (!poll) $("e-title").focus();
+  }
+
+  function drawQuestions() {
+    editMaps.forEach((m) => m.remove());
+    editMaps = [];
+    const qs = editing.questions;
+    $("e-questions").innerHTML = qs.map((q, i) => {
+      let body = "";
+      if (q.kind === "single" || q.kind === "multi") {
+        body = `<div class="help" style="margin-bottom:6px">Tick the right answer${q.kind === "multi" ? "s" : ""} if there ${q.kind === "multi" ? "are any" : "is one"} (optional). You reveal it with <strong>Reveal answer</strong>.</div>` +
+          q.options.map((o, j) => `<div class="opt-row"><span class="letter">${letter(j)}</span>
+            <input data-q="${i}" data-opt="${j}" value="${esc(o)}" maxlength="200" aria-label="Choice ${letter(j)}">
+            <label><input type="${q.kind === "single" ? "radio" : "checkbox"}" name="corr-${i}" data-q="${i}" data-corr="${j}" ${o && q.correct.includes(o) ? "checked" : ""}> Right</label>
+            <button type="button" class="btn secondary small" data-q="${i}" data-rmopt="${j}" aria-label="Remove choice ${letter(j)}" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("") +
+          `<button type="button" class="btn secondary small" data-q="${i}" data-addopt ${q.options.length >= 12 ? "disabled" : ""}>Add a choice</button>` +
+          (q.kind === "single" ? ` <button type="button" class="btn secondary small" data-q="${i}" data-nocorr>No right answer</button>` : "");
+      } else if (q.kind === "scale") {
+        body = `<div class="grid2">
+          <div class="field"><label>From</label><input type="number" data-q="${i}" data-f="scale_min" value="${esc(q.scale_min)}" min="-10" max="10"></div>
+          <div class="field"><label>To</label><input type="number" data-q="${i}" data-f="scale_max" value="${esc(q.scale_max)}" min="-9" max="20"></div>
+          <div class="field"><label>Label for the low end</label><input data-q="${i}" data-f="min_label" value="${esc(q.min_label || "")}" placeholder="e.g. Not at all"></div>
+          <div class="field"><label>Label for the high end</label><input data-q="${i}" data-f="max_label" value="${esc(q.max_label || "")}" placeholder="e.g. Very"></div></div>`;
+      } else if (q.kind === "wordcloud") {
+        body = `<div class="field" style="max-width:300px"><label>Words or phrases per student</label>
+          <select data-q="${i}" data-f="max_words">${[1, 2, 3, 4, 5].map((n) => `<option ${n === +q.max_words ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+          <p class="help">Click a word on the presenter screen to hide it.</p>`;
+      } else if (q.kind === "text") {
+        body = `<p class="help">Students type up to 280 characters. Answers show as a wall of cards; hover one on the presenter screen to hide it.</p>`;
+      } else if (q.kind === "map") {
+        body = `<p class="help">Move and zoom the map to set what students see first. Click to mark the right place (optional): when you reveal it, each phone shows how far off its pin was.</p>
+          <div class="edit-map" id="emap-${i}"></div>
+          <p class="help" id="emap-note-${i}">${q.answer_lat != null ? `Right place: ${(+q.answer_lat).toFixed(5)}, ${(+q.answer_lng).toFixed(5)} <button type="button" class="btn secondary small" data-q="${i}" data-noans>Clear it</button>` : "No right place marked."}</p>`;
+      }
+      return `<div class="q-card">
+        <div class="q-top"><span class="num">${i + 1}.</span>
+          <select data-q="${i}" data-kind aria-label="Question ${i + 1} type">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === q.kind ? "selected" : ""}>${v}</option>`).join("")}</select>
+          ${q.responses ? `<span class="muted" style="font-size:0.82rem">${q.responses} answer${q.responses === 1 ? "" : "s"}</span>` : ""}
+          <span class="spacer"></span>
+          <button type="button" class="btn secondary small" data-q="${i}" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+          <button type="button" class="btn secondary small" data-q="${i}" data-move="1" ${i === qs.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+          <button type="button" class="btn danger small" data-q="${i}" data-rmq aria-label="Delete question ${i + 1}">Delete</button>
+        </div>
+        <div class="field" style="margin-bottom:10px"><label for="prompt-${i}">Question</label>
+          <textarea id="prompt-${i}" rows="2" maxlength="500" data-q="${i}" data-f="prompt">${esc(q.prompt)}</textarea></div>
+        ${body}</div>`;
+    }).join("") || `<div class="card muted">No questions yet. Add one below.</div>`;
+    qs.forEach((q, i) => { if (q.kind === "map") initEditMap(q, i); });
+  }
+
+  async function initEditMap(q, i) {
+    try { await loadLeaflet(); } catch (e) { $("emap-" + i).textContent = "Couldn't load the map. Check your connection."; return; }
+    const el = $("emap-" + i);
+    if (!el || el._leaflet_id) return;
+    const m = L.map(el, { worldCopyJump: true }).setView([q.map_lat, q.map_lng], q.map_zoom || 2);
+    L.tileLayer(TILES, { attribution: TILE_ATTR, maxZoom: 19 }).addTo(m);
+    let mark = q.answer_lat != null ? L.circleMarker([q.answer_lat, q.answer_lng], { radius: 9, color: "#1e7b4f", fillColor: "#6fd3a0", fillOpacity: 0.9 }).addTo(m) : null;
+    m.on("moveend", () => {
+      const c = m.getCenter().wrap();
+      q.map_lat = +c.lat.toFixed(5); q.map_lng = +c.lng.toFixed(5); q.map_zoom = m.getZoom();
+    });
+    m.on("click", (e) => {
+      const ll = e.latlng.wrap();
+      q.answer_lat = +ll.lat.toFixed(5); q.answer_lng = +ll.lng.toFixed(5);
+      if (mark) mark.setLatLng(ll); else mark = L.circleMarker(ll, { radius: 9, color: "#1e7b4f", fillColor: "#6fd3a0", fillOpacity: 0.9 }).addTo(m);
+      $("emap-note-" + i).innerHTML = `Right place: ${q.answer_lat.toFixed(5)}, ${q.answer_lng.toFixed(5)} <button type="button" class="btn secondary small" data-q="${i}" data-noans>Clear it</button>`;
+    });
+    editMaps.push(m);
+  }
+
+  $("e-questions").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.q == null) return;
+    const q = editing.questions[+t.dataset.q];
+    if (t.dataset.opt != null) {
+      const old = q.options[+t.dataset.opt];
+      q.options[+t.dataset.opt] = t.value;
+      q.correct = q.correct.map((c) => (c === old ? t.value : c));
+    } else if (t.dataset.f) {
+      q[t.dataset.f] = ["scale_min", "scale_max", "max_words"].includes(t.dataset.f) ? +t.value : t.value;
+    }
+  });
+  $("e-questions").addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.q == null) return;
+    const i = +t.dataset.q, q = editing.questions[i];
+    if (t.dataset.kind != null) {
+      if (q.responses && !confirm("Changing the type deletes this question's " + q.responses + " answers when you save. Go ahead?")) { t.value = q.kind; return; }
+      const fresh = blankQuestion(t.value);
+      fresh.prompt = q.prompt; fresh.id = q.id;
+      if ((t.value === "single" || t.value === "multi") && q.options.length) { fresh.options = q.options; fresh.correct = t.value === "single" ? q.correct.slice(0, 1) : q.correct; }
+      editing.questions[i] = fresh;
+      drawQuestions();
+    } else if (t.dataset.corr != null) {
+      const o = q.options[+t.dataset.corr];
+      if (q.kind === "single") q.correct = t.checked ? [o] : [];
+      else q.correct = t.checked ? q.correct.concat(o) : q.correct.filter((c) => c !== o);
+    }
+  });
+  $("e-questions").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.q == null) return;
+    const i = +b.dataset.q, qs = editing.questions, q = qs[i];
+    if (b.dataset.addopt != null) q.options.push("");
+    else if (b.dataset.rmopt != null) { const o = q.options.splice(+b.dataset.rmopt, 1)[0]; q.correct = q.correct.filter((c) => c !== o); }
+    else if (b.dataset.nocorr != null) q.correct = [];
+    else if (b.dataset.noans != null) { q.answer_lat = null; q.answer_lng = null; }
+    else if (b.dataset.move) { const j = i + +b.dataset.move; [qs[i], qs[j]] = [qs[j], qs[i]]; }
+    else if (b.dataset.rmq != null) {
+      if (q.responses && !confirm("Delete this question and its " + q.responses + " answers when you save?")) return;
+      if (!q.responses && q.prompt && !confirm("Delete this question?")) return;
+      qs.splice(i, 1);
+    } else return;
+    drawQuestions();
+  });
+  document.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => {
+    editing.questions.push(blankQuestion(b.dataset.add));
+    drawQuestions();
+    const n = editing.questions.length - 1;
+    $("prompt-" + n).focus();
+  }));
+
+  async function save(thenPresent) {
+    const body = {
+      id: editing.id, course: editing.course || currentCourse(), term: $("e-term").value.trim() || null,
+      title: $("e-title").value.trim(),
+      anonymous: document.querySelector("input[name=e-mode]:checked").value === "anon",
+      questions: editing.questions.map((q) => Object.assign({}, q, {
+        options: (q.options || []).map((o) => o.trim()).filter(Boolean),
+        correct: (q.correct || []).map((o) => o.trim()).filter(Boolean),
+      })),
+    };
+    if (!body.title) { $("e-msg").className = "msg error"; $("e-msg").textContent = "Give the poll a title."; $("e-title").focus(); return; }
+    $("e-save").disabled = $("e-save-present").disabled = true;
+    $("e-msg").className = "msg"; $("e-msg").textContent = "Saving…";
+    try {
+      const saved = await rpc("admin_save_live_poll", { p_poll: body });
+      editing = saved;
+      if (thenPresent) { location.hash = "present=" + saved.id; return; }
+      history.replaceState(null, "", "#edit=" + saved.id);
+      $("page-title").textContent = "Edit live poll";
+      drawQuestions();
+      $("e-msg").className = "msg ok"; $("e-msg").textContent = "Saved. Join code " + saved.code + ".";
+    } catch (e) {
+      $("e-msg").className = "msg error"; $("e-msg").textContent = e.message;
+    } finally {
+      $("e-save").disabled = $("e-save-present").disabled = false;
+    }
+  }
+  $("edit-form").addEventListener("submit", (e) => { e.preventDefault(); save(false); });
+  $("e-save-present").addEventListener("click", () => save(true));
+
+  // ---- Presenter -----------------------------------------------------------------
+  let P = null;          // admin_live_poll()
+  let R = null;          // last admin_live_results()
+  let pTimer = null;
+  let pBusy = false;
+  let drawnKey = "";
+  let pMap = null, pMapPoints = null, pMapAnswer = null, pMapMean = null;
+
+  const curQ = () => P && P.questions.find((q) => q.id === (R ? R.current_question : P.current_question));
+  const qIndex = () => { const q = curQ(); return q ? P.questions.indexOf(q) : -1; };
+
+  async function startPresenting(id) {
+    P = await rpc("admin_live_poll", { p_id: id });
+    R = null; drawnKey = "";
+    $("p-host").textContent = liveHost();
+    $("qr-host").textContent = liveHost();
+    $("p-code").textContent = P.code;
+    $("qr-code").textContent = P.code;
+    $("p-qr-small").innerHTML = await qrSvg(liveUrl(P.code)).catch(() => "");
+    $("c-jump").innerHTML = P.questions.map((q, i) => `<option value="${q.id}">${i + 1}. ${esc(q.prompt.length > 50 ? q.prompt.slice(0, 50) + "…" : q.prompt)}</option>`).join("");
+    document.title = P.title + " · Live poll";
+    await tick();
+  }
+
+  function stopPresenting() {
+    clearTimeout(pTimer);
+    pTimer = null;
+    destroyPMap();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  async function tick() {
+    clearTimeout(pTimer);
+    if ($("present").hidden || !P) return;
+    if (!pBusy) {
+      pBusy = true;
+      try {
+        R = await rpc("admin_live_results", { p_id: P.id });
+        if (R.version !== P.version) {
+          // Something changed (maybe from another device): reload the poll.
+          const fresh = await rpc("admin_live_poll", { p_id: P.id });
+          if (fresh.code !== P.code) { $("p-qr-small").innerHTML = await qrSvg(liveUrl(fresh.code)).catch(() => ""); }
+          P = fresh;
+          $("p-code").textContent = $("qr-code").textContent = P.code;
+          R = await rpc("admin_live_results", { p_id: P.id });
+        }
+        drawPresenter();
+      } catch (e) {
+        toast("Can't reach the database: " + e.message);
+      } finally {
+        pBusy = false;
+      }
+    }
+    pTimer = setTimeout(tick, document.hidden ? REFRESH_MS * 5 : REFRESH_MS);
+  }
+
+  async function control(action, question, value) {
+    try {
+      P = await rpc("admin_live_control", { p_id: P.id, p_action: action, p_question: question || null, p_value: value == null ? null : String(value) });
+      R = await rpc("admin_live_results", { p_id: P.id });
+      drawPresenter();
+    } catch (e) { toast(e.message); }
+  }
+
+  function drawPresenter() {
+    const q = curQ();
+    const i = qIndex();
+    const n = P.questions.length;
+    // Controls
+    $("c-start").hidden = R.live;
+    $("c-stop").hidden = !R.live;
+    $("c-prev").disabled = !R.live || i <= 0;
+    $("c-next").disabled = !R.live || i < 0 || i >= n - 1;
+    $("c-jump").disabled = !R.live;
+    if (q) $("c-jump").value = q.id;
+    $("c-voting").setAttribute("aria-pressed", String(R.accepting));
+    $("c-voting").textContent = R.accepting ? "Voting open" : "Voting closed";
+    $("c-results").setAttribute("aria-pressed", String(R.show_results));
+    $("c-results").textContent = R.show_results ? "Hide results" : "Show results";
+    const hasAnswer = q && ((["single", "multi"].includes(q.kind) && q.correct.length) || (q.kind === "map" && q.answer_lat != null));
+    $("c-answer").disabled = !hasAnswer || !R.live;
+    $("c-answer").setAttribute("aria-pressed", String(R.show_answer));
+    $("c-answer").textContent = R.show_answer ? "Hide answer" : "Reveal answer";
+    $("c-unhide").hidden = !(q && q.kind === "wordcloud" && q.hidden_words && q.hidden_words.length);
+    ["c-voting", "c-results", "c-clear"].forEach((id) => { $(id).disabled = !R.live || !q; });
+
+    const total = R.results ? R.results.total : 0;
+    $("p-count").textContent = R.live && q ? total : "–";
+    $("p-count-l").textContent = total === 1 ? "answer" : "answers";
+
+    if (!R.live || !q) {
+      const key = "start:" + R.live + ":" + P.code + ":" + n;
+      if (drawnKey !== key) {
+        drawnKey = key;
+        destroyPMap();
+        $("p-meta").textContent = "";
+        $("p-prompt").textContent = P.title;
+        $("p-body").innerHTML = `<div class="start-screen"><div class="qr" id="start-qr"></div>
+          <div class="howto">Go to <strong>${esc(liveHost())}</strong> and enter <span class="code">${esc(P.code)}</span></div>
+          <div class="muted">${!n ? "This poll has no questions yet." : R.live ? "" : P.anonymous ? "Anonymous: no sign-in needed. Press Start poll when you're ready." : "Students sign in with their geog215.org account. Press Start poll when you're ready."}</div></div>`;
+        qrSvg(liveUrl(P.code)).then((s) => { if ($("start-qr")) $("start-qr").innerHTML = s; }).catch(() => {});
+      }
+      return;
+    }
+
+    $("p-meta").innerHTML = `Question ${i + 1} of ${n} · ${esc(KINDS[q.kind])}${P.anonymous ? " · anonymous" : ""}
+      <span class="p-status ${R.accepting ? "" : "closed"}">${R.accepting ? "Voting open" : "Voting closed"}</span>`;
+    $("p-prompt").textContent = q.prompt;
+
+    // Draw the body afresh only when the question or what's shown changes;
+    // otherwise update it in place, so bars and words move smoothly.
+    const key = [q.id, R.show_results, R.show_answer, (q.hidden_words || []).join("|")].join(":");
+    const fresh = key !== drawnKey;
+    if (fresh && q.kind !== "map") destroyPMap();
+    drawnKey = key;
+    const res = R.results || {};
+    if (q.kind === "single" || q.kind === "multi") drawBars(q, res, fresh);
+    else if (q.kind === "scale") drawScale(q, res, fresh);
+    else if (q.kind === "wordcloud") drawCloud(q, res, fresh);
+    else if (q.kind === "text") drawWall(q, res, fresh);
+    else if (q.kind === "map") drawPMap(q, res, fresh);
+  }
+
+  function hiddenNote(total) {
+    return `<div class="hidden-note"><div class="big">${total}</div><div>${total === 1 ? "answer" : "answers"} so far · results hidden</div></div>`;
+  }
+
+  function drawBars(q, res, fresh) {
+    const counts = res.counts || q.options.map((o) => ({ label: o, n: 0 }));
+    const total = res.total || 0;
+    const showR = R.show_results, showA = R.show_answer;
+    const max = Math.max(1, ...counts.map((c) => c.n));
+    if (fresh || !document.querySelector("#p-body .bars")) {
+      $("p-body").innerHTML = `<div class="bars">` + counts.map((c, j) => `<div class="pbar" data-j="${j}">
+          <span class="letter">${letter(j)}</span><span class="label">${esc(c.label)}</span><span class="val"></span>
+          <div class="track"${showR ? "" : " hidden"}><div class="fill"></div></div></div>`).join("") + `</div>`;
+    }
+    document.querySelectorAll("#p-body .pbar").forEach((row) => {
+      const c = counts[+row.dataset.j];
+      const right = showA && q.correct.includes(c.label);
+      row.classList.toggle("right", right);
+      row.classList.toggle("dim", showA && !right);
+      row.querySelector(".val").textContent = showR ? `${Math.round(100 * c.n / Math.max(total, 1))}% · ${c.n}` : "";
+      const fill = row.querySelector(".fill");
+      if (showR) requestAnimationFrame(() => { fill.style.width = (100 * c.n / max).toFixed(1) + "%"; });
+    });
+  }
+
+  function drawScale(q, res, fresh) {
+    const total = res.total || 0;
+    if (!R.show_results) { if (fresh) $("p-body").innerHTML = hiddenNote(total); else $("p-body").querySelector(".big").textContent = total; return; }
+    const counts = res.counts || [];
+    const max = Math.max(1, ...counts.map((c) => c.n));
+    if (fresh || !document.querySelector("#p-body .cols")) {
+      $("p-body").innerHTML = `<p class="mean-line" id="p-mean"></p><div class="cols" style="height:calc(100% - 3em)">` +
+        counts.map((c, j) => `<div class="col" data-j="${j}"><span class="c-n"></span><div class="c-fill"></div><span class="c-l">${esc(c.label)}</span></div>`).join("") +
+        `<div class="scale-ends"><span>${esc(q.min_label || "")}</span><span>${esc(q.max_label || "")}</span></div></div>`;
+    }
+    $("p-mean").innerHTML = res.mean != null ? `Average <strong>${esc(res.mean)}</strong> from ${total} ${total === 1 ? "answer" : "answers"}` : "No answers yet";
+    document.querySelectorAll("#p-body .col").forEach((col) => {
+      const c = counts[+col.dataset.j];
+      col.querySelector(".c-n").textContent = c.n;
+      col.querySelector(".c-fill").style.height = (85 * c.n / max).toFixed(1) + "%";
+    });
+  }
+
+  // Word cloud: biggest words first, each placed on a spiral out from the
+  // middle at the first spot where it overlaps nothing already placed.
+  function drawCloud(q, res, fresh) {
+    const total = res.total || 0;
+    if (!R.show_results) { if (fresh) $("p-body").innerHTML = hiddenNote(total); else $("p-body").querySelector(".big").textContent = total; return; }
+    if (fresh || !document.querySelector("#p-body .cloud-box")) $("p-body").innerHTML = `<div class="cloud-box" id="cloud"></div>`;
+    const box = $("cloud");
+    const W = box.clientWidth, H = box.clientHeight;
+    const words = (res.words || []).slice(0, 80);
+    if (!words.length) { box.innerHTML = `<div class="hidden-note">No words yet</div>`; return; }
+    if (box.querySelector(".hidden-note")) box.innerHTML = "";
+    const max = Math.max(...words.map((w) => w.n)), min = Math.min(...words.map((w) => w.n));
+    const ctx = (drawCloud.c = drawCloud.c || document.createElement("canvas").getContext("2d"));
+    const family = getComputedStyle(document.body).fontFamily;
+    const placed = [];
+    let scale = 1;
+    // Shrink everything until it all fits.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      placed.length = 0;
+      let ok = true;
+      const big = Math.min(H * 0.28, W * 0.12) * scale, small = Math.max(14, big * 0.18);
+      for (const w of words) {
+        const t = max === min ? 1 : (Math.sqrt(w.n) - Math.sqrt(min)) / (Math.sqrt(max) - Math.sqrt(min));
+        const size = small + (big - small) * t;
+        ctx.font = `700 ${size}px ${family}`;
+        const ww = ctx.measureText(w.word).width + size * 0.3, hh = size * 1.15;
+        let spot = null;
+        for (let s = 0; s < 1600 && !spot; s++) {
+          const a = s * 0.35, r = 4 * Math.sqrt(s) * (1 + a * 0.02);
+          const x = W / 2 + r * Math.cos(a) * (W / H > 1 ? 1.6 : 1) - ww / 2;
+          const y = H / 2 + r * Math.sin(a) - hh / 2;
+          if (x < 0 || y < 0 || x + ww > W || y + hh > H) continue;
+          if (!placed.some((p) => x < p.x + p.w && x + ww > p.x && y < p.y + p.h && y + hh > p.y)) spot = { x, y };
+        }
+        if (!spot) { ok = false; break; }
+        placed.push({ word: w.word, n: w.n, size, x: spot.x, y: spot.y, w: ww, h: hh });
+      }
+      if (ok) break;
+      scale *= 0.8;
+    }
+    const existing = {};
+    box.querySelectorAll(".w").forEach((el) => { existing[el.dataset.word] = el; });
+    placed.forEach((p, k) => {
+      let el = existing[p.word];
+      if (!el) {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "w";
+        el.dataset.word = p.word;
+        el.textContent = p.word;
+        el.style.color = CLOUD_COLORS[k % CLOUD_COLORS.length];
+        box.appendChild(el);
+      }
+      delete existing[p.word];
+      el.title = `${p.word}: ${p.n} (click to hide)`;
+      el.setAttribute("aria-label", `${p.word}, ${p.n}. Click to hide.`);
+      el.style.fontSize = p.size + "px";
+      el.style.left = (p.x + p.size * 0.15) + "px";
+      el.style.top = p.y + "px";
+    });
+    Object.values(existing).forEach((el) => el.remove());
+  }
+
+  function drawWall(q, res, fresh) {
+    const total = res.total || 0;
+    if (!R.show_results) { if (fresh) $("p-body").innerHTML = hiddenNote(total); else $("p-body").querySelector(".big").textContent = total; return; }
+    if (fresh || !document.querySelector("#p-body .wall")) $("p-body").innerHTML = `<div class="wall" id="wall"></div>`;
+    const wall = $("wall");
+    const ids = (res.answers || []).map((a) => a.id).join(",");
+    if (wall.dataset.ids === ids) return;
+    wall.dataset.ids = ids;
+    wall.innerHTML = (res.answers || []).map((a) => `<div class="t">${esc(a.text)}<button type="button" data-hide="${a.id}" aria-label="Hide this answer" title="Hide">✕</button></div>`).join("") ||
+      `<div class="hidden-note">No answers yet</div>`;
+  }
+
+  async function drawPMap(q, res, fresh) {
+    if (fresh || !pMap) {
+      destroyPMap();
+      $("p-body").innerHTML = `<div id="p-map"></div><div class="map-stats" id="map-stats" hidden></div>`;
+      try { await loadLeaflet(); } catch (e) { $("p-body").innerHTML = `<div class="hidden-note">Couldn't load the map.</div>`; return; }
+      if (!$("p-map") || curQ() !== q) return;
+      pMap = L.map("p-map", { worldCopyJump: true }).setView([q.map_lat, q.map_lng], q.map_zoom || 2);
+      L.tileLayer(TILES, { attribution: TILE_ATTR, maxZoom: 19 }).addTo(pMap);
+      if (R.show_answer && q.answer_lat != null) {
+        pMapAnswer = L.circleMarker([q.answer_lat, q.answer_lng], { radius: 14, color: "#1e7b4f", weight: 4, fillColor: "#6fd3a0", fillOpacity: 0.95 })
+          .addTo(pMap).bindTooltip("Right answer", { permanent: true, direction: "top", className: "" });
+      }
+    }
+    const total = res.total || 0;
+    const stats = $("map-stats");
+    const pts = R.show_results ? (res.points || []) : [];
+    if (pMapPoints) pMapPoints.remove();
+    if (pMapMean) { pMapMean.remove(); pMapMean = null; }
+    pMapPoints = L.layerGroup(pts.map((p) => L.circleMarker([p.lat, p.lng],
+      { radius: 7, color: "#13294B", weight: 1.5, fillColor: "#4B9CD3", fillOpacity: 0.6 }))).addTo(pMap);
+    let html = `<strong>${total}</strong> ${total === 1 ? "pin" : "pins"}${R.show_results ? "" : " · hidden"}`;
+    if (R.show_results && pts.length) {
+      // Mean centre of the pins (fine for a city or region; a rough guide for the world).
+      const lat = pts.reduce((s, p) => s + p.lat, 0) / pts.length;
+      const lng = pts.reduce((s, p) => s + p.lng, 0) / pts.length;
+      pMapMean = L.marker([lat, lng], { title: "Mean centre", icon: L.divIcon({ className: "", html: '<div style="font-size:30px;line-height:1;color:#B05E2B;transform:translate(-50%,-50%)">✚</div>' }) }).addTo(pMap);
+      html += `<br><span style="color:#B05E2B">✚</span> mean centre`;
+      if (R.show_answer && q.answer_lat != null) {
+        const d = pts.map((p) => distanceKm(p.lat, p.lng, q.answer_lat, q.answer_lng)).sort((a, b) => a - b);
+        const median = d[Math.floor((d.length - 1) / 2)];
+        const within = d.filter((x) => x <= nearRadius(q)).length;
+        html += `<br>Median miss: <strong>${fmtDistance(median)}</strong><br>${within} of ${d.length} within ${fmtDistance(nearRadius(q))}`;
+      }
+    }
+    stats.innerHTML = html;
+    stats.hidden = false;
+  }
+
+  // "Close enough" for the map summary: about 128 screen pixels at the starting zoom.
+  function nearRadius(q) {
+    const z = q.map_zoom || 2;
+    return Math.max(0.05, 40075 * Math.cos((q.map_lat || 0) * Math.PI / 180) / Math.pow(2, z) * 0.5);
+  }
+
+  function destroyPMap() {
+    if (pMap) pMap.remove();
+    pMap = null; pMapPoints = null; pMapAnswer = null; pMapMean = null;
+  }
+
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    const Rr = 6371, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * Rr * Math.asin(Math.sqrt(a));
+  }
+  function fmtDistance(km) {
+    if (km < 1) return Math.round(km * 1000) + " m";
+    return (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()) + " km";
+  }
+
+  // Presenter controls
+  function go(step) {
+    const i = qIndex();
+    const next = P.questions[i + step];
+    if (R && R.live && next) control("show", next.id);
+  }
+  $("c-prev").addEventListener("click", () => go(-1));
+  $("c-next").addEventListener("click", () => go(1));
+  $("c-jump").addEventListener("change", () => control("show", $("c-jump").value));
+  $("c-voting").addEventListener("click", () => control("voting", null, R.accepting ? "off" : "on"));
+  $("c-results").addEventListener("click", () => control("results", null, R.show_results ? "off" : "on"));
+  $("c-answer").addEventListener("click", () => { if (!$("c-answer").disabled) control("answer", null, R.show_answer ? "off" : "on"); });
+  $("c-unhide").addEventListener("click", () => { const q = curQ(); if (q) control("unhide_words", q.id); });
+  $("c-clear").addEventListener("click", () => {
+    const q = curQ();
+    if (q && confirm(`Delete all ${R.results ? R.results.total : 0} answers to this question? Students can answer again.`)) control("clear", q.id);
+  });
+  $("c-start").addEventListener("click", () => control("start"));
+  $("c-stop").addEventListener("click", () => { if (confirm("End the poll? Phones will say it's over. Answers are kept.")) control("stop"); });
+  $("c-exit").addEventListener("click", () => { location.hash = ""; });
+  $("c-full").addEventListener("click", toggleFull);
+  $("c-qr").addEventListener("click", showBigQr);
+  $("p-qr-small").addEventListener("click", showBigQr);
+  $("qr-overlay").addEventListener("click", () => { $("qr-overlay").hidden = true; });
+  $("p-body").addEventListener("click", (e) => {
+    const q = curQ();
+    if (!q) return;
+    const w = e.target.closest(".w");
+    const h = e.target.closest("[data-hide]");
+    if (w) { control("hide_word", q.id, w.dataset.word); toast(`Hid "${w.dataset.word}". "Show hidden words" brings it back.`); }
+    else if (h) control("hide_response", q.id, h.dataset.hide);
+  });
+
+  function toggleFull() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => toast("Full screen isn't available here."));
+  }
+  async function showBigQr() {
+    $("qr-big").innerHTML = await qrSvg(liveUrl(P.code)).catch(() => "");
+    $("qr-overlay").hidden = false;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ($("present").hidden || e.target.closest("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "escape" && !$("qr-overlay").hidden) { $("qr-overlay").hidden = true; return; }
+    if (k === "arrowright" || k === "pagedown") { e.preventDefault(); go(1); }
+    else if (k === "arrowleft" || k === "pageup") { e.preventDefault(); go(-1); }
+    else if (k === "v" && R && R.live) $("c-voting").click();
+    else if (k === "r" && R && R.live) $("c-results").click();
+    else if (k === "a") $("c-answer").click();
+    else if (k === "q") { if ($("qr-overlay").hidden) showBigQr(); else $("qr-overlay").hidden = true; }
+    else if (k === "f") toggleFull();
+    else if (k === "h") document.documentElement.classList.toggle("bar-hidden");
+  });
+  window.addEventListener("resize", () => { if (!$("present").hidden && R) { drawnKey = ""; drawPresenter(); } });
+
+  // ---- Report -------------------------------------------------------------------
+  let RP = null, RROWS = [];
+  async function openReport(id) {
+    RP = await rpc("admin_live_poll", { p_id: id });
+    RROWS = (await rpc("admin_live_responses", { p_id: id })) || [];
+    $("r-title").textContent = RP.title;
+    const people = new Set(RROWS.map((r) => r.person)).size;
+    $("r-sub").textContent = `${RP.anonymous ? "Anonymous" : "Signed in"} · code ${RP.code} · ${RROWS.length} answers from ${people} ${RP.anonymous ? "phone" : "student"}${people === 1 ? "" : "s"}`;
+    const graded = RP.questions.filter((q) => ["single", "multi"].includes(q.kind) && q.correct.length);
+    // Participation: one row per person.
+    const byPerson = new Map();
+    RROWS.forEach((r) => {
+      if (!byPerson.has(r.person)) byPerson.set(r.person, { name: r.student_name || r.person, email: r.email || "", test: r.from_instructor, answered: 0, right: 0 });
+      const p = byPerson.get(r.person);
+      p.answered += 1;
+      if (r.correct) p.right += 1;
+    });
+    const rows = Array.from(byPerson.values()).sort((a, b) => a.name.localeCompare(b.name));
+    $("r-part-head").innerHTML = `<tr><th>${RP.anonymous ? "Phone" : "Student"}</th>${RP.anonymous ? "" : "<th>Email</th>"}<th>Answered</th><th>Right</th></tr>`;
+    $("r-part-body").innerHTML = rows.map((p) => `<tr><td>${esc(p.name)}${p.test ? ' <span class="pill">test</span>' : ""}</td>${RP.anonymous ? "" : `<td>${esc(p.email)}</td>`}
+      <td>${p.answered} of ${RP.questions.length}</td><td>${graded.length ? p.right + " of " + graded.length : "–"}</td></tr>`).join("") ||
+      `<tr><td colspan="4" class="muted">No answers yet.</td></tr>`;
+    $("r-part-card").querySelector("h3").textContent = RP.anonymous ? "Answers per phone (anonymous)" : "Participation";
+    $("r-questions").innerHTML = RP.questions.map((q, i) => {
+      const rs = RROWS.filter((r) => r.question_id === q.id);
+      let summary = "";
+      if (q.kind === "single" || q.kind === "multi") {
+        summary = q.options.map((o, j) => {
+          const n = rs.filter((r) => r.answer === o || (Array.isArray(r.answer) && r.answer.includes(o))).length;
+          return `<div>${letter(j)}. ${esc(o)}${q.correct.includes(o) ? " ✓" : ""}: <strong>${n}</strong> (${rs.length ? Math.round(100 * n / rs.length) : 0}%)</div>`;
+        }).join("");
+      } else if (q.kind === "scale") {
+        const vals = rs.map((r) => r.answer);
+        summary = vals.length ? `Average <strong>${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)}</strong> · ` +
+          Array.from({ length: q.scale_max - q.scale_min + 1 }, (_, k) => q.scale_min + k).map((v) => `${v}: ${vals.filter((x) => x === v).length}`).join(" · ") : "";
+      } else {
+        summary = `<div style="max-height:220px;overflow-y:auto">` + rs.map((r) => `<div>${RP.anonymous ? "" : esc(r.student_name || "") + ": "}${esc(answerText(q, r.answer))}${r.hidden ? ' <span class="pill">hidden</span>' : ""}</div>`).join("") + `</div>`;
+      }
+      return `<div class="card"><div class="muted" style="font-size:0.82rem">Question ${i + 1} · ${esc(KINDS[q.kind])} · ${rs.length} answer${rs.length === 1 ? "" : "s"}</div>
+        <h3 style="margin:4px 0 8px;font-size:1rem">${esc(q.prompt)}</h3>${summary || '<span class="muted">No answers.</span>'}</div>`;
+    }).join("");
+  }
+
+  function answerText(q, a) {
+    if (a == null) return "";
+    if (q.kind === "map") return a.lat + ", " + a.lng;
+    if (Array.isArray(a)) return a.join("; ");
+    return String(a);
+  }
+  function csv(rows) {
+    return rows.map((r) => r.map((v) => {
+      const s = v == null ? "" : String(v);
+      // Leading = + - @ would run as a formula in Excel.
+      const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return /[",\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+    }).join(",")).join("\r\n");
+  }
+  function download(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const fileBase = () => RP.title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "live-poll";
+  $("r-csv").addEventListener("click", () => {
+    const head = RP.anonymous ? ["Question", "Prompt", "Type", "Phone", "Answer", "Right", "Hidden", "Answered at"]
+      : ["Question", "Prompt", "Type", "Student", "Email", "Term", "Answer", "Right", "Hidden", "Answered at"];
+    const rows = RROWS.map((r) => {
+      const q = RP.questions.find((x) => x.id === r.question_id);
+      const base = [r.question_no, r.prompt, KINDS[r.kind]];
+      const who = RP.anonymous ? [r.person] : [r.student_name, r.email, r.term];
+      return base.concat(who, [answerText(q, r.answer), r.correct == null ? "" : r.correct ? "yes" : "no", r.hidden ? "yes" : "", r.answered_at]);
+    });
+    download(fileBase() + "-answers.csv", csv([head].concat(rows)));
+  });
+  $("r-csv-part").addEventListener("click", () => {
+    const rows = Array.from($("r-part-body").querySelectorAll("tr")).map((tr) => Array.from(tr.children).map((td) => td.textContent.trim()));
+    const head = Array.from($("r-part-head").querySelectorAll("th")).map((th) => th.textContent);
+    download(fileBase() + "-participation.csv", csv([head].concat(rows)));
+  });
+  $("r-clear").addEventListener("click", async () => {
+    if (!confirm(`Delete all ${RROWS.length} answers to "${RP.title}"? This can't be undone.`)) return;
+    try { await rpc("admin_live_control", { p_id: RP.id, p_action: "clear" }); await openReport(RP.id); banner("All answers deleted.", "ok"); }
+    catch (e) { banner(e.message, "error"); }
+  });
+
+  // ---- Start ------------------------------------------------------------------------
+  async function init() {
+    if (!window.supabase || !window.supabase.createClient) {
+      $("signin").hidden = false;
+      $("signin-text").textContent = "Couldn't load Supabase. Check your connection and reload.";
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $("signin").hidden = false; return; }
+    try {
+      courses = (await rpc("admin_courses")) || [];
+      if (!courses.length) throw new Error("Instructors only.");
+    } catch (e) {
+      $("signin").hidden = false;
+      $("signin-text").textContent = /instructor/i.test(e.message)
+        ? "This page is for instructors. You're signed in as " + (session.user.email || "someone else") + "."
+        : "Couldn't load your courses: " + e.message + (/function|schema cache/i.test(e.message) ? " (Has section 18 of setup.sql been run?)" : "");
+      return;
+    }
+    fillCourses();
+    route();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
