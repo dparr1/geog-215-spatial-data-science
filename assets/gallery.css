@@ -1,0 +1,72 @@
+/* Class map gallery page (gallery.qmd, assets/gallery.js). UNC colors:
+   Bolin Creek #2C5080, Navy #13294B, Hyperlink Blue #007FAE (white only). */
+.gal-root { margin-top: 1rem; }
+.gal-root *, .gal-dialog, .gal-dialog * { box-sizing: border-box; }
+.gal-note { padding: 0.75rem 1rem; border-radius: 8px; background: #EDF5FB; border: 1px solid #c9dcec; margin: 1rem 0; }
+.gal-note.instructor { background: #fdf3dc; border-color: #ecd9a8; }
+.gal-note.error, .gal-error { color: #b42318; }
+.gal-muted, .gal-help { color: #52606d; font-size: 0.9rem; }
+.gal-help { margin: 0.25rem 0 0; }
+.gal-status { margin: 0.5rem 0; }
+.gal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.75rem 0 1.25rem; }
+
+.gal-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 1rem; }
+.gal-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.gal-filter {
+  border: 1px solid #2C5080; background: #fff; color: #2C5080; border-radius: 999px;
+  padding: 0.25rem 0.85rem; min-height: 32px; font-size: 0.9rem; cursor: pointer;
+}
+.gal-filter[aria-pressed="true"] { background: #2C5080; color: #fff; }
+.gal-sort select { margin-left: 0.25rem; padding: 0.2rem 0.4rem; border-radius: 6px; border: 1px solid #b8c4cf; }
+
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.gal-card { margin: 0; border: 1px solid #d9dee3; border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.gal-card.is-pending { border-style: dashed; }
+.gal-card.is-hidden { opacity: 0.7; }
+.gal-thumb { display: block; width: 100%; padding: 0; border: 0; background: #f4f6f8; cursor: zoom-in; aspect-ratio: 4 / 3; }
+.gal-thumb img, .gal-noimg { width: 100%; height: 100%; object-fit: contain; display: flex; align-items: center; justify-content: center; color: #52606d; font-size: 0.85rem; }
+.gal-thumb:focus-visible { outline: 3px solid #2C5080; outline-offset: -3px; }
+.gal-card figcaption { padding: 0.6rem 0.75rem 0.75rem; display: grid; gap: 0.3rem; }
+.gal-title { font-weight: 700; color: #13294B; line-height: 1.25; overflow-wrap: anywhere; }
+.gal-meta { color: #52606d; font-size: 0.85rem; }
+.gal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.gal-count { color: #52606d; font-size: 0.85rem; }
+.gal-pill { justify-self: start; font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; background: #fdf3dc; color: #8a5a00; }
+.gal-pill.hidden { background: #fdecea; color: #b42318; }
+.gal-teacher-note { font-size: 0.85rem; background: #f4f6f8; border-radius: 6px; padding: 0.35rem 0.5rem; }
+.gal-vote {
+  border: 1px solid #2C5080; color: #2C5080; background: #fff; border-radius: 6px;
+  padding: 0.25rem 0.75rem; min-height: 32px; font-weight: 600; cursor: pointer;
+}
+.gal-vote.on { background: #2C5080; color: #fff; }
+.gal-vote:disabled { opacity: 0.5; cursor: not-allowed; }
+.gal-link { border: 0; padding: 0; background: none; color: #007FAE; text-decoration: underline; cursor: pointer; text-align: left; }
+
+.gal-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+.gal-fav h3 { font-size: 1rem; margin: 0.5rem 0 0.25rem; }
+.gal-fav ol { margin: 0; padding-left: 1.4rem; }
+
+.gal-dialog { border: 0; border-radius: 12px; padding: 1rem 1.25rem; width: min(960px, 96vw); max-height: 94vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.gal-dialog::backdrop { background: rgba(19, 41, 75, 0.6); }
+.gal-form-dialog { width: min(620px, 96vw); }
+.gal-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.gal-dialog-head h2 { font-size: 1.25rem; margin: 0 0 0.75rem; border: 0; }
+.gal-x { border: 0; background: none; font-size: 1.8rem; line-height: 1; min-width: 44px; min-height: 44px; cursor: pointer; color: #13294B; }
+.gal-full img { width: 100%; height: auto; max-height: 72vh; object-fit: contain; display: block; background: #f4f6f8; border-radius: 6px; }
+.gal-caption { white-space: pre-line; }
+.gal-form { display: grid; gap: 0.85rem; }
+.gal-field { display: grid; gap: 0.3rem; }
+.gal-field label { font-weight: 600; }
+.gal-field input[type=text], .gal-field textarea, .gal-field select { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #b8c4cf; border-radius: 6px; font: inherit; }
+.gal-check { display: flex; gap: 0.5rem; align-items: flex-start; }
+.gal-check input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.gal-preview img { max-width: 100%; max-height: 240px; margin-top: 0.5rem; border: 1px solid #d9dee3; border-radius: 6px; }
+.gal-form-msg { min-height: 1.2em; margin: 0; color: #13294B; }
+.gal-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+#gal-toast {
+  position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 2000;
+  background: #13294B; color: #fff; padding: 0.6rem 1rem; border-radius: 8px; max-width: 92vw;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+#gal-toast.error { background: #b42318; }

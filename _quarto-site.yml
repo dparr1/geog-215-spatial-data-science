@@ -42,6 +42,9 @@ book:
         - student-services.qmd
         - learning-experiments.qmd
         - quad-handbook.qmd
+        # Class map gallery: hidden in the sidebar until turned on at
+        # /admin/gallery.html (assets/gallery-link.html; geog215.org only).
+        - gallery.qmd
         - privacy.qmd
         - about.qmd
     # Each chapter is followed by its (unnumbered) chapter quiz page.

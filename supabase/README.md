@@ -34,6 +34,7 @@ only (never instructors) through `assets/auth-gate.html`:
 | Chapter quizzes | `chapter_quiz_sessions`, `chapter_quiz_answers` | A student answers a question on a chapter quiz page (see `quizzes/README.md`). Each run through a quiz is a session, with its correct answers, incorrect answers, how many questions were right on the first try, and its score (+100 per right answer plus a 10-point bonus for each right answer in a row before it, -100 per wrong answer; worked out in `record_chapter_quiz_answer`). The second table keeps each student's totals for each question. |
 | Weekly quiz leaderboard | (none; reads `chapter_quiz_sessions`) | When a student finishes a quiz, `quiz_week_leaderboard` gives the quiz page the top ten weekly scores in their course and term (weeks run Saturday to Friday, Chapel Hill time; a quiz counts in the week it was started). Students appear under made-up leaderboard names such as "Swift Meridian" (`sds_quiz_nickname`), never their real names, because quiz scores are education records under FERPA. `admin_quiz_week` gives the admin page's **Weekly quizzes** tab every student's scores for a week, with real names and leaderboard names. Section 5d of `setup.sql`. |
 | Daily quiz streaks | (none; reads `chapter_quiz_sessions`) | When a student finishes their first quiz of the day, `quiz_day_streak` gives the quiz page how many days in a row (Eastern time) they have finished at least one chapter or unit quiz, and the quiz page shows it with an animated flame and number, Duolingo style. `admin_quiz_day_streaks` adds **Daily streak**, **Longest daily streak** and **Quiz days** columns to the admin page's **Quiz scores** tab. Section 15 of `setup.sql`. |
+| Rastie badges | `badge_awards` | `my_badges` works out which badges a student has reached from the tables above (and questions, polls and video viewing) on each page load and soon after a quiz, code run or video, and saves when each was first earned and whether Rastie has shown it to them yet. `admin_badges` gives the admin page's **Badges** tab. Section 21 of `setup.sql`. |
 | Daily map puzzle | `puzzle_results` | A student finishes a round of the Daily Map Puzzle (`puzzle.qmd`, `assets/puzzle/puzzle.js`): the day, the round, the right answer, their guesses and whether they solved it. Only the first try at each round counts. The admin page's **Map puzzle** tab shows each student's puzzle days and streak, and the last 14 days. Section 20 of `setup.sql`. |
 | Self-check quiz answers | `quiz_responses` | A student picks or types an answer to a webexercises question (`mcq()`, `torf()`, `fitb()`, `longmcq()`). Typed answers are saved when they leave the box or stop typing for 2 seconds. It keeps the latest answer, the number of attempts, and whether they got it right at least once. |
 | Code runs | `code_runs` | A student runs a webR cell with **Run Code** or Shift/Ctrl+Enter. Cells that run by themselves when the page loads don't count. It keeps the number of runs, how many ended in an R error, and the code as they last ran it. |
@@ -58,6 +59,8 @@ a new question or cell on the admin page.
 | `admin/index.html` | Your admin page at https://geog215.org/admin/ (geog215.org only, never daveparr.com). |
 | `admin/live.html` | Live polls: write them, present them in class, and see the answers (see [Live polls](#live-polls-in-class)). |
 | `live/index.html` | The students' phone page for live polls, at https://geog215.org/live/. |
+| `admin/gallery.html` | The class map gallery's settings, approvals and votes (see [Class map gallery](#class-map-gallery-optional)). |
+| `gallery.qmd`, `assets/gallery.js`, `assets/gallery.css` | The students' gallery page, at https://geog215.org/gallery.html. `assets/gallery-link.html` shows its sidebar link only while it's on. |
 
 ## One-time setup
 
@@ -410,6 +413,49 @@ million tiles a month with a free key (no account): change `TILES` in both
 `setup.sql` adds a draft **Example live poll** with one question of each
 type (once; deleting it doesn't bring it back).
 
+## Class map gallery (optional)
+
+Students post maps from their projects to **geog215.org/gallery.html** and
+vote for their favorites (section 22 of `setup.sql`). **It is off until you
+turn it on.** While it's off, students don't see the **Class Map Gallery**
+link in the sidebar (`assets/gallery-link.html` hides it) and the page says
+the gallery isn't open. You always see it, so you can try it first.
+
+- **You:** https://geog215.org/admin/gallery.html (or **Map gallery** at the
+  top of the admin page). Turn the gallery on or off, open or close posting
+  and voting, choose whether students see the vote counts and the top three
+  maps for each project ("Class favorites"), and set how many votes each
+  student has per project (default 3) and how many maps they can post per
+  term (default 4).
+- **Approval:** on by default. New maps, and maps whose words a student
+  changes, wait for you (**Approve**, **Hide** with an optional note the
+  student sees, **Delete**, or **Approve all waiting**).
+- **Students:** pick a picture (PNG, JPEG or WebP), a project (1 to 4 or
+  Other), a title, alt text (required) and an optional caption, and choose
+  whether to **Show my name** ("Ada L."; off by default, so classmates see
+  "A classmate"). Only active students who have agreed to the course data
+  consent can post, vote or see the gallery, and only maps from their own
+  course and term. They can't vote for their own map, and never see who voted.
+- **Downloads:** maps with their vote counts, and how many votes each student
+  cast (for participation), as CSV.
+
+**Storage on the free plan.** Pictures go in the private Storage bucket
+`class-maps` (`<course>/<account id>/`), which `setup.sql` creates (5 MB per
+file, images only). Supabase's free plan has 1 GB of file storage, 5 GB of
+downloads a month and no image resizing, so the page shrinks each picture in
+the student's browser before uploading it: at most 1600 pixels across, plus
+a 480-pixel thumbnail for the grid. On the textbook's own map figures that
+came to about 100 KB per map (up to about 200 KB), so 200 students posting 4
+maps each is roughly 0.1 to 0.2 GB, and a student looking through all 800
+thumbnails downloads about 12 MB. The admin page shows
+how much is used; when a term is over, download the CSV and use **Delete
+every map in this term**. Pictures open through signed links that expire
+after a day, so a link copied out of the gallery stops working.
+
+**Removing a student** from the roster deletes their maps and votes in that
+course and term; their picture files stay until **Delete unused picture
+files** on the gallery admin page.
+
 ## Weekly quiz leaderboard
 
 When a student finishes any chapter or unit quiz, the finish card shows
@@ -595,6 +641,40 @@ To set it up, paste section 15 of `setup.sql` (from `-- 15. Daily quiz
 streaks` down to, not including, `-- Everyday tasks`) into the SQL Editor and
 run it, then merge the site change. Until the SQL is run, the quiz page shows
 no streak and the Quiz scores tab says the section is missing.
+
+## Rastie badges
+
+Students earn badges from Rastie, the textbooks' dragon, for milestones
+(section 21 of `setup.sql`, `assets/badges.html`, names and descriptions in
+`assets/badges/catalog.js`): 23 badges in seven groups, from **Hatchling**
+(first page) and **Chapter One, Done** (first chapter quiz finished) to
+**Ten-Day Flame** (10-day quiz streak), **First Map** (code that draws a map
+with tmap, `geom_sf`, mapview or leaflet), **Showtime** (a video watched to the
+end), **Curious Dragon** (a highlight question) and **Voice Heard** (a poll).
+
+- Badges are worked out from what the site already records
+  (`sds_badge_progress`), so nothing new is collected. `badge_awards` keeps
+  when each badge was first earned and when the student saw it; a badge stays
+  earned even if, say, the code that earned it later errors.
+- `my_badges` runs on every page load and a few seconds after a quiz is
+  finished, code is run or a video is played. New badges pop up with Rastie
+  in the bottom-left corner (one message, even for several at once) and are
+  marked seen (`mark_badges_seen`). **Badges** in the bottom-right corner shows
+  all of them with progress ("3 of 5 chapters"). Instructors see every badge
+  locked.
+- Other pages can show the same grid with `window.sdsBadges.render(element)`.
+- The admin page's **Badges** tab shows how many students have each badge, each
+  student's badges, and a CSV (one column per badge, with the date earned or
+  progress).
+- To add a badge, add a row to the `values` list in `sds_badge_progress` and an
+  entry with the same id to `BADGES` in `assets/badges/catalog.js`. When a
+  chapter quiz is added or removed, change `sds_badge_chapter_count()` (21 now).
+
+To set it up, paste section 21 of `setup.sql` (from `-- 21. Rastie badges` to
+the end of that section) into the SQL Editor and run it, then merge the site
+change. Until then, the Badges button doesn't appear and the Badges tab says
+the section is missing.
+
 
 ## Stuck points
 
