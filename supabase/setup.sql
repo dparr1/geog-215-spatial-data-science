@@ -69,6 +69,12 @@
 --  17. Exercise release (section 17): every exercise page starts hidden;
 --      students see a "being tested, coming soon" page until the instructor
 --      releases it on the admin page's Exercises tab.
+--  21. Rastie badges (section 21): badges for milestones (first chapter,
+--      10-day quiz streak, first map, ...), worked out from what sections 5
+--      to 18 already record. Rastie shows each new badge on the site; the
+--      admin page's Badges tab shows who has earned what.
+--  22. Class map gallery (section 22): students post project maps and vote for
+--      favorites. Off until the instructor turns it on at /admin/gallery.html.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -6144,6 +6150,1631 @@ $$;
 
 revoke all on function public.my_progress(text, text) from public, anon;
 grant execute on function public.my_progress(text, text) to authenticated;
+
+
+-- 20. Daily map puzzle (Wordle style) --------------------------------------------
+-- geog215.org/puzzle.html: one puzzle a day, the same for the whole class, in
+-- three rounds (assets/puzzle/puzzle.js):
+--   place       name a country or U.S. state from its outline (6 guesses;
+--               each wrong guess shows how far away and in which direction)
+--   projection  name the map projection of a world map (4 guesses; each
+--               guess shows whether its family and what it preserves match)
+--   map         spot the biggest problem with a thematic map (2 guesses)
+-- The day is Eastern time (America/New_York), and the puzzle changes at
+-- midnight. The puzzles themselves live in the page, not here: this section
+-- only keeps each student's result for each round, once (the first try
+-- counts), so the page can show their stats and daily streak on any device,
+-- how the class did today, and the admin page's Map puzzle tab.
+-- Like the other progress tables, results need the course data consent
+-- (section 14, through current_enrollment()); instructors and guests can play
+-- but nothing is saved. Practice only: nothing here counts toward grades.
+create table if not exists public.puzzle_results (
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  course      text not null references public.courses (course) on update cascade,
+  term        text not null,
+  puzzle_day  date not null,
+  round       text not null check (round in ('place', 'projection', 'map')),
+  answer      text not null,                         -- what the right answer was
+  guesses     smallint not null check (guesses between 1 and 6),
+  solved      boolean not null,
+  detail      jsonb not null default '[]'::jsonb,    -- the guesses, in order
+  played_at   timestamptz not null default now(),
+  primary key (user_id, course, term, puzzle_day, round)
+);
+
+create index if not exists puzzle_results_day_idx on public.puzzle_results (course, term, puzzle_day);
+
+alter table public.puzzle_results enable row level security;
+-- Everything goes through the functions below.
+revoke all on table public.puzzle_results from anon, authenticated;
+
+-- Saves one round's result for the signed-in student. p_day must be today
+-- (or yesterday, for a puzzle started just before midnight), Eastern time.
+-- Returns true when saved, false when this round was already saved for that
+-- day (the first result stands) or the user isn't an active student who has
+-- agreed to the consent.
+create or replace function public.record_puzzle_result(
+  p_day date, p_round text, p_answer text, p_guesses integer, p_solved boolean,
+  p_detail jsonb default '[]'::jsonb, p_course text default null
+)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+  v_today  date := (now() at time zone 'America/New_York')::date;
+  v_n      integer;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return false;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return false;
+  end if;
+  if p_day is null or p_day not in (v_today, v_today - 1) then
+    raise exception 'That puzzle day is over.' using errcode = '22023';
+  end if;
+  if p_round not in ('place', 'projection', 'map') then
+    raise exception 'Unknown round %.', p_round using errcode = '22023';
+  end if;
+  insert into public.puzzle_results (user_id, course, term, puzzle_day, round, answer, guesses, solved, detail)
+  values (auth.uid(), v_course, v_term, p_day, p_round, left(coalesce(p_answer, ''), 100),
+          least(greatest(coalesce(p_guesses, 1), 1), 6), coalesce(p_solved, false),
+          case when jsonb_typeof(p_detail) = 'array' and length(p_detail::text) <= 2000
+               then p_detail else '[]'::jsonb end)
+  on conflict do nothing;
+  get diagnostics v_n = row_count;
+  return v_n > 0;
+end;
+$$;
+
+revoke all on function public.record_puzzle_result(date, text, text, integer, boolean, jsonb, text) from public, anon;
+grant execute on function public.record_puzzle_result(date, text, text, integer, boolean, jsonb, text) to authenticated;
+
+-- Daily puzzle streaks for one course and term, or one student when p_user is
+-- given (internal). A puzzle day counts when all three rounds were played
+-- (solved or not). Like the quiz streak (section 15), a streak stays alive
+-- through the day after the last puzzle day.
+create or replace function public.puzzle_streaks(p_course text, p_term text, p_user uuid default null)
+returns table (
+  user_id uuid, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, last_day date
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with today as (
+    select (now() at time zone 'America/New_York')::date as t
+  ),
+  rounds as (
+    select r.user_id, r.puzzle_day, r.solved
+    from public.puzzle_results r
+    where r.course = p_course and r.term = p_term and (p_user is null or r.user_id = p_user)
+  ),
+  days as (
+    select x.user_id, x.puzzle_day as d
+    from rounds x
+    group by 1, 2
+    having count(*) >= 3
+  ),
+  runs as (
+    select y.user_id, max(y.d) as last_d, count(*)::int as len
+    from (select dd.*, dd.d - (row_number() over (partition by dd.user_id order by dd.d))::int as grp
+          from days dd) y
+    group by y.user_id, y.grp
+  )
+  select u.user_id,
+         coalesce((select r.len from runs r cross join today
+                   where r.user_id = u.user_id and r.last_d >= today.t - 1), 0),
+         coalesce((select max(r.len) from runs r where r.user_id = u.user_id), 0),
+         (select count(*)::int from days dd where dd.user_id = u.user_id),
+         (select count(*)::int from rounds x where x.user_id = u.user_id),
+         (select count(*)::int from rounds x where x.user_id = u.user_id and x.solved),
+         (select max(x.puzzle_day) from rounds x where x.user_id = u.user_id)
+  from (select distinct x.user_id from rounds x) u;
+$$;
+
+revoke all on function public.puzzle_streaks(text, text, uuid) from public, anon, authenticated;
+
+-- The signed-in student's own puzzle stats in their current enrollment:
+-- streaks and totals, today's date (Eastern), today's saved rounds (so another
+-- device shows them as played), and how many rounds they solved in 1, 2, 3...
+-- guesses (guess_counts[1] = solved in one guess). No row for instructors,
+-- guests, or anyone who isn't an active student who has agreed to the consent.
+create or replace function public.my_puzzle_stats(p_course text default null)
+returns table (
+  today date, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, guess_counts integer[], today_rounds jsonb
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+  v_today  date := (now() at time zone 'America/New_York')::date;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  return query
+    select v_today,
+           coalesce(k.day_streak, 0), coalesce(k.best_day_streak, 0), coalesce(k.days_played, 0),
+           coalesce(k.rounds_played, 0), coalesce(k.rounds_solved, 0),
+           (select array_agg((select count(*)::int from public.puzzle_results r
+                              where r.user_id = auth.uid() and r.course = v_course and r.term = v_term
+                                and r.solved and r.guesses = g) order by g)
+            from generate_series(1, 6) g),
+           coalesce((select jsonb_object_agg(r.round, jsonb_build_object(
+                              'answer', r.answer, 'guesses', r.guesses, 'solved', r.solved, 'detail', r.detail))
+                     from public.puzzle_results r
+                     where r.user_id = auth.uid() and r.course = v_course and r.term = v_term
+                       and r.puzzle_day = v_today), '{}'::jsonb)
+    from (select 1) one
+    left join public.puzzle_streaks(v_course, v_term, auth.uid()) k on true;
+end;
+$$;
+
+revoke all on function public.my_puzzle_stats(text) from public, anon;
+grant execute on function public.my_puzzle_stats(text) to authenticated;
+
+-- How the class did on one day's puzzle (default today), for the page's
+-- "Your class today" box: per round, how many students played, how many
+-- solved it, and how many solved it in 1, 2, 3... guesses. Counts only, never
+-- names. Students see their own course and term; instructors pass p_term (or
+-- get every term).
+create or replace function public.puzzle_class_day(
+  p_course text default null, p_day date default null, p_term text default null
+)
+returns table (round text, players integer, solved integer, guess_counts integer[])
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+  v_day    date := coalesce(p_day, (now() at time zone 'America/New_York')::date);
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  if public.is_instructor(p_course) then
+    v_course := coalesce(nullif(btrim(coalesce(p_course, '')), ''), 'geog215');
+    v_term := p_term;
+  else
+    select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+    if v_course is null then
+      return;
+    end if;
+  end if;
+  return query
+    select rr.round,
+           (select count(*)::int from public.puzzle_results r
+            where r.course = v_course and (v_term is null or r.term = v_term)
+              and r.puzzle_day = v_day and r.round = rr.round),
+           (select count(*)::int from public.puzzle_results r
+            where r.course = v_course and (v_term is null or r.term = v_term)
+              and r.puzzle_day = v_day and r.round = rr.round and r.solved),
+           (select array_agg((select count(*)::int from public.puzzle_results r
+                              where r.course = v_course and (v_term is null or r.term = v_term)
+                                and r.puzzle_day = v_day and r.round = rr.round
+                                and r.solved and r.guesses = g) order by g)
+            from generate_series(1, 6) g)
+    from (values ('place', 1), ('projection', 2), ('map', 3)) rr(round, n)
+    order by rr.n;
+end;
+$$;
+
+revoke all on function public.puzzle_class_day(text, date, text) from public, anon;
+grant execute on function public.puzzle_class_day(text, date, text) to authenticated;
+
+-- Admin page, Map puzzle tab: every student who has played (by roster code),
+-- for one term or every term when p_term is null.
+create or replace function public.admin_puzzle_students(p_course text default null, p_term text default null)
+returns table (
+  code text, day_streak integer, best_day_streak integer, days_played integer,
+  rounds_played integer, rounds_solved integer, last_day date
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, k.day_streak, k.best_day_streak, k.days_played, k.rounds_played, k.rounds_solved, k.last_day
+    from (select distinct r0.course, r0.term from public.roster r0
+          where r0.course = any (v_courses) and (p_term is null or r0.term = p_term)) ct
+    cross join lateral public.puzzle_streaks(ct.course, ct.term) k
+    join public.roster r on r.user_id = k.user_id and r.course = ct.course and r.term = ct.term;
+end;
+$$;
+
+revoke all on function public.admin_puzzle_students(text, text) from public, anon;
+grant execute on function public.admin_puzzle_students(text, text) to authenticated;
+
+-- Admin page, Map puzzle tab: the last p_days days (default 14), newest first,
+-- with each day's answers and how many students played and solved each round.
+create or replace function public.admin_puzzle_days(p_course text default null, p_term text default null, p_days integer default 14)
+returns table (
+  puzzle_day date, players integer,
+  place_answer text, place_played integer, place_solved integer,
+  projection_answer text, projection_played integer, projection_solved integer,
+  map_answer text, map_played integer, map_solved integer
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+  v_today   date := (now() at time zone 'America/New_York')::date;
+begin
+  return query
+    select d.d,
+           (select count(distinct r.user_id)::int from public.puzzle_results r
+            where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'place'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'place'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'place' and r.solved),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'projection'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'projection'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'projection' and r.solved),
+           (select max(r.answer) from public.puzzle_results r where r.course = any (v_courses) and r.puzzle_day = d.d and r.round = 'map'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'map'),
+           (select count(*)::int from public.puzzle_results r where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.puzzle_day = d.d and r.round = 'map' and r.solved)
+    from (select (v_today - g)::date as d from generate_series(0, greatest(least(coalesce(p_days, 14), 120), 1) - 1) g) d
+    order by d.d desc;
+end;
+$$;
+
+revoke all on function public.admin_puzzle_days(text, text, integer) from public, anon;
+grant execute on function public.admin_puzzle_days(text, text, integer) to authenticated;
+
+-- Removing a student from a course and term removes their puzzle results there.
+create or replace function public.sds_delete_puzzle_results()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.puzzle_results p
+    where p.user_id = old.user_id and p.course = old.course and p.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_puzzle_results() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_puzzle_results on public.roster;
+create trigger sds_delete_puzzle_results
+  after delete on public.roster
+  for each row execute function public.sds_delete_puzzle_results();
+
+
+-- 21. Rastie badges --------------------------------------------------------------
+-- Students earn badges from Rastie (the textbooks' dragon) for milestones:
+-- reading, finishing chapter and unit quizzes, daily quiz streaks, running R
+-- code and drawing a first map, watching videos, asking a question, and
+-- answering a poll. Every badge is worked out from what the site already
+-- records (sections 5, 7, 8, 13, 15 and 18), so nothing new is collected;
+-- badge_awards only keeps when each badge was first earned and whether the
+-- student has seen the "New badge!" message yet. A badge stays earned even if
+-- what earned it changes later. Each course and term has its own badges.
+--
+-- The list of badges (id, order, and how many of something it takes) is in
+-- sds_badge_progress() below. Their names, descriptions and pictures are in
+-- assets/badges.html; add a badge in both places. The site calls my_badges()
+-- on each page load and after a quiz, code run or video, and shows Rastie
+-- with any new badge; "Badges" in the bottom-right corner shows them all. The
+-- admin page's Badges tab shows who has earned what.
+
+create table if not exists public.badge_awards (
+  user_id   uuid not null references auth.users (id) on delete cascade,
+  course    text not null references public.courses (course) on update cascade,
+  term      text not null,
+  badge     text not null,                 -- e.g. streak-10 (see sds_badge_progress)
+  earned_at timestamptz not null default now(),
+  seen_at   timestamptz,                   -- when the student saw "New badge!"
+  primary key (user_id, course, term, badge)
+);
+
+create index if not exists badge_awards_enrollment_idx on public.badge_awards (course, term);
+
+alter table public.badge_awards enable row level security;
+revoke all on table public.badge_awards from anon, authenticated;
+grant select on table public.badge_awards to authenticated;
+
+drop policy if exists "Students read their own badges" on public.badge_awards;
+create policy "Students read their own badges"
+  on public.badge_awards for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Number of chapter quizzes (quizzes/*.json other than unit-*.json), for the
+-- "every chapter" badge. Change it when a chapter quiz is added or removed.
+create or replace function public.sds_badge_chapter_count()
+returns integer language sql immutable as $$ select 21 $$;
+
+-- Every badge with how far one student has got: progress counts up to goal,
+-- and the badge is earned when progress >= goal (internal: my_badges and
+-- admin_badges check who is asking first).
+create or replace function public.sds_badge_progress(p_user uuid, p_course text, p_term text)
+returns table (badge text, sort integer, goal integer, progress integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with pg as (
+    select count(*)::int as visits,
+           count(distinct public.normalize_page(x.page))::int as pages
+    from public.page_progress x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  qz as (
+    select count(distinct x.chapter) filter (where x.completed_at is not null and x.chapter not like 'unit-%')::int as chapters,
+           count(distinct x.chapter) filter (where x.completed_at is not null and x.chapter like 'unit-%')::int as units,
+           count(*) filter (where x.completed_at is not null and x.incorrect = 0 and x.questions > 0)::int as flawless,
+           coalesce(max(x.best_streak), 0)::int as best_run,
+           greatest(coalesce(sum(x.score), 0), 0)::int as points
+    from public.chapter_quiz_sessions x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  dy as (
+    select coalesce(max(k.best_day_streak), 0)::int as best_days
+    from public.quiz_day_streaks(p_course, p_term, p_user) k
+  ),
+  cd as (
+    select count(*) filter (where x.runs > x.error_runs)::int as ok_cells,
+           count(*) filter (where not x.last_error and x.last_code ~*
+             '(tm_shape|tm_polygons|tm_dots|tm_borders|qtm[(]|geom_sf|mapview|leaflet[(]|plot[(][^)]*(st_|sf|geometry))')::int as maps,
+           count(*) filter (where x.error_runs > 0 and not x.last_error)::int as fixed,
+           coalesce(sum(x.runs), 0)::int as runs
+    from public.code_runs x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  vd as (
+    select count(*) filter (where x.completed_at is not null)::int as videos
+    from public.video_views x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  ask as (
+    select count(*)::int as questions
+    from public.questions x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term and not x.from_instructor
+  ),
+  vote as (
+    select (select count(*) from public.poll_responses x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+              and not x.from_instructor)::int
+         + (select count(distinct x.poll_id) from public.live_responses x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+              and not x.from_instructor)::int as polls
+  )
+  select v.badge, v.sort, v.goal, v.progress
+  from pg, qz, dy, cd, vd, ask, vote,
+  lateral (values
+    ('hatchling',      1,  1,     least(pg.visits, 1)),
+    ('explorer',       2,  25,    pg.pages),
+    ('first-chapter',  3,  1,     qz.chapters),
+    ('five-chapters',  4,  5,     qz.chapters),
+    ('ten-chapters',   5,  10,    qz.chapters),
+    ('all-chapters',   6,  public.sds_badge_chapter_count(), qz.chapters),
+    ('unit-quiz',      7,  1,     qz.units),
+    ('all-units',      8,  5,     qz.units),
+    ('flawless',       9,  1,     qz.flawless),
+    ('hot-hand',       10, 10,    qz.best_run),
+    ('points',         11, 10000, qz.points),
+    ('streak-3',       12, 3,     dy.best_days),
+    ('streak-7',       13, 7,     dy.best_days),
+    ('streak-10',      14, 10,    dy.best_days),
+    ('streak-30',      15, 30,    dy.best_days),
+    ('first-code',     16, 1,     cd.ok_cells),
+    ('first-map',      17, 1,     cd.maps),
+    ('bug-squasher',   18, 1,     cd.fixed),
+    ('code-50',        19, 50,    cd.runs),
+    ('first-video',    20, 1,     vd.videos),
+    ('ten-videos',     21, 10,    vd.videos),
+    ('curious',        22, 1,     ask.questions),
+    ('voice',          23, 1,     vote.polls)
+  ) as v (badge, sort, goal, progress);
+$$;
+
+revoke all on function public.sds_badge_progress(uuid, text, text) from public, anon, authenticated;
+
+-- The signed-in student's badges in their current enrollment for the course:
+-- every badge in order, with goal and progress, earned_at once earned, and
+-- is_new until they have seen it (mark_badges_seen). Awards any badge they
+-- have just reached. No rows for instructors, guests, or anyone who isn't an
+-- active student who has agreed to the privacy policy.
+create or replace function public.my_badges(p_course text default null)
+returns table (
+  badge text, sort integer, goal integer, progress integer, earned_at timestamptz, is_new boolean
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  return query
+    with b as (
+      select * from public.sds_badge_progress(auth.uid(), v_course, v_term)
+    ),
+    added as (
+      insert into public.badge_awards (user_id, course, term, badge)
+      select auth.uid(), v_course, v_term, b.badge from b where b.progress >= b.goal
+      on conflict do nothing
+      returning badge_awards.badge, badge_awards.earned_at
+    )
+    select b.badge, b.sort, b.goal, b.progress,
+           coalesce(a.earned_at, n.earned_at),
+           n.badge is not null or (a.badge is not null and a.seen_at is null)
+    from b
+    left join public.badge_awards a
+      on a.user_id = auth.uid() and a.course = v_course and a.term = v_term and a.badge = b.badge
+    left join added n on n.badge = b.badge
+    order by b.sort;
+end;
+$$;
+
+revoke all on function public.my_badges(text) from public, anon;
+grant execute on function public.my_badges(text) to authenticated;
+
+-- The student has seen these new badges (so "New badge!" isn't shown again).
+create or replace function public.mark_badges_seen(p_badges text[], p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  update public.badge_awards a set seen_at = now()
+  where a.user_id = auth.uid() and a.course = v_course and a.term = v_term
+    and a.badge = any (p_badges) and a.seen_at is null;
+end;
+$$;
+
+revoke all on function public.mark_badges_seen(text[], text) from public, anon;
+grant execute on function public.mark_badges_seen(text[], text) to authenticated;
+
+-- Admin page, Badges tab: one row per student (by roster code) and badge, for
+-- one term or every term when p_term is null. earned is true once the badge is
+-- awarded or reached (earned_at is null until the student next opens a page).
+create or replace function public.admin_badges(p_course text default null, p_term text default null)
+returns table (
+  code text, badge text, goal integer, progress integer, earned boolean, earned_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, b.badge, b.goal, b.progress,
+           a.badge is not null or b.progress >= b.goal, a.earned_at
+    from public.roster r
+    cross join lateral public.sds_badge_progress(r.user_id, r.course, r.term) b
+    left join public.badge_awards a
+      on a.user_id = r.user_id and a.course = r.course and a.term = r.term and a.badge = b.badge
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+      and r.user_id is not null
+    order by r.code, b.sort;
+end;
+$$;
+
+revoke all on function public.admin_badges(text, text) from public, anon;
+grant execute on function public.admin_badges(text, text) to authenticated;
+
+-- Removing a student from a course and term removes their badges there too.
+create or replace function public.sds_delete_badge_awards()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.badge_awards b
+    where b.user_id = old.user_id and b.course = old.course and b.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_badge_awards() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_badge_awards on public.roster;
+create trigger sds_delete_badge_awards
+  after delete on public.roster
+  for each row execute function public.sds_delete_badge_awards();
+
+-- 22. Class map gallery (optional; off until you turn it on) -------------------------
+-- Students post maps from their projects to a class gallery on the site
+-- (geog215.org/gallery.html) and vote for their favorites. It is off for
+-- every course until you turn it on from the admin page's map gallery page
+-- (/admin/gallery.html). While it's off, students don't see the page in the
+-- sidebar and the page says the gallery isn't open; instructors always see it.
+--
+--   courses.gallery_*   the switches, per course:
+--     gallery_enabled           the gallery as a whole (default off)
+--     gallery_submissions_open  students may post, edit and delete maps
+--     gallery_voting_open       students may vote
+--     gallery_show_votes        students see vote counts and the favorites
+--     gallery_require_approval  new and edited maps wait for your OK before
+--                               classmates see them (default on)
+--     gallery_votes_per_project how many votes each student has per project
+--     gallery_maps_per_student  how many maps a student may post per term
+--   gallery_maps    one row per posted map: course, term, student, project
+--                   (1-4, or 0 for "other"), title, caption, alt text, the
+--                   two image files, whether to show the student's name
+--                   ("First L.", off by default: classmates see "A classmate")
+--                   and status (pending, approved or hidden).
+--   gallery_votes   one row per student per map they voted for. Students never
+--                   see who voted; the admin page shows how many votes each
+--                   student cast.
+--
+-- The pictures are in the private Storage bucket class-maps, under
+-- <course>/<student's account id>/. The page shrinks each picture in the
+-- browser before it uploads it (at most 1600 pixels across, plus a 480-pixel
+-- thumbnail for the grid), so a map is usually well under 1 MB. Only the
+-- student, instructors of the course, and (once approved) classmates in the
+-- same course and term can open a picture, through links that expire.
+-- The free Supabase plan has 1 GB of file storage; the admin page shows how
+-- much the gallery uses and can delete a term's maps when you're done.
+alter table public.courses add column if not exists gallery_enabled boolean not null default false;
+alter table public.courses add column if not exists gallery_submissions_open boolean not null default true;
+alter table public.courses add column if not exists gallery_voting_open boolean not null default false;
+alter table public.courses add column if not exists gallery_show_votes boolean not null default false;
+alter table public.courses add column if not exists gallery_require_approval boolean not null default true;
+alter table public.courses add column if not exists gallery_votes_per_project integer not null default 3;
+alter table public.courses add column if not exists gallery_maps_per_student integer not null default 4;
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conrelid = 'public.courses'::regclass and conname = 'courses_gallery_limits_check') then
+    alter table public.courses add constraint courses_gallery_limits_check
+      check (gallery_votes_per_project between 1 and 20 and gallery_maps_per_student between 1 and 20);
+  end if;
+end;
+$$;
+
+create table if not exists public.gallery_maps (
+  id          uuid primary key default gen_random_uuid(),
+  course      text not null references public.courses (course) on update cascade on delete cascade,
+  term        text not null,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  project     smallint not null default 0 check (project between 0 and 4),   -- 0 = other
+  title       text not null check (char_length(title) between 1 and 100),
+  caption     text not null default '' check (char_length(caption) <= 600),
+  alt_text    text not null check (char_length(alt_text) between 1 and 400),
+  image_path  text not null unique,      -- names in the class-maps bucket
+  thumb_path  text not null unique,
+  width       integer,
+  height      integer,
+  bytes       integer,                   -- both files together
+  show_name   boolean not null default false,
+  status      text not null default 'pending' check (status in ('pending', 'approved', 'hidden')),
+  note        text not null default '' check (char_length(note) <= 500),  -- your note to the student
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by text
+);
+create index if not exists gallery_maps_course_term_idx on public.gallery_maps (course, term, status);
+create index if not exists gallery_maps_user_idx on public.gallery_maps (user_id);
+
+create table if not exists public.gallery_votes (
+  map_id     uuid not null references public.gallery_maps (id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (map_id, user_id)
+);
+create index if not exists gallery_votes_user_idx on public.gallery_votes (user_id);
+
+alter table public.gallery_maps enable row level security;
+alter table public.gallery_votes enable row level security;
+revoke all on table public.gallery_maps from anon, authenticated;
+revoke all on table public.gallery_votes from anon, authenticated;
+
+-- 22a. Picture files ------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('class-maps', 'class-maps', false, 5242880, '{image/jpeg,image/png,image/webp}')
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+-- May the signed-in user upload this file? Students: only into their own
+-- folder, <course>/<their account id>/, while the gallery and posting are
+-- open and they're an active student who has agreed to the consent.
+-- Instructors of the course: always (to test it).
+create or replace function public.gallery_can_upload(p_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_parts text[] := storage.foldername(p_name);
+begin
+  if auth.uid() is null or coalesce(array_length(v_parts, 1), 0) <> 2
+     or v_parts[2] <> auth.uid()::text then
+    return false;
+  end if;
+  if public.is_instructor(v_parts[1]) then
+    return true;
+  end if;
+  return exists (
+    select 1 from public.current_enrollment(v_parts[1]) e
+    join public.courses c on c.course = e.course
+    where c.gallery_enabled and c.gallery_submissions_open);
+end;
+$$;
+
+-- May the signed-in user open this file? Their own files; an instructor of
+-- the course; or an approved map in their own course and term while the
+-- gallery is on.
+create or replace function public.gallery_can_view(p_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_parts text[] := storage.foldername(p_name);
+begin
+  if auth.uid() is null or coalesce(array_length(v_parts, 1), 0) <> 2 then
+    return false;
+  end if;
+  if v_parts[2] = auth.uid()::text or public.is_instructor(v_parts[1]) then
+    return true;
+  end if;
+  return exists (
+    select 1 from public.gallery_maps m
+    join public.current_enrollment(v_parts[1]) e on e.course = m.course and e.term = m.term
+    join public.courses c on c.course = m.course
+    where (m.image_path = p_name or m.thumb_path = p_name)
+      and m.status = 'approved' and c.gallery_enabled);
+end;
+$$;
+
+revoke all on function public.gallery_can_upload(text) from public, anon;
+grant execute on function public.gallery_can_upload(text) to authenticated;
+revoke all on function public.gallery_can_view(text) from public, anon;
+grant execute on function public.gallery_can_view(text) to authenticated;
+
+drop policy if exists "Gallery: read maps" on storage.objects;
+create policy "Gallery: read maps" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'class-maps' and public.gallery_can_view(name));
+
+drop policy if exists "Gallery: upload maps" on storage.objects;
+create policy "Gallery: upload maps" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'class-maps' and public.gallery_can_upload(name));
+
+-- Students delete their own files; instructors any file of their course.
+-- (Nobody replaces a file: a changed picture is a new map.)
+drop policy if exists "Gallery: delete maps" on storage.objects;
+create policy "Gallery: delete maps" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'class-maps'
+         and array_length(storage.foldername(name), 1) = 2
+         and ((storage.foldername(name))[2] = auth.uid()::text
+              or public.is_instructor((storage.foldername(name))[1])));
+
+-- 22b. What the gallery page asks ------------------------------------------------------
+-- The switches for a course, and whether the reader is an instructor. Anyone
+-- may ask: the sidebar uses it to show or hide the Map gallery link.
+create or replace function public.gallery_status(p_course text default 'geog215')
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'enabled', coalesce(c.gallery_enabled, false),
+    'instructor', public.is_instructor(c.course),
+    'submissions_open', c.gallery_submissions_open,
+    'voting_open', c.gallery_voting_open,
+    'show_votes', c.gallery_show_votes,
+    'require_approval', c.gallery_require_approval,
+    'votes_per_project', c.gallery_votes_per_project,
+    'maps_per_student', c.gallery_maps_per_student)
+  from public.courses c
+  where c.course = lower(btrim(coalesce(p_course, '')));
+$$;
+
+revoke all on function public.gallery_status(text) from public;
+grant execute on function public.gallery_status(text) to anon, authenticated;
+
+-- How a student appears under a map they chose to sign: "First L.".
+create or replace function public.sds_short_name(p_name text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select split_part(btrim(coalesce(p_name, '')), ' ', 1) ||
+         case when btrim(coalesce(p_name, '')) like '% %'
+              then ' ' || upper(left(regexp_replace(btrim(p_name), '^.*\s', ''), 1)) || '.'
+              else '' end;
+$$;
+
+-- Everything the gallery page shows. A student gets the approved maps of their
+-- course and term, plus their own maps whatever their status. An instructor
+-- gets every map of p_term (default: the course's newest term), with pending
+-- and hidden ones marked. Vote counts come only when the instructor has
+-- turned on "show votes" (or the reader is an instructor).
+create or replace function public.gallery_list(p_course text default 'geog215', p_term text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_course     text := lower(btrim(coalesce(p_course, '')));
+  v_c          public.courses;
+  v_instructor boolean := public.is_instructor(v_course);
+  v_term       text;
+  v_counts     boolean;
+begin
+  select * into v_c from public.courses c where c.course = v_course;
+  if v_c.course is null then
+    raise exception 'No course has the code %.', p_course;
+  end if;
+  if v_instructor then
+    v_term := nullif(btrim(coalesce(p_term, '')), '');
+    if v_term is null then
+      select r.term into v_term from public.roster r where r.course = v_course
+      order by r.added_at desc limit 1;
+    end if;
+  else
+    select e.term into v_term from public.current_enrollment(v_course) e;
+    if v_term is null then
+      raise exception 'Only students in this class who have agreed to the course data consent can open the gallery.'
+        using errcode = '42501';
+    end if;
+  end if;
+  v_counts := v_instructor or v_c.gallery_show_votes;
+
+  return jsonb_build_object(
+    'course', v_course,
+    'term', v_term,
+    'instructor', v_instructor,
+    'enabled', v_c.gallery_enabled,
+    'submissions_open', v_c.gallery_submissions_open,
+    'voting_open', v_c.gallery_voting_open,
+    'show_votes', v_c.gallery_show_votes,
+    'require_approval', v_c.gallery_require_approval,
+    'votes_per_project', v_c.gallery_votes_per_project,
+    'maps_per_student', v_c.gallery_maps_per_student,
+    'my_maps', (select count(*) from public.gallery_maps m
+                where m.course = v_course and m.term = v_term and m.user_id = auth.uid()),
+    'my_votes', coalesce((
+      select jsonb_object_agg(x.project, x.n) from (
+        select m.project, count(*) as n
+        from public.gallery_votes v join public.gallery_maps m on m.id = v.map_id
+        where v.user_id = auth.uid() and m.course = v_course and m.term = v_term
+        group by m.project) x), '{}'::jsonb),
+    'maps', coalesce((
+      select jsonb_agg(jsonb_build_object(
+          'id', m.id, 'project', m.project, 'title', m.title, 'caption', m.caption,
+          'alt_text', m.alt_text, 'image_path', m.image_path, 'thumb_path', m.thumb_path,
+          'width', m.width, 'height', m.height,
+          'mine', m.user_id = auth.uid(),
+          'show_name', m.show_name,
+          'author', case when m.user_id = auth.uid() then 'You'
+                         when v_instructor then coalesce(r.student_name, 'Unknown student')
+                         when m.show_name and r.student_name is not null then public.sds_short_name(r.student_name)
+                         else 'A classmate' end,
+          'status', case when m.user_id = auth.uid() or v_instructor then m.status end,
+          'note', case when m.user_id = auth.uid() or v_instructor then nullif(m.note, '') end,
+          'votes', case when v_counts or m.user_id = auth.uid() and v_c.gallery_show_votes
+                        then (select count(*) from public.gallery_votes v where v.map_id = m.id) end,
+          'voted', exists (select 1 from public.gallery_votes v where v.map_id = m.id and v.user_id = auth.uid()),
+          'created_at', m.created_at)
+        order by m.project, m.created_at desc)
+      from public.gallery_maps m
+      left join public.roster r on r.course = m.course and r.term = m.term and r.user_id = m.user_id
+      where m.course = v_course and m.term = v_term
+        and (v_instructor or (v_c.gallery_enabled
+                              and (m.user_id = auth.uid() or m.status = 'approved')))), '[]'::jsonb));
+end;
+$$;
+
+revoke all on function public.gallery_list(text, text) from public, anon;
+grant execute on function public.gallery_list(text, text) to authenticated;
+
+-- 22c. Posting, editing and deleting maps (students) ------------------------------------
+-- The page uploads the picture and its thumbnail first, then calls this.
+-- Returns the new map's id.
+create or replace function public.gallery_submit(
+  p_course text, p_image_path text, p_thumb_path text, p_project integer,
+  p_title text, p_caption text, p_alt_text text, p_show_name boolean default false,
+  p_width integer default null, p_height integer default null
+)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course     text := lower(btrim(coalesce(p_course, '')));
+  v_c          public.courses;
+  v_term       text;
+  v_instructor boolean := public.is_instructor(v_course);
+  v_prefix     text := v_course || '/' || coalesce(auth.uid()::text, '-') || '/';
+  v_bytes      bigint;
+  v_files      integer;
+  v_id         uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.' using errcode = '42501';
+  end if;
+  select * into v_c from public.courses c where c.course = v_course;
+  if v_c.course is null then
+    raise exception 'No course has the code %.', p_course;
+  end if;
+  if v_instructor then
+    select r.term into v_term from public.roster r where r.course = v_course order by r.added_at desc limit 1;
+    v_term := coalesce(v_term, 'Test');
+  else
+    select e.term into v_term from public.current_enrollment(v_course) e;
+    if v_term is null then
+      raise exception 'Only students in this class who have agreed to the course data consent can post maps.'
+        using errcode = '42501';
+    end if;
+    if not v_c.gallery_enabled then
+      raise exception 'The map gallery isn''t open.';
+    end if;
+    if not v_c.gallery_submissions_open then
+      raise exception 'Posting new maps is closed right now.';
+    end if;
+    if (select count(*) from public.gallery_maps m
+        where m.course = v_course and m.term = v_term and m.user_id = auth.uid()) >= v_c.gallery_maps_per_student then
+      raise exception 'You''ve already posted % maps, the most allowed. Delete one to post another.',
+        v_c.gallery_maps_per_student;
+    end if;
+  end if;
+  if p_image_path is null or p_thumb_path is null or p_image_path = p_thumb_path
+     or left(p_image_path, length(v_prefix)) <> v_prefix
+     or left(p_thumb_path, length(v_prefix)) <> v_prefix then
+    raise exception 'That picture isn''t in your folder.';
+  end if;
+  select count(*), coalesce(sum((o.metadata ->> 'size')::bigint), 0) into v_files, v_bytes
+  from storage.objects o
+  where o.bucket_id = 'class-maps' and o.name in (p_image_path, p_thumb_path);
+  if v_files <> 2 then
+    raise exception 'The picture didn''t finish uploading. Try again.';
+  end if;
+  if coalesce(btrim(p_alt_text), '') = '' then
+    raise exception 'Describe the map for people who can''t see it (alt text).';
+  end if;
+
+  insert into public.gallery_maps (course, term, user_id, project, title, caption, alt_text,
+                                   image_path, thumb_path, width, height, bytes, show_name, status)
+  values (v_course, v_term, auth.uid(), coalesce(p_project, 0), btrim(coalesce(p_title, '')),
+          btrim(coalesce(p_caption, '')), btrim(p_alt_text), p_image_path, p_thumb_path,
+          p_width, p_height, v_bytes, coalesce(p_show_name, false),
+          case when v_c.gallery_require_approval and not v_instructor then 'pending' else 'approved' end)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Change the words on your own map (or the name choice). If maps need your
+-- OK, an approved map goes back to waiting when its words change.
+create or replace function public.gallery_update(
+  p_id uuid, p_project integer, p_title text, p_caption text, p_alt_text text, p_show_name boolean
+)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_m public.gallery_maps;
+  v_c public.courses;
+  v_changed boolean;
+  v_status text;
+begin
+  select * into v_m from public.gallery_maps m where m.id = p_id and m.user_id = auth.uid();
+  if v_m.id is null then
+    raise exception 'That isn''t one of your maps.';
+  end if;
+  select * into v_c from public.courses c where c.course = v_m.course;
+  if not public.is_instructor(v_m.course) then
+    if not exists (select 1 from public.current_enrollment(v_m.course) e where e.term = v_m.term) then
+      raise exception 'Only students in this class can change their maps.' using errcode = '42501';
+    end if;
+    if not (v_c.gallery_enabled and v_c.gallery_submissions_open) then
+      raise exception 'Changes are closed right now.';
+    end if;
+  end if;
+  if coalesce(btrim(p_alt_text), '') = '' then
+    raise exception 'Describe the map for people who can''t see it (alt text).';
+  end if;
+  v_changed := v_m.title is distinct from btrim(coalesce(p_title, ''))
+            or v_m.caption is distinct from btrim(coalesce(p_caption, ''))
+            or v_m.alt_text is distinct from btrim(p_alt_text)
+            or v_m.project is distinct from coalesce(p_project, 0)::smallint;
+  v_status := case when v_changed and v_c.gallery_require_approval and v_m.status = 'approved'
+                        and not public.is_instructor(v_m.course) then 'pending'
+                   else v_m.status end;
+  update public.gallery_maps m set
+    project = coalesce(p_project, 0), title = btrim(coalesce(p_title, '')),
+    caption = btrim(coalesce(p_caption, '')), alt_text = btrim(p_alt_text),
+    show_name = coalesce(p_show_name, false), status = v_status, updated_at = now()
+  where m.id = p_id;
+  return v_status;
+end;
+$$;
+
+-- Delete your own map (an instructor may delete any map of their course).
+-- Returns the two file names, which the page then deletes from Storage.
+create or replace function public.gallery_delete(p_id uuid)
+returns text[]
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_m public.gallery_maps;
+begin
+  select * into v_m from public.gallery_maps m where m.id = p_id;
+  if v_m.id is null or not (v_m.user_id = auth.uid() or public.is_instructor(v_m.course)) then
+    raise exception 'That isn''t one of your maps.';
+  end if;
+  delete from public.gallery_maps m where m.id = p_id;
+  return array[v_m.image_path, v_m.thumb_path];
+end;
+$$;
+
+-- Vote for a classmate's map (p_vote true) or take the vote back (false).
+-- Each student has gallery_votes_per_project votes for each project.
+create or replace function public.gallery_vote(p_id uuid, p_vote boolean)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_m    public.gallery_maps;
+  v_c    public.courses;
+  v_used integer;
+begin
+  select * into v_m from public.gallery_maps m where m.id = p_id;
+  if v_m.id is null then
+    raise exception 'That map isn''t in the gallery any more.';
+  end if;
+  select * into v_c from public.courses c where c.course = v_m.course;
+  if not exists (select 1 from public.current_enrollment(v_m.course) e where e.term = v_m.term) then
+    raise exception 'Only students in this class can vote.' using errcode = '42501';
+  end if;
+  if not (v_c.gallery_enabled and v_c.gallery_voting_open) then
+    raise exception 'Voting is closed right now.';
+  end if;
+  if v_m.status <> 'approved' then
+    raise exception 'That map isn''t in the gallery any more.';
+  end if;
+  if v_m.user_id = auth.uid() then
+    raise exception 'You can''t vote for your own map.';
+  end if;
+  if coalesce(p_vote, false) then
+    -- One at a time, so two quick clicks can't go over the limit.
+    perform pg_advisory_xact_lock(hashtext('gallery-vote:' || auth.uid()::text));
+    if not exists (select 1 from public.gallery_votes v where v.map_id = p_id and v.user_id = auth.uid()) then
+      select count(*) into v_used
+      from public.gallery_votes v join public.gallery_maps m on m.id = v.map_id
+      where v.user_id = auth.uid() and m.course = v_m.course and m.term = v_m.term and m.project = v_m.project;
+      if v_used >= v_c.gallery_votes_per_project then
+        raise exception 'You''ve used all % of your votes for this project. Take one back to vote for this map.',
+          v_c.gallery_votes_per_project;
+      end if;
+      insert into public.gallery_votes (map_id, user_id) values (p_id, auth.uid());
+    end if;
+  else
+    delete from public.gallery_votes v where v.map_id = p_id and v.user_id = auth.uid();
+  end if;
+  select count(*) into v_used
+  from public.gallery_votes v join public.gallery_maps m on m.id = v.map_id
+  where v.user_id = auth.uid() and m.course = v_m.course and m.term = v_m.term and m.project = v_m.project;
+  return jsonb_build_object(
+    'voted', exists (select 1 from public.gallery_votes v where v.map_id = p_id and v.user_id = auth.uid()),
+    'project', v_m.project, 'used', v_used,
+    'votes', case when v_c.gallery_show_votes
+                  then (select count(*) from public.gallery_votes v where v.map_id = p_id) end);
+end;
+$$;
+
+revoke all on function public.gallery_submit(text, text, text, integer, text, text, text, boolean, integer, integer) from public, anon;
+grant execute on function public.gallery_submit(text, text, text, integer, text, text, text, boolean, integer, integer) to authenticated;
+revoke all on function public.gallery_update(uuid, integer, text, text, text, boolean) from public, anon;
+grant execute on function public.gallery_update(uuid, integer, text, text, text, boolean) to authenticated;
+revoke all on function public.gallery_delete(uuid) from public, anon;
+grant execute on function public.gallery_delete(uuid) to authenticated;
+revoke all on function public.gallery_vote(uuid, boolean) from public, anon;
+grant execute on function public.gallery_vote(uuid, boolean) to authenticated;
+
+-- 22d. Admin: the map gallery page (/admin/gallery.html) ----------------------------------
+create or replace function public.admin_gallery_settings(p_course text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return (
+    select jsonb_build_object(
+      'course', c.course,
+      'enabled', c.gallery_enabled,
+      'submissions_open', c.gallery_submissions_open,
+      'voting_open', c.gallery_voting_open,
+      'show_votes', c.gallery_show_votes,
+      'require_approval', c.gallery_require_approval,
+      'votes_per_project', c.gallery_votes_per_project,
+      'maps_per_student', c.gallery_maps_per_student,
+      'files', (select count(*) from storage.objects o
+                where o.bucket_id = 'class-maps' and o.name like c.course || '/%'),
+      'bytes', (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o
+                where o.bucket_id = 'class-maps' and o.name like c.course || '/%'),
+      'all_bytes', (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o))
+    from public.courses c where c.course = v_courses[1]);
+end;
+$$;
+
+-- Change any of the switches; a null leaves that one as it is.
+create or replace function public.admin_set_gallery(
+  p_course text, p_enabled boolean default null, p_submissions_open boolean default null,
+  p_voting_open boolean default null, p_show_votes boolean default null,
+  p_require_approval boolean default null, p_votes_per_project integer default null,
+  p_maps_per_student integer default null
+)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[];
+begin
+  if p_course is null then
+    raise exception 'Pick a course.';
+  end if;
+  v_courses := public.require_instructor(p_course);
+  update public.courses c set
+    gallery_enabled           = coalesce(p_enabled, c.gallery_enabled),
+    gallery_submissions_open  = coalesce(p_submissions_open, c.gallery_submissions_open),
+    gallery_voting_open       = coalesce(p_voting_open, c.gallery_voting_open),
+    gallery_show_votes        = coalesce(p_show_votes, c.gallery_show_votes),
+    gallery_require_approval  = coalesce(p_require_approval, c.gallery_require_approval),
+    gallery_votes_per_project = coalesce(p_votes_per_project, c.gallery_votes_per_project),
+    gallery_maps_per_student  = coalesce(p_maps_per_student, c.gallery_maps_per_student)
+  where c.course = any (v_courses);
+end;
+$$;
+
+-- Every map of a course and term, with the student's real name and email.
+create or replace function public.admin_gallery_maps(p_course text, p_term text)
+returns table (
+  id uuid, project smallint, title text, caption text, alt_text text,
+  image_path text, thumb_path text, width integer, height integer, bytes integer,
+  show_name boolean, status text, note text, student_name text, email text,
+  votes bigint, created_at timestamptz, updated_at timestamptz,
+  reviewed_at timestamptz, reviewed_by text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select m.id, m.project, m.title, m.caption, m.alt_text, m.image_path, m.thumb_path,
+           m.width, m.height, m.bytes, m.show_name, m.status, m.note,
+           coalesce(r.student_name, i.email, u.email), coalesce(r.email, u.email),
+           (select count(*) from public.gallery_votes v where v.map_id = m.id),
+           m.created_at, m.updated_at, m.reviewed_at, m.reviewed_by
+    from public.gallery_maps m
+    left join public.roster r on r.course = m.course and r.term = m.term and r.user_id = m.user_id
+    left join auth.users u on u.id = m.user_id
+    left join public.instructors i on i.email = lower(u.email)
+    where m.course = any (v_courses) and (p_term is null or m.term = p_term)
+    order by m.project, m.created_at;
+end;
+$$;
+
+-- How many votes each student in the term has cast (for participation).
+create or replace function public.admin_gallery_voters(p_course text, p_term text)
+returns table (student_name text, email text, votes bigint, maps bigint)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.student_name, r.email,
+           (select count(*) from public.gallery_votes v join public.gallery_maps m on m.id = v.map_id
+            where v.user_id = r.user_id and m.course = r.course and m.term = r.term),
+           (select count(*) from public.gallery_maps m
+            where m.user_id = r.user_id and m.course = r.course and m.term = r.term)
+    from public.roster r
+    where r.course = any (v_courses) and r.term = p_term and r.active
+    order by r.student_name;
+end;
+$$;
+
+-- Approve, hide or send back to waiting (status) some maps, with an optional
+-- note the student sees under their own map.
+create or replace function public.admin_gallery_review(p_ids uuid[], p_status text, p_note text default null)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_n integer;
+begin
+  if p_status not in ('pending', 'approved', 'hidden') then
+    raise exception 'Unknown status %.', p_status;
+  end if;
+  if exists (select 1 from public.gallery_maps m where m.id = any (p_ids) and not public.is_instructor(m.course)) then
+    raise exception 'Instructors only.' using errcode = '42501';
+  end if;
+  update public.gallery_maps m set
+    status = p_status,
+    note = case when p_note is null then m.note else left(btrim(p_note), 500) end,
+    reviewed_at = now(),
+    reviewed_by = lower(btrim(auth.jwt() ->> 'email'))
+  where m.id = any (p_ids) and public.is_instructor(m.course);
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+-- Delete maps (their rows and votes). Returns their file names, which the
+-- admin page then deletes from Storage.
+create or replace function public.admin_gallery_delete(p_ids uuid[])
+returns text[]
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_paths text[];
+begin
+  if exists (select 1 from public.gallery_maps m where m.id = any (p_ids) and not public.is_instructor(m.course)) then
+    raise exception 'Instructors only.' using errcode = '42501';
+  end if;
+  with d as (
+    delete from public.gallery_maps m where m.id = any (p_ids) and public.is_instructor(m.course)
+    returning m.image_path, m.thumb_path)
+  select coalesce(array_agg(x), '{}') into v_paths
+  from d, lateral unnest(array[d.image_path, d.thumb_path]) x;
+  return v_paths;
+end;
+$$;
+
+-- Files in the bucket that no map uses any more (a student was removed from
+-- the roster, or a delete didn't reach Storage). The admin page deletes them.
+create or replace function public.admin_gallery_orphans(p_course text)
+returns text[]
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return coalesce((
+    select array_agg(o.name order by o.name)
+    from storage.objects o
+    where o.bucket_id = 'class-maps'
+      and (storage.foldername(o.name))[1] = any (v_courses)
+      and o.created_at < now() - interval '1 hour'    -- not one being posted right now
+      and not exists (select 1 from public.gallery_maps m
+                      where m.image_path = o.name or m.thumb_path = o.name)), '{}');
+end;
+$$;
+
+revoke all on function public.admin_gallery_settings(text) from public, anon;
+grant execute on function public.admin_gallery_settings(text) to authenticated;
+revoke all on function public.admin_set_gallery(text, boolean, boolean, boolean, boolean, boolean, integer, integer) from public, anon;
+grant execute on function public.admin_set_gallery(text, boolean, boolean, boolean, boolean, boolean, integer, integer) to authenticated;
+revoke all on function public.admin_gallery_maps(text, text) from public, anon;
+grant execute on function public.admin_gallery_maps(text, text) to authenticated;
+revoke all on function public.admin_gallery_voters(text, text) from public, anon;
+grant execute on function public.admin_gallery_voters(text, text) to authenticated;
+revoke all on function public.admin_gallery_review(uuid[], text, text) from public, anon;
+grant execute on function public.admin_gallery_review(uuid[], text, text) to authenticated;
+revoke all on function public.admin_gallery_delete(uuid[]) from public, anon;
+grant execute on function public.admin_gallery_delete(uuid[]) to authenticated;
+revoke all on function public.admin_gallery_orphans(text) from public, anon;
+grant execute on function public.admin_gallery_orphans(text) to authenticated;
+
+-- Removing a student from a course and term removes their maps and votes there.
+-- (Their picture files stay until "Delete unused files" on the admin page.)
+create or replace function public.sds_delete_gallery()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.gallery_votes v
+    using public.gallery_maps m
+    where v.map_id = m.id and v.user_id = old.user_id and m.course = old.course and m.term = old.term;
+    delete from public.gallery_maps m
+    where m.user_id = old.user_id and m.course = old.course and m.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_gallery() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_gallery on public.roster;
+create trigger sds_delete_gallery
+  after delete on public.roster
+  for each row execute function public.sds_delete_gallery();
+
+-- 23. Stuck points (what trips students up) -----------------------------------
+-- The admin page's Stuck points tab: a heat map of the chapters by how often
+-- students miss quiz questions, miss self-checks, get R errors, ask about
+-- highlighted text and ask the course tutor, and a list of the single
+-- questions, code cells and passages that trip up the most students, so you
+-- know what to reteach.
+--
+-- Everything comes from tables that already exist (sections 5, 7 and 16),
+-- plus one new one: quiz_wrong_answers, the wrong answer a student picked or
+-- typed on a chapter or unit quiz question (multiple choice, true/false,
+-- fill in the blank and word tiles; not R code questions). That shows which
+-- wrong answer is the popular one, which is usually the misconception to
+-- reteach. assets/quiz/quiz.js sends it with record_quiz_wrong_answer() after
+-- each wrong answer. Until this section has been run, that call fails quietly
+-- and the quiz works as before.
+create table if not exists public.quiz_wrong_answers (
+  user_id  uuid not null default auth.uid()
+           references auth.users (id) on delete cascade,
+  course   text not null references public.courses (course) on update cascade,
+  term     text not null,
+  chapter  text not null,                -- the bank's id (unit-1 for a unit quiz)
+  question text not null,                -- the question's id in the bank
+  answer   text not null,                -- what they picked or typed (first 200 characters)
+  times    integer not null default 1,
+  first_at timestamptz not null default now(),
+  last_at  timestamptz not null default now(),
+  primary key (user_id, course, term, chapter, question, answer)
+);
+
+create index if not exists quiz_wrong_answers_question_idx
+  on public.quiz_wrong_answers (course, term, chapter, question);
+
+alter table public.quiz_wrong_answers enable row level security;
+revoke all on table public.quiz_wrong_answers from anon, authenticated;
+grant select on table public.quiz_wrong_answers to authenticated;
+
+drop policy if exists "Students read their own wrong answers" on public.quiz_wrong_answers;
+create policy "Students read their own wrong answers"
+  on public.quiz_wrong_answers for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Same rule as the other record_* functions: active students of the course
+-- only, never instructors. At most 20 different wrong answers per student and
+-- question (typed answers could otherwise grow without end).
+create or replace function public.record_quiz_wrong_answer(
+  p_chapter text, p_question text, p_answer text, p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_chapter  text := left(btrim(coalesce(p_chapter, '')), 100);
+  v_question text := left(btrim(coalesce(p_question, '')), 100);
+  v_answer   text := left(regexp_replace(btrim(coalesce(p_answer, '')), '\s+', ' ', 'g'), 200);
+  v_course   text;
+  v_term     text;
+begin
+  if auth.uid() is null or public.is_instructor() or v_chapter = '' or v_question = '' or v_answer = '' then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  if (select count(*) from public.quiz_wrong_answers w
+      where w.user_id = auth.uid() and w.course = v_course and w.term = v_term
+        and w.chapter = v_chapter and w.question = v_question
+        and w.answer <> v_answer) >= 20 then
+    return;
+  end if;
+  insert into public.quiz_wrong_answers as w (user_id, course, term, chapter, question, answer)
+  values (auth.uid(), v_course, v_term, v_chapter, v_question, v_answer)
+  on conflict (user_id, course, term, chapter, question, answer) do update
+    set times = w.times + 1, last_at = now();
+end;
+$$;
+
+revoke all on function public.record_quiz_wrong_answer(text, text, text, text) from public, anon;
+grant execute on function public.record_quiz_wrong_answer(text, text, text, text) to authenticated;
+
+-- Removing a student from a course and term removes their wrong answers there
+-- too (admin_delete_student removes the rest of their progress).
+create or replace function public.sds_delete_quiz_wrong_answers()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.quiz_wrong_answers w
+    where w.user_id = old.user_id and w.course = old.course and w.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_quiz_wrong_answers() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_quiz_wrong_answers on public.roster;
+create trigger sds_delete_quiz_wrong_answers
+  after delete on public.roster
+  for each row execute function public.sds_delete_quiz_wrong_answers();
+
+-- One row per thing a student can get stuck on, for the course and term
+-- (every term when p_term is null). Only students on the roster count, so
+-- instructors' tests never show. kind is
+--   quiz     a chapter quiz question; unit quiz answers count toward the
+--            chapter the question comes from. tries = times it was asked
+--            fresh, misses = of those, wrong the first time; struggled =
+--            students who missed it at least once on a fresh ask;
+--            still_stuck = students who answered it but never got it right;
+--            details = the most common wrong answers.
+--   check    a self-check question on a page. tries = attempts; struggled =
+--            students who weren't right on their first try; still_stuck =
+--            students whose latest answer is wrong; details = the most
+--            common of those latest wrong answers.
+--   code     a webR code cell. tries = runs, misses = runs that ended in an R
+--            error; struggled = students who got an error at least once;
+--            still_stuck = students whose last run was an error.
+--   passage  a section of a page that students highlighted and asked about.
+--            tries = questions; struggled = students who asked; still_stuck
+--            = questions still open; details = the latest few questions.
+--   tutor    a page students asked the course tutor about. tries = messages
+--            students sent from it; misses = conversations; struggled =
+--            students; details = the latest few messages (first 200
+--            characters).
+--   class    one row per course: students = students on the roster who have
+--            signed in (to turn counts into shares of the class).
+-- page is the page path without .html (/chapters/joins); chapter is the
+-- chapter's quiz bank id (joins) for quiz rows and null otherwise.
+create or replace function public.admin_stuck_points(p_course text default null, p_term text default null)
+returns table (
+  kind text, course text, page text, chapter text, item text, label text, section text, anchor text,
+  students bigint, struggled bigint, still_stuck bigint, tries bigint, misses bigint,
+  details jsonb, last_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  -- The class: students who have signed in.
+  return query
+    select 'class'::text, r.course, null::text, null::text, null::text, null::text, null::text, null::text,
+           count(distinct r.user_id), null::bigint, null::bigint, null::bigint, null::bigint,
+           null::jsonb, null::timestamptz
+    from public.roster r
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term) and r.user_id is not null
+    group by r.course;
+
+  -- Chapter and unit quiz questions, one row per chapter question.
+  return query
+    with a as (
+      select x.user_id, x.course, x.term,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then split_part(x.question, '/', 1) else x.chapter end as ch,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then substr(x.question, position('/' in x.question) + 1) else x.question end as q,
+             x.label, x.correct, x.incorrect, x.first_try_correct, x.first_try_total, x.last_at
+      from public.chapter_quiz_answers x
+      join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+      where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    ),
+    per_student as (
+      select a.user_id, a.course, a.ch, a.q, max(a.label) as label,
+             sum(a.correct) as correct, sum(a.incorrect) as incorrect,
+             sum(a.first_try_correct) as ftc, sum(a.first_try_total) as ftt, max(a.last_at) as last_at
+      from a group by a.user_id, a.course, a.ch, a.q
+    ),
+    w as (
+      select x.course,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then split_part(x.question, '/', 1) else x.chapter end as ch,
+             case when x.chapter ~ '^unit-[0-9]+$' and position('/' in x.question) > 0
+                  then substr(x.question, position('/' in x.question) + 1) else x.question end as q,
+             x.answer, x.user_id, x.times
+      from public.quiz_wrong_answers x
+      join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+      where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    ),
+    wrong as (
+      select t.course, t.ch, t.q,
+             jsonb_agg(jsonb_build_object('answer', t.answer, 'students', t.students, 'times', t.times)
+                       order by t.students desc, t.times desc, t.answer) filter (where t.rn <= 5) as top
+      from (
+        select w.course, w.ch, w.q, w.answer,
+               count(distinct w.user_id) as students, sum(w.times)::bigint as times,
+               row_number() over (partition by w.course, w.ch, w.q
+                                  order by count(distinct w.user_id) desc, sum(w.times) desc, w.answer) as rn
+        from w group by w.course, w.ch, w.q, w.answer
+      ) t
+      group by t.course, t.ch, t.q
+    )
+    select 'quiz'::text, t.course, '/chapters/' || t.ch, t.ch, t.q, t.label, null::text, null::text,
+           t.students, t.struggled, t.still_stuck, t.tries, t.misses, wrong.top, t.last_at
+    from (
+      select s.course, s.ch, s.q, max(s.label) as label,
+             count(*) as students, count(*) filter (where s.ftt > s.ftc) as struggled,
+             count(*) filter (where s.correct = 0 and s.incorrect > 0) as still_stuck,
+             sum(s.ftt)::bigint as tries, sum(s.ftt - s.ftc)::bigint as misses, max(s.last_at) as last_at
+      from per_student s
+      group by s.course, s.ch, s.q
+    ) t
+    left join wrong on wrong.course = t.course and wrong.ch = t.ch and wrong.q = t.q;
+
+  -- Self-check questions.
+  return query
+    select 'check'::text, x.course, public.normalize_page(x.page), null::text, x.question, max(x.label),
+           null::text, null::text,
+           count(*),
+           count(*) filter (where x.first_correct_at is null or x.first_correct_at > x.first_at),
+           count(*) filter (where not x.correct),
+           sum(x.attempts)::bigint,
+           count(*) filter (where x.first_correct_at is null or x.first_correct_at > x.first_at),
+           (select jsonb_agg(jsonb_build_object('answer', t.ans, 'students', t.n) order by t.n desc, t.ans)
+            from (select y.last_answer as ans, count(*) as n
+                  from public.quiz_responses y
+                  join public.roster ry on ry.user_id = y.user_id and ry.course = y.course and ry.term = y.term
+                  where y.course = x.course and y.page = x.page and y.question = x.question
+                    and (p_term is null or y.term = p_term)
+                    and not y.correct and coalesce(btrim(y.last_answer), '') <> ''
+                  group by y.last_answer
+                  order by count(*) desc, y.last_answer
+                  limit 5) t),
+           max(x.last_at)
+    from public.quiz_responses x
+    join public.roster r on r.user_id = x.user_id and r.course = x.course and r.term = x.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    group by x.course, x.page, x.question;
+
+  -- Code cells.
+  return query
+    select 'code'::text, c.course, public.normalize_page(c.page), null::text, c.cell, max(c.label),
+           null::text, null::text,
+           count(*), count(*) filter (where c.error_runs > 0), count(*) filter (where c.last_error),
+           sum(c.runs)::bigint, sum(c.error_runs)::bigint, null::jsonb, max(c.last_run)
+    from public.code_runs c
+    join public.roster r on r.user_id = c.user_id and r.course = c.course and r.term = c.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+    group by c.course, c.page, c.cell;
+
+  -- Passages students highlighted and asked about.
+  return query
+    select 'passage'::text, q.course, public.normalize_page(q.page), null::text,
+           coalesce(nullif(q.anchor, ''), '(top)'), max(q.page_title), max(q.section), max(q.anchor),
+           count(distinct q.user_id), count(distinct q.user_id), count(*) filter (where q.status = 'open'),
+           count(*), count(*),
+           to_jsonb((array_agg(jsonb_build_object('highlighted', left(q.highlighted, 300),
+                                                  'question', left(q.question, 300),
+                                                  'status', q.status, 'asked_at', q.asked_at)
+                               order by q.asked_at desc))[1:5]),
+           max(q.asked_at)
+    from public.questions q
+    join public.roster r on r.user_id = q.user_id and r.course = q.course and r.term = q.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term) and not q.from_instructor
+    group by q.course, public.normalize_page(q.page), coalesce(nullif(q.anchor, ''), '(top)');
+
+  -- Pages students asked the course tutor about.
+  return query
+    select 'tutor'::text, m.course, public.normalize_page(m.page), null::text, null::text, null::text,
+           null::text, null::text,
+           count(distinct m.user_id), count(distinct m.user_id), null::bigint,
+           count(*), count(distinct m.conversation_id),
+           to_jsonb((array_agg(jsonb_build_object('message', left(m.content, 200), 'at', m.created_at)
+                               order by m.created_at desc))[1:5]),
+           max(m.created_at)
+    from public.tutor_messages m
+    join public.roster r on r.user_id = m.user_id and r.course = m.course and r.term = m.term
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+      and m.role = 'student' and not m.from_instructor and coalesce(m.page, '') <> ''
+    group by m.course, public.normalize_page(m.page);
+end;
+$$;
+
+revoke all on function public.admin_stuck_points(text, text) from public, anon;
+grant execute on function public.admin_stuck_points(text, text) to authenticated;
 
 -- 24. Tokens (each student's token balance) ----------------------------------------
 -- Students start each course with a few tokens (1 in GEOG 215) and earn or

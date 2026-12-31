@@ -200,7 +200,11 @@
       },
       body: JSON.stringify(Object.assign({}, args, { p_course: SDS_COURSE })),
     }).then(
-      (res) => { if (!res.ok) console.warn("Progress not saved (" + fn + "):", res.status); },
+      (res) => {
+        if (!res.ok) { console.warn("Progress not saved (" + fn + "):", res.status); return; }
+        // Rastie badges (assets/badges.html) check for new badges after this.
+        document.dispatchEvent(new CustomEvent("sds:recorded", { detail: { fn } }));
+      },
       () => {}
     );
   }

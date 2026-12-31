@@ -28,7 +28,8 @@ student's total is on the admin page's **Quiz scores** tab. `QUIZ_POINTS` in `qu
 what students see, so change it and the SQL together.
 
 On geog215.org every answer is saved for the admin page's **Chapter quizzes** tab (see
-`supabase/README.md`). On daveparr.com the quiz works the same way but nothing is saved.
+`supabase/README.md`). When an answer is wrong, the wrong choice or typed answer is saved too
+(`record_quiz_wrong_answer`, not for R code questions), for the admin page's **Stuck points** tab. On daveparr.com the quiz works the same way but nothing is saved.
 
 ## Unit quizzes
 
