@@ -16,6 +16,7 @@ format:
     # Then video viewing: which parts of embedded YouTube videos each
     # signed-in student played (admin page, Videos tab).
     # Then "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/).
+    # Then Rastie badges for milestones ("Badges" button and "New badge!").
     # Then the "Version / Beta (testing)" note under each page title.
     include-after-body:
       - assets/questions.html
@@ -23,6 +24,7 @@ format:
       - assets/notifications.html
       - assets/video-tracking.html
       - assets/tutor.html
+      - assets/badges.html
       - assets/version-note.html
       # "Read" marks for the My Progress page: a student reached the end of
       # a chapter after time on the page (setup.sql section 19).

@@ -69,6 +69,10 @@
 --  17. Exercise release (section 17): every exercise page starts hidden;
 --      students see a "being tested, coming soon" page until the instructor
 --      releases it on the admin page's Exercises tab.
+--  21. Rastie badges (section 21): badges for milestones (first chapter,
+--      10-day quiz streak, first map, ...), worked out from what sections 5
+--      to 18 already record. Rastie shows each new badge on the site; the
+--      admin page's Badges tab shows who has earned what.
 --
 -- Upgrading from the one-class version: running this file adds course and
 -- term to the roster and every progress table, and fills them in for the
@@ -6469,3 +6473,268 @@ drop trigger if exists sds_delete_puzzle_results on public.roster;
 create trigger sds_delete_puzzle_results
   after delete on public.roster
   for each row execute function public.sds_delete_puzzle_results();
+
+
+-- 21. Rastie badges --------------------------------------------------------------
+-- Students earn badges from Rastie (the textbooks' dragon) for milestones:
+-- reading, finishing chapter and unit quizzes, daily quiz streaks, running R
+-- code and drawing a first map, watching videos, asking a question, and
+-- answering a poll. Every badge is worked out from what the site already
+-- records (sections 5, 7, 8, 13, 15 and 18), so nothing new is collected;
+-- badge_awards only keeps when each badge was first earned and whether the
+-- student has seen the "New badge!" message yet. A badge stays earned even if
+-- what earned it changes later. Each course and term has its own badges.
+--
+-- The list of badges (id, order, and how many of something it takes) is in
+-- sds_badge_progress() below. Their names, descriptions and pictures are in
+-- assets/badges.html; add a badge in both places. The site calls my_badges()
+-- on each page load and after a quiz, code run or video, and shows Rastie
+-- with any new badge; "Badges" in the bottom-right corner shows them all. The
+-- admin page's Badges tab shows who has earned what.
+
+create table if not exists public.badge_awards (
+  user_id   uuid not null references auth.users (id) on delete cascade,
+  course    text not null references public.courses (course) on update cascade,
+  term      text not null,
+  badge     text not null,                 -- e.g. streak-10 (see sds_badge_progress)
+  earned_at timestamptz not null default now(),
+  seen_at   timestamptz,                   -- when the student saw "New badge!"
+  primary key (user_id, course, term, badge)
+);
+
+create index if not exists badge_awards_enrollment_idx on public.badge_awards (course, term);
+
+alter table public.badge_awards enable row level security;
+revoke all on table public.badge_awards from anon, authenticated;
+grant select on table public.badge_awards to authenticated;
+
+drop policy if exists "Students read their own badges" on public.badge_awards;
+create policy "Students read their own badges"
+  on public.badge_awards for select
+  to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Number of chapter quizzes (quizzes/*.json other than unit-*.json), for the
+-- "every chapter" badge. Change it when a chapter quiz is added or removed.
+create or replace function public.sds_badge_chapter_count()
+returns integer language sql immutable as $$ select 21 $$;
+
+-- Every badge with how far one student has got: progress counts up to goal,
+-- and the badge is earned when progress >= goal (internal: my_badges and
+-- admin_badges check who is asking first).
+create or replace function public.sds_badge_progress(p_user uuid, p_course text, p_term text)
+returns table (badge text, sort integer, goal integer, progress integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with pg as (
+    select count(*)::int as visits,
+           count(distinct public.normalize_page(x.page))::int as pages
+    from public.page_progress x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  qz as (
+    select count(distinct x.chapter) filter (where x.completed_at is not null and x.chapter not like 'unit-%')::int as chapters,
+           count(distinct x.chapter) filter (where x.completed_at is not null and x.chapter like 'unit-%')::int as units,
+           count(*) filter (where x.completed_at is not null and x.incorrect = 0 and x.questions > 0)::int as flawless,
+           coalesce(max(x.best_streak), 0)::int as best_run,
+           greatest(coalesce(sum(x.score), 0), 0)::int as points
+    from public.chapter_quiz_sessions x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  dy as (
+    select coalesce(max(k.best_day_streak), 0)::int as best_days
+    from public.quiz_day_streaks(p_course, p_term, p_user) k
+  ),
+  cd as (
+    select count(*) filter (where x.runs > x.error_runs)::int as ok_cells,
+           count(*) filter (where not x.last_error and x.last_code ~*
+             '(tm_shape|tm_polygons|tm_dots|tm_borders|qtm[(]|geom_sf|mapview|leaflet[(]|plot[(][^)]*(st_|sf|geometry))')::int as maps,
+           count(*) filter (where x.error_runs > 0 and not x.last_error)::int as fixed,
+           coalesce(sum(x.runs), 0)::int as runs
+    from public.code_runs x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  vd as (
+    select count(*) filter (where x.completed_at is not null)::int as videos
+    from public.video_views x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term
+  ),
+  ask as (
+    select count(*)::int as questions
+    from public.questions x
+    where x.user_id = p_user and x.course = p_course and x.term = p_term and not x.from_instructor
+  ),
+  vote as (
+    select (select count(*) from public.poll_responses x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+              and not x.from_instructor)::int
+         + (select count(distinct x.poll_id) from public.live_responses x
+            where x.user_id = p_user and x.course = p_course and x.term = p_term
+              and not x.from_instructor)::int as polls
+  )
+  select v.badge, v.sort, v.goal, v.progress
+  from pg, qz, dy, cd, vd, ask, vote,
+  lateral (values
+    ('hatchling',      1,  1,     least(pg.visits, 1)),
+    ('explorer',       2,  25,    pg.pages),
+    ('first-chapter',  3,  1,     qz.chapters),
+    ('five-chapters',  4,  5,     qz.chapters),
+    ('ten-chapters',   5,  10,    qz.chapters),
+    ('all-chapters',   6,  public.sds_badge_chapter_count(), qz.chapters),
+    ('unit-quiz',      7,  1,     qz.units),
+    ('all-units',      8,  5,     qz.units),
+    ('flawless',       9,  1,     qz.flawless),
+    ('hot-hand',       10, 10,    qz.best_run),
+    ('points',         11, 10000, qz.points),
+    ('streak-3',       12, 3,     dy.best_days),
+    ('streak-7',       13, 7,     dy.best_days),
+    ('streak-10',      14, 10,    dy.best_days),
+    ('streak-30',      15, 30,    dy.best_days),
+    ('first-code',     16, 1,     cd.ok_cells),
+    ('first-map',      17, 1,     cd.maps),
+    ('bug-squasher',   18, 1,     cd.fixed),
+    ('code-50',        19, 50,    cd.runs),
+    ('first-video',    20, 1,     vd.videos),
+    ('ten-videos',     21, 10,    vd.videos),
+    ('curious',        22, 1,     ask.questions),
+    ('voice',          23, 1,     vote.polls)
+  ) as v (badge, sort, goal, progress);
+$$;
+
+revoke all on function public.sds_badge_progress(uuid, text, text) from public, anon, authenticated;
+
+-- The signed-in student's badges in their current enrollment for the course:
+-- every badge in order, with goal and progress, earned_at once earned, and
+-- is_new until they have seen it (mark_badges_seen). Awards any badge they
+-- have just reached. No rows for instructors, guests, or anyone who isn't an
+-- active student who has agreed to the privacy policy.
+create or replace function public.my_badges(p_course text default null)
+returns table (
+  badge text, sort integer, goal integer, progress integer, earned_at timestamptz, is_new boolean
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null or public.is_instructor() then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  return query
+    with b as (
+      select * from public.sds_badge_progress(auth.uid(), v_course, v_term)
+    ),
+    added as (
+      insert into public.badge_awards (user_id, course, term, badge)
+      select auth.uid(), v_course, v_term, b.badge from b where b.progress >= b.goal
+      on conflict do nothing
+      returning badge_awards.badge, badge_awards.earned_at
+    )
+    select b.badge, b.sort, b.goal, b.progress,
+           coalesce(a.earned_at, n.earned_at),
+           n.badge is not null or (a.badge is not null and a.seen_at is null)
+    from b
+    left join public.badge_awards a
+      on a.user_id = auth.uid() and a.course = v_course and a.term = v_term and a.badge = b.badge
+    left join added n on n.badge = b.badge
+    order by b.sort;
+end;
+$$;
+
+revoke all on function public.my_badges(text) from public, anon;
+grant execute on function public.my_badges(text) to authenticated;
+
+-- The student has seen these new badges (so "New badge!" isn't shown again).
+create or replace function public.mark_badges_seen(p_badges text[], p_course text default null)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_course text;
+  v_term   text;
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  select e.course, e.term into v_course, v_term from public.current_enrollment(p_course) e;
+  if v_course is null then
+    return;
+  end if;
+  update public.badge_awards a set seen_at = now()
+  where a.user_id = auth.uid() and a.course = v_course and a.term = v_term
+    and a.badge = any (p_badges) and a.seen_at is null;
+end;
+$$;
+
+revoke all on function public.mark_badges_seen(text[], text) from public, anon;
+grant execute on function public.mark_badges_seen(text[], text) to authenticated;
+
+-- Admin page, Badges tab: one row per student (by roster code) and badge, for
+-- one term or every term when p_term is null. earned is true once the badge is
+-- awarded or reached (earned_at is null until the student next opens a page).
+create or replace function public.admin_badges(p_course text default null, p_term text default null)
+returns table (
+  code text, badge text, goal integer, progress integer, earned boolean, earned_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_courses text[] := public.require_instructor(p_course);
+begin
+  return query
+    select r.code, b.badge, b.goal, b.progress,
+           a.badge is not null or b.progress >= b.goal, a.earned_at
+    from public.roster r
+    cross join lateral public.sds_badge_progress(r.user_id, r.course, r.term) b
+    left join public.badge_awards a
+      on a.user_id = r.user_id and a.course = r.course and a.term = r.term and a.badge = b.badge
+    where r.course = any (v_courses) and (p_term is null or r.term = p_term)
+      and r.user_id is not null
+    order by r.code, b.sort;
+end;
+$$;
+
+revoke all on function public.admin_badges(text, text) from public, anon;
+grant execute on function public.admin_badges(text, text) to authenticated;
+
+-- Removing a student from a course and term removes their badges there too.
+create or replace function public.sds_delete_badge_awards()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.user_id is not null then
+    delete from public.badge_awards b
+    where b.user_id = old.user_id and b.course = old.course and b.term = old.term;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.sds_delete_badge_awards() from public, anon, authenticated;
+
+drop trigger if exists sds_delete_badge_awards on public.roster;
+create trigger sds_delete_badge_awards
+  after delete on public.roster
+  for each row execute function public.sds_delete_badge_awards();
