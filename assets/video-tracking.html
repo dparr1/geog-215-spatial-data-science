@@ -158,6 +158,7 @@
   };
 
   Tracker.prototype.playing = function () {
+    this.hasPlayed = true;
     this.check();   // a skip while paused shows up here
     if (this.from == null) {
       this.from = this.last = this.time();
@@ -182,12 +183,18 @@
 
   // Send what's been played so far. A stretch still playing is split here and
   // carries on, so nothing is counted twice.
+  // sinceSend is reset first: check() calls send() once it reaches SEND_MS,
+  // so resetting it afterwards made send() and check() call each other until
+  // the browser ran out of stack, and nothing was sent after a minute of play.
+  // A video that was never played sends nothing (leaving the page used to
+  // mark every video on it as started).
   Tracker.prototype.send = function () {
+    this.sinceSend = 0;
+    if (!this.hasPlayed) return;
     if (this.from != null) {
       this.check();
       if (this.from != null) { const at = this.last; this.close(); this.from = at; }
     }
-    this.sinceSend = 0;
     if (!this.video) return;
     if (this.sentStart && !this.segments.length && !this.ended) return;   // nothing new
     this.sentStart = true;
@@ -240,7 +247,10 @@
     if (isFinite(this.el.duration) && this.el.duration > 0) this.duration = this.el.duration;
   };
 
-  function sendAll() { trackers.forEach((t) => t.send()); }
+  // One video's error mustn't stop the others from sending.
+  function sendAll() {
+    trackers.forEach((t) => { try { t.send(); } catch (e) { console.warn("Video viewing not sent:", e); } });
+  }
 
   function start() {
     if (started || !window.sdsProgress || !window.sdsAuth) return;
