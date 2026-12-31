@@ -1,0 +1,19 @@
+# Daily Map Puzzle {.unnumbered}
+
+```{=html}
+<!--
+  The Daily Map Puzzle: assets/puzzle/puzzle.js and puzzle.css. geog215.org
+  only (listed in _quarto-site.yml, not _quarto-textbook.yml), behind sign-in.
+  Results are saved by setup.sql section 20; the admin page's Map puzzle tab
+  shows who plays. To change the places, run scripts/make-puzzle-data.cjs;
+  projections and thematic maps are lists at the top of puzzle.js.
+-->
+```
+
+A new map puzzle every day, the same for the whole class. Three quick rounds: name a place from its outline, name a map projection, and spot what's wrong with a thematic map. Play every day to build your streak. It's just for practice and fun: it doesn't count toward your grade.
+
+```{=html}
+<link rel="stylesheet" href="assets/puzzle/puzzle.css">
+<div id="sds-puzzle"><p class="pz-loading">Loading today's puzzle…</p></div>
+<script src="assets/puzzle/puzzle.js" defer></script>
+```

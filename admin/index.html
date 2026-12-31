@@ -333,10 +333,12 @@
       <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
       <button role="tab" data-tab="scores" aria-selected="false">Quiz scores</button>
       <button role="tab" data-tab="weekly" aria-selected="false">Weekly quiz</button>
+      <button role="tab" data-tab="puzzle" aria-selected="false">Map puzzle</button>
       <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
       <button role="tab" data-tab="videos" aria-selected="false">Videos</button>
+      <button role="tab" data-tab="badges" aria-selected="false">Badges</button>
       <button role="tab" data-tab="exercises" aria-selected="false">Exercises<span class="count" id="exercises-count" hidden></span></button>
       <button role="tab" data-tab="keys" aria-selected="false">Exercise keys</button>
     </div>
@@ -511,6 +513,32 @@
             <th class="num">Success</th><th class="num">Best streak</th><th>Quizzes taken</th>
             <th>Name shown</th><th>Last quiz</th></tr></thead>
           <tbody id="weekly-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Daily Map Puzzle (puzzle.html; setup.sql section 20) -->
+    <div class="panel" data-panel="puzzle" hidden>
+      <p class="hint">The <a href="/puzzle.html" target="_blank" rel="noopener">Daily Map Puzzle</a>: one puzzle a
+        day (Eastern time) for the whole class, in three rounds: name the place, name the projection, and spot the
+        map mistake. Only each student's first try at each round is kept. A <strong>puzzle day</strong> counts when
+        all three rounds were played; the streak is puzzle days in a row. Practice only: nothing here is a grade.</p>
+      <p class="hint" id="puzzle-msg" hidden></p>
+      <h3 style="margin:1rem 0 0.4rem">Last 14 days</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Day</th><th class="num">Students</th><th>Place</th><th class="num">Solved</th>
+            <th>Projection</th><th class="num">Solved</th><th>Map mistake</th><th class="num">Solved</th></tr></thead>
+          <tbody id="puzzle-days"></tbody>
+        </table>
+      </div>
+      <h3 style="margin:1.2rem 0 0.4rem">Students</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Group</th><th class="num">Puzzle days</th><th class="num">Streak</th>
+            <th class="num">Best streak</th><th class="num">Rounds played</th><th class="num">Rounds solved</th>
+            <th>Last played</th></tr></thead>
+          <tbody id="puzzle-students"></tbody>
         </table>
       </div>
     </div>
@@ -964,6 +992,45 @@
         practice, not a grade.</p>
     </div>
 
+    <!-- Rastie badges (section 21 of setup.sql; assets/badges.html) -->
+    <div class="panel" data-panel="badges" hidden>
+      <p class="hint">Students earn Rastie badges for milestones on the textbook site: opening it, finishing chapter
+        and unit quizzes, daily quiz streaks, running R code and drawing a first map, watching videos, asking a
+        question and answering a poll. Rastie pops up with each new badge, and students see all of them under
+        <strong>Badges</strong> in the bottom-right corner. They're worked out from what the site already records, and
+        don't count toward grades.</p>
+      <p class="msg" id="badges-msg"></p>
+      <div id="badges-main">
+        <div class="stats" id="badges-stats"></div>
+        <h3 class="section-title">By badge</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Badge</th><th>How to earn it</th><th>Earned by</th><th>First earned</th></tr></thead>
+            <tbody id="badges-by-badge"></tbody>
+          </table>
+        </div>
+        <h3 class="section-title">By student</h3>
+        <div class="toolbar">
+          <div>
+            <label for="badges-note">Group</label>
+            <select id="badges-note"><option value="">All</option></select>
+          </div>
+          <div>
+            <button class="btn secondary" type="button" id="badges-csv"
+              title="Download every student's badges (one column per badge, with the date earned) as a CSV file">Export to CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Group</th><th class="num">Badges</th><th>Latest</th><th>Earned</th></tr></thead>
+            <tbody id="badges-by-student"></tbody>
+          </table>
+        </div>
+        <p class="hint">A badge counts as earned as soon as the student reaches it; the date fills in the next time they
+          open a page (that's when Rastie tells them).</p>
+      </div>
+    </div>
+
     <!-- Exercise keys -->
     <div class="panel" data-panel="keys" hidden>
       <p class="hint">Answer keys for the chapter exercises, for the course picked at the top. They're
@@ -1019,6 +1086,8 @@
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<!-- Badge names and descriptions for the Badges tab (shared with the site). -->
+<script src="/assets/badges/catalog.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1264,7 +1333,8 @@
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
-      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeekly(true)]);
+      // Badges (section 21) need the roster above.
+      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeekly(true), loadPuzzle(), loadBadges()]);
     } catch (e) {
       banner("Couldn't load data: " + e.message, true);
     }
@@ -2374,6 +2444,46 @@
     banner("Exported " + rows.length + (rows.length === 1 ? " student." : " students."));
   }
 
+  // ---- Daily Map Puzzle (setup.sql section 20) -------------------------------
+  async function loadPuzzle() {
+    if (!scope.course) return;
+    const msg = $("puzzle-msg");
+    msg.hidden = true;
+    let days = [], students = [];
+    try {
+      [days, students] = await Promise.all([
+        rpc("admin_puzzle_days", { p_course: scope.course, p_term: scope.term || null, p_days: 14 }),
+        rpc("admin_puzzle_students", { p_course: scope.course, p_term: scope.term || null }),
+      ]);
+    } catch (e) {
+      msg.hidden = false;
+      msg.textContent = /admin_puzzle/.test(e.message)
+        ? "The Map puzzle needs section 20 of supabase/setup.sql. Run it in the Supabase SQL Editor, then Refresh."
+        : "Couldn't load the Map puzzle: " + e.message;
+    }
+    const pct = (s, n) => (n ? `${s} of ${n} (${Math.round((100 * s) / n)}%)` : "\u2013");
+    $("puzzle-days").innerHTML = (days || []).map((d) => `<tr>
+      <td>${esc(fmtDay(d.puzzle_day, true))}</td><td class="num">${Number(d.players)}</td>
+      <td>${esc(d.place_answer || "")}</td><td class="num">${pct(Number(d.place_solved), Number(d.place_played))}</td>
+      <td>${esc(d.projection_answer || "")}</td><td class="num">${pct(Number(d.projection_solved), Number(d.projection_played))}</td>
+      <td>${esc(d.map_answer || "")}</td><td class="num">${pct(Number(d.map_solved), Number(d.map_played))}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No puzzles played yet.</td></tr>`;
+    const byCode = new Map((students || []).map((r) => [r.code, r]));
+    const rows = (state.roster || []).map((s) => ({ s, r: byCode.get(s.code) }))
+      .sort((a, b) => (b.r ? b.r.days_played : -1) - (a.r ? a.r.days_played : -1)
+        || String(a.s.student_name).localeCompare(String(b.s.student_name)));
+    $("puzzle-students").innerHTML = rows.map(({ s, r }) => `<tr>
+      <td>${esc(s.student_name)}${s.active === false ? ' <span class="badge danger">Locked out</span>' : ""}</td>
+      <td>${esc(s.note || "")}</td>
+      <td class="num">${r ? Number(r.days_played) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.best_day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.rounds_played) : "\u2013"}</td>
+      <td class="num">${r ? pct(Number(r.rounds_solved), Number(r.rounds_played)) : "\u2013"}</td>
+      <td>${r && r.last_day ? esc(fmtDay(r.last_day)) : '<span class="muted-dash">\u2013</span>'}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No students yet.</td></tr>`;
+  }
+
   // ---- Self-checks and code ------------------------------------------------
   // "n of total" with a bar, as on the Pages tab.
   function share(n, total) {
@@ -2801,6 +2911,123 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
+  // ---- Badges ------------------------------------------------------------------
+  // Rastie badges (setup.sql section 21): admin_badges gives one row per
+  // student and badge, with progress and whether it's earned. Names and
+  // descriptions come from /assets/badges/catalog.js.
+  const BADGE_LIST = (window.sdsBadgeCatalog && window.sdsBadgeCatalog.BADGES) || [];
+  const TIER_LABEL = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
+  let badgeRows = [], badgeError = "";
+
+  async function loadBadges() {
+    try {
+      badgeRows = (await rpc("admin_badges", scopeArgs())) || [];
+      badgeError = "";
+    } catch (e) {
+      badgeRows = [];
+      badgeError = e.message;
+    }
+    renderBadges();
+  }
+
+  function badgeMsg(text, isError) {
+    $("badges-msg").className = "msg" + (isError ? " error" : "");
+    $("badges-msg").textContent = text || "";
+  }
+
+  // Each roster student (in the Group filter) with their earned badges.
+  function badgeStudents() {
+    const note = $("badges-note").value;
+    const byCode = {};
+    badgeRows.forEach((r) => { (byCode[r.code] = byCode[r.code] || []).push(r); });
+    return (state.roster || []).filter((s) => !note || s.note === note).map((s) => {
+      const list = byCode[s.code] || [];
+      const earned = list.filter((r) => r.earned);
+      const latest = earned.filter((r) => r.earned_at)
+        .sort((a, b) => new Date(b.earned_at) - new Date(a.earned_at))[0] || null;
+      return { s, list, earned, latest };
+    });
+  }
+
+  function renderBadges() {
+    if (!$("badges-main")) return;
+    const notes = [...new Set((state.roster || []).map((s) => s.note).filter(Boolean))].sort();
+    fillSelect($("badges-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    if (badgeError) {
+      $("badges-main").hidden = true;
+      badgeMsg("Badges aren't set up yet: run section 21 of supabase/setup.sql in the Supabase SQL Editor (" +
+        badgeError + ").", true);
+      return;
+    }
+    $("badges-main").hidden = false;
+    badgeMsg(BADGE_LIST.length ? "" : "Couldn't load the badge names (/assets/badges/catalog.js).", !BADGE_LIST.length);
+    const students = badgeStudents();
+    const total = students.length;
+    const earnedCount = (id) => students.filter((x) => x.earned.some((r) => r.badge === id)).length;
+    const awarded = students.reduce((n, x) => n + x.earned.length, 0);
+    const withAny = students.filter((x) => x.earned.length).length;
+    const top = BADGE_LIST.map((b) => [b, earnedCount(b.id)]).sort((a, b) => b[1] - a[1])[0];
+    $("badges-stats").innerHTML = [
+      [awarded, "Badges earned"],
+      [withAny + " of " + total, "Students with a badge"],
+      [total ? (awarded / total).toFixed(1) : "0", "Badges per student"],
+      [top && top[1] ? top[0].title : "–", "Most earned"],
+    ].map(([v, l]) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+    $("badges-by-badge").innerHTML = BADGE_LIST.map((b) => {
+      const n = earnedCount(b.id);
+      const pct = total ? Math.round((n / total) * 100) : 0;
+      const first = badgeRows.filter((r) => r.badge === b.id && r.earned_at)
+        .sort((x, y) => new Date(x.earned_at) - new Date(y.earned_at))[0];
+      return `<tr>
+        <td><strong>${esc(b.title)}</strong> <span class="badge neutral">${TIER_LABEL[b.tier] || ""}</span></td>
+        <td>${esc(b.how)}</td>
+        <td data-sort="${n}"><div style="display:flex;align-items:center;gap:8px">
+          <div class="bar" style="flex:1"><span style="width:${pct}%"></span></div>
+          <span style="white-space:nowrap">${n} of ${total}</span></div></td>
+        <td data-sort="${first ? new Date(first.earned_at).getTime() : ""}">${first ? when(first.earned_at) : "–"}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4" class="empty">No badges.</td></tr>`;
+
+    const title = (id) => (BADGE_LIST.find((b) => b.id === id) || { title: id }).title;
+    $("badges-by-student").innerHTML = students.map(({ s, earned, latest }) => `<tr${s.active ? "" : ' class="muted"'}>
+        <td>${esc(s.student_name)}${scope.term ? "" : " · " + esc(s.term)}${s.signed_in ? "" : ' <span class="hint">(not signed in yet)</span>'}</td>
+        <td>${esc(s.note || "")}</td>
+        <td class="num" data-sort="${earned.length}">${earned.length}</td>
+        <td data-sort="${latest ? new Date(latest.earned_at).getTime() : ""}">${latest ? esc(title(latest.badge)) + " · " + when(latest.earned_at) : "–"}</td>
+        <td>${earned.map((r) => esc(title(r.badge))).join(", ") || "–"}</td>
+      </tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${(state.roster || []).length ? "No students match." : "No students on the roster."}</td></tr>`;
+  }
+
+  function exportBadgesCsv() {
+    const students = badgeStudents();
+    if (!students.length) { banner("No students to export.", true); return; }
+    const head = ["Name", "Email", "Group", "Term", "Badges earned", ...BADGE_LIST.map((b) => b.title)];
+    const lines = students.map(({ s, list, earned }) => [s.student_name, s.email || "", s.note || "", s.term,
+      earned.length, ...BADGE_LIST.map((b) => {
+        const r = list.find((x) => x.badge === b.id);
+        if (!r) return "";
+        if (r.earned) return r.earned_at ? localStamp(r.earned_at) : "Yes";
+        return r.goal > 1 && r.progress > 0 ? Math.min(r.progress, r.goal) + " of " + r.goal : "";
+      })]);
+    const csv = "\ufeff" + [head, ...lines].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, scope.term, "badges"].filter(Boolean).join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
+  function wireBadges() {
+    $("badges-note").addEventListener("input", renderBadges);
+    $("badges-csv").addEventListener("click", exportBadgesCsv);
   }
 
   // ---- Sortable columns ------------------------------------------------------
@@ -3812,6 +4039,7 @@
     wireDemo();
     wireExercises();
     wireTutor();
+    wireBadges();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
   }

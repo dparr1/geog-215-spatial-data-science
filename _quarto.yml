@@ -13,6 +13,8 @@ project:
   resources:
     - quizzes/*.json
     - assets/quiz/
+    # Daily Map Puzzle (puzzle.qmd): script, map data and d3 libraries.
+    - assets/puzzle/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
     # Chapter exercise files that students download from the chapter
@@ -31,6 +33,8 @@ project:
     # Rastie pictures the course tutor shows when a student asks about Rastie
     # (assets/tutor.html; cartoon Rastie from the quiz dragon and the cover).
     - assets/tutor/
+    # Rastie's face on the badges (assets/badges.html).
+    - assets/badges/
     # Projection playground (chapters/projection-playground.qmd): its script,
     # styles, and vendored D3 + world map, loaded from raw HTML.
     - assets/projection-playground/
