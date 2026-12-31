@@ -34,6 +34,7 @@ only (never instructors) through `assets/auth-gate.html`:
 | Chapter quizzes | `chapter_quiz_sessions`, `chapter_quiz_answers` | A student answers a question on a chapter quiz page (see `quizzes/README.md`). Each run through a quiz is a session, with its correct answers, incorrect answers, how many questions were right on the first try, and its score (+100 per right answer plus a 10-point bonus for each right answer in a row before it, -100 per wrong answer; worked out in `record_chapter_quiz_answer`). The second table keeps each student's totals for each question. |
 | Weekly quiz leaderboard | (none; reads `chapter_quiz_sessions`) | When a student finishes a quiz, `quiz_week_leaderboard` gives the quiz page the top ten weekly scores in their course and term (weeks run Saturday to Friday, Chapel Hill time; a quiz counts in the week it was started). Students appear under made-up leaderboard names such as "Swift Meridian" (`sds_quiz_nickname`), never their real names, because quiz scores are education records under FERPA. `admin_quiz_week` gives the admin page's **Weekly quizzes** tab every student's scores for a week, with real names and leaderboard names. Section 5d of `setup.sql`. |
 | Daily quiz streaks | (none; reads `chapter_quiz_sessions`) | When a student finishes their first quiz of the day, `quiz_day_streak` gives the quiz page how many days in a row (Eastern time) they have finished at least one chapter or unit quiz, and the quiz page shows it with an animated flame and number, Duolingo style. `admin_quiz_day_streaks` adds **Daily streak**, **Longest daily streak** and **Quiz days** columns to the admin page's **Quiz scores** tab. Section 15 of `setup.sql`. |
+| Daily map puzzle | `puzzle_results` | A student finishes a round of the Daily Map Puzzle (`puzzle.qmd`, `assets/puzzle/puzzle.js`): the day, the round, the right answer, their guesses and whether they solved it. Only the first try at each round counts. The admin page's **Map puzzle** tab shows each student's puzzle days and streak, and the last 14 days. Section 20 of `setup.sql`. |
 | Self-check quiz answers | `quiz_responses` | A student picks or types an answer to a webexercises question (`mcq()`, `torf()`, `fitb()`, `longmcq()`). Typed answers are saved when they leave the box or stop typing for 2 seconds. It keeps the latest answer, the number of attempts, and whether they got it right at least once. |
 | Code runs | `code_runs` | A student runs a webR cell with **Run Code** or Shift/Ctrl+Enter. Cells that run by themselves when the page loads don't count. It keeps the number of runs, how many ended in an R error, and the code as they last ran it. |
 
@@ -782,6 +783,51 @@ site before releasing it.
   encryption. The text is still in the downloaded HTML, the student `.Rmd`
   files under `/exercises/` can still be downloaded by anyone who knows the
   link, and the public daveparr.com copies of the books aren't gated.
+
+## Daily map puzzle
+
+A Wordle-style puzzle at geog215.org/puzzle.html (sidebar: **Daily Map
+Puzzle**, under Course; students must be signed in). One puzzle a day, the
+same for the whole class, changing at midnight Eastern time, in three rounds:
+
+1. **Place:** name a country (or, every third day, a U.S. state) from its
+   outline. Six guesses; each wrong one shows the distance in miles, an arrow
+   pointing the way, and how close it is. After three misses it names the
+   continent (or Census region).
+2. **Projection:** name the projection of a world map from 19 choices. Four
+   guesses; each shows whether the guess's family (cylindrical,
+   pseudocylindrical, conic, azimuthal) and what it keeps true (shape, area,
+   distance, compromise) match. After two misses, Tissot's circles appear.
+3. **Map mistake:** a U.S. state map with one design problem (raw counts,
+   Mercator, rainbow or diverging colors, equal intervals on skewed data, no
+   legend, reversed colors, too many classes, red next to green, missing
+   Alaska and Hawaii). Two guesses, then an explanation and a textbook link.
+
+At the end students get a Wordle-style emoji summary to copy, their stats
+(puzzle days, rounds solved, streak, guess counts) and how the class did
+today (counts only, no names). A **puzzle day** counts for the streak when all
+three rounds were played. There's also a practice puzzle (random, not saved),
+and `puzzle.html#puzzle=12` plays puzzle #12 as practice, to preview a day
+(#1 is December 31, 2026).
+
+- **Database** (section 20): `puzzle_results` (one row per student, day and
+  round; first try kept), `record_puzzle_result`, `my_puzzle_stats`,
+  `puzzle_class_day`, `admin_puzzle_students`, `admin_puzzle_days`, and a
+  roster-delete trigger. Results need the course data consent, like other
+  progress; instructors and guests can play but nothing is saved for them.
+- **Before section 20 is run**, the puzzle still works, with stats kept in the
+  browser only (`localStorage` key `sds-puzzle`), and the Map puzzle tab says
+  the section is missing.
+- **Content:** the projections and the thematic maps are lists at the top of
+  `assets/puzzle/puzzle.js`. The country and state outlines are in
+  `assets/puzzle/places.json`, made by `scripts/make-puzzle-data.cjs` from
+  Natural Earth (world-atlas and us-atlas); the d3-geo libraries are in
+  `assets/puzzle/lib/`.
+- Answers are checked in the browser, so treat it as practice, not a grade.
+
+To set it up, paste section 20 of `setup.sql` (from `-- 20. Daily map
+puzzle` to the end of that section) into the SQL Editor and run it, then merge
+the site change.
 
 ## Adding another class
 

@@ -332,6 +332,7 @@
       <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
       <button role="tab" data-tab="scores" aria-selected="false">Quiz scores</button>
       <button role="tab" data-tab="weekly" aria-selected="false">Weekly quiz</button>
+      <button role="tab" data-tab="puzzle" aria-selected="false">Map puzzle</button>
       <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
@@ -510,6 +511,32 @@
             <th class="num">Success</th><th class="num">Best streak</th><th>Quizzes taken</th>
             <th>Name shown</th><th>Last quiz</th></tr></thead>
           <tbody id="weekly-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Daily Map Puzzle (puzzle.html; setup.sql section 20) -->
+    <div class="panel" data-panel="puzzle" hidden>
+      <p class="hint">The <a href="/puzzle.html" target="_blank" rel="noopener">Daily Map Puzzle</a>: one puzzle a
+        day (Eastern time) for the whole class, in three rounds: name the place, name the projection, and spot the
+        map mistake. Only each student's first try at each round is kept. A <strong>puzzle day</strong> counts when
+        all three rounds were played; the streak is puzzle days in a row. Practice only: nothing here is a grade.</p>
+      <p class="hint" id="puzzle-msg" hidden></p>
+      <h3 style="margin:1rem 0 0.4rem">Last 14 days</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Day</th><th class="num">Students</th><th>Place</th><th class="num">Solved</th>
+            <th>Projection</th><th class="num">Solved</th><th>Map mistake</th><th class="num">Solved</th></tr></thead>
+          <tbody id="puzzle-days"></tbody>
+        </table>
+      </div>
+      <h3 style="margin:1.2rem 0 0.4rem">Students</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Group</th><th class="num">Puzzle days</th><th class="num">Streak</th>
+            <th class="num">Best streak</th><th class="num">Rounds played</th><th class="num">Rounds solved</th>
+            <th>Last played</th></tr></thead>
+          <tbody id="puzzle-students"></tbody>
         </table>
       </div>
     </div>
@@ -1263,7 +1290,7 @@
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
-      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeekly(true)]);
+      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeekly(true), loadPuzzle()]);
     } catch (e) {
       banner("Couldn't load data: " + e.message, true);
     }
@@ -2371,6 +2398,46 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     banner("Exported " + rows.length + (rows.length === 1 ? " student." : " students."));
+  }
+
+  // ---- Daily Map Puzzle (setup.sql section 20) -------------------------------
+  async function loadPuzzle() {
+    if (!scope.course) return;
+    const msg = $("puzzle-msg");
+    msg.hidden = true;
+    let days = [], students = [];
+    try {
+      [days, students] = await Promise.all([
+        rpc("admin_puzzle_days", { p_course: scope.course, p_term: scope.term || null, p_days: 14 }),
+        rpc("admin_puzzle_students", { p_course: scope.course, p_term: scope.term || null }),
+      ]);
+    } catch (e) {
+      msg.hidden = false;
+      msg.textContent = /admin_puzzle/.test(e.message)
+        ? "The Map puzzle needs section 20 of supabase/setup.sql. Run it in the Supabase SQL Editor, then Refresh."
+        : "Couldn't load the Map puzzle: " + e.message;
+    }
+    const pct = (s, n) => (n ? `${s} of ${n} (${Math.round((100 * s) / n)}%)` : "\u2013");
+    $("puzzle-days").innerHTML = (days || []).map((d) => `<tr>
+      <td>${esc(fmtDay(d.puzzle_day, true))}</td><td class="num">${Number(d.players)}</td>
+      <td>${esc(d.place_answer || "")}</td><td class="num">${pct(Number(d.place_solved), Number(d.place_played))}</td>
+      <td>${esc(d.projection_answer || "")}</td><td class="num">${pct(Number(d.projection_solved), Number(d.projection_played))}</td>
+      <td>${esc(d.map_answer || "")}</td><td class="num">${pct(Number(d.map_solved), Number(d.map_played))}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No puzzles played yet.</td></tr>`;
+    const byCode = new Map((students || []).map((r) => [r.code, r]));
+    const rows = (state.roster || []).map((s) => ({ s, r: byCode.get(s.code) }))
+      .sort((a, b) => (b.r ? b.r.days_played : -1) - (a.r ? a.r.days_played : -1)
+        || String(a.s.student_name).localeCompare(String(b.s.student_name)));
+    $("puzzle-students").innerHTML = rows.map(({ s, r }) => `<tr>
+      <td>${esc(s.student_name)}${s.active === false ? ' <span class="badge danger">Locked out</span>' : ""}</td>
+      <td>${esc(s.note || "")}</td>
+      <td class="num">${r ? Number(r.days_played) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.best_day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.rounds_played) : "\u2013"}</td>
+      <td class="num">${r ? pct(Number(r.rounds_solved), Number(r.rounds_played)) : "\u2013"}</td>
+      <td>${r && r.last_day ? esc(fmtDay(r.last_day)) : '<span class="muted-dash">\u2013</span>'}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No students yet.</td></tr>`;
   }
 
   // ---- Self-checks and code ------------------------------------------------

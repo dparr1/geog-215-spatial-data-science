@@ -13,6 +13,8 @@ project:
   resources:
     - quizzes/*.json
     - assets/quiz/
+    # Daily Map Puzzle (puzzle.qmd): script, map data and d3 libraries.
+    - assets/puzzle/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
     # Chapter exercise files that students download from the chapter
