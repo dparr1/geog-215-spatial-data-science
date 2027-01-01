@@ -4,7 +4,8 @@
   title and reads, for example:
 
     Version: December 23, 2026 · Beta (testing): this site is still being
-    tested, so pages may change.
+    tested, so pages may change. If you find a problem, please email
+    Dr. Parr at daveparr@unc.edu.
 
   To give the site a new version date, change VERSION_DATE below. To take
   the note away when the site leaves beta, remove this file from
@@ -32,7 +33,20 @@
     note.appendChild(document.createTextNode(" \u00b7 "));
     note.appendChild(beta);
     note.appendChild(document.createTextNode(
-      ": this site is still being tested, so pages may change."));
+      ": this site is still being tested, so pages may change. "));
+    // Report-a-problem line: opens an email to Dr. Parr with this page's
+    // address already filled in.
+    var EMAIL = "daveparr@unc.edu";
+    note.appendChild(document.createTextNode(
+      "If you find a problem, please email Dr. Parr at "));
+    var mail = document.createElement("a");
+    mail.className = "sds-report";
+    mail.href = "mailto:" + EMAIL +
+      "?subject=" + encodeURIComponent("Problem on geog215.org: " + document.title) +
+      "&body=" + encodeURIComponent("Page: " + location.href.split("?")[0] + "\n\nWhat went wrong:\n");
+    mail.textContent = EMAIL;
+    note.appendChild(mail);
+    note.appendChild(document.createTextNode("."));
     var header = main.querySelector("#title-block-header");
     if (header) header.insertAdjacentElement("afterend", note);
     else main.insertBefore(note, main.firstChild);
@@ -53,6 +67,10 @@
   border-left: 4px solid #4B9CD3; /* UNC Carolina Blue */
   padding: 0.35rem 0.75rem;
   margin: 0.5rem 0 1rem;
+}
+.sds-version-note .sds-report {
+  color: #13294B; /* UNC Navy: 13:1 on Cloud (Hyperlink Blue is too light here) */
+  text-decoration: underline;
 }
 .sds-version-note .sds-beta {
   font-weight: 700;
