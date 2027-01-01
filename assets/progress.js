@@ -15,7 +15,7 @@
   Instructors: ?student=<roster code> shows that student's page (the admin
   page's Students tab links here). Without it they see a short note.
 
-  Other features (badges, tokens, ...) can add a card: after the page is
+  Other features (badges, ...) can add a card: after the page is
   drawn it fires "sds:progress" on document with detail { data, extras },
   where extras is the #progress-extras element; window.sdsProgressPage holds
   the same object for scripts that load later.
@@ -288,29 +288,11 @@
       <h2 id="pg-chapters">Chapters and quizzes</h2>
       ${units.map((u) => unitSection(u, by)).join("")}`;
 
-    if (!data.student) { addTokens(client); addBadges(); }
+    if (!data.student) addBadges();
 
     const detail = { data, extras: document.getElementById("progress-extras") };
     window.sdsProgressPage = detail;
     document.dispatchEvent(new CustomEvent("sds:progress", { detail }));
-  }
-
-  // Token balance tile, from the token tracker (my_tokens(), its own section
-  // of setup.sql). Shows only when that call exists and the instructor has
-  // turned on "show students their balance"; otherwise nothing is added.
-  async function addTokens(client) {
-    try {
-      const { data, error } = await client.rpc("my_tokens", { p_course: COURSE });
-      if (error || !data || !data.visible || !data.enrolled) return;
-      const tiles = app.querySelector(".pg-tiles");
-      if (!tiles) return;
-      const last = (data.entries || []).slice(-1)[0];
-      const sub = last
-        ? `Last change ${esc(isoDayLabel(String(last.date).slice(0, 10)))}: ${last.delta > 0 ? "+" : ""}${fmtNum(last.delta)}${last.reason ? " (" + esc(last.reason) + ")" : ""}`
-        : "Spend them on late work and absences (see the syllabus).";
-      tiles.insertAdjacentHTML("beforeend",
-        tile("Tokens", fmtNum(data.balance), sub, "pg-tokens"));
-    } catch (_) { /* no token tracker: leave the page as it is */ }
   }
 
   // Rastie badges (the badges feature's window.sdsBadges.render(el), which
