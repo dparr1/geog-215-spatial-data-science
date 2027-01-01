@@ -206,6 +206,8 @@ for wi, (title, anchor, w) in enumerate(weeks):
                     "See the project sheet for what to turn in.", time="5 pm")
                 continue
             m = re.match(r"PROJECT (\d) FINAL", due)
+            if m and m.group(1) == "4":
+                continue  # due 8 am; added with the final exam slot below
             if m:
                 add(day, "project", f"Project {m.group(1)} final due",
                     "Turn in your .Rmd, knitted .html, and anything else the project sheet lists.",

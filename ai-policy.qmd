@@ -22,6 +22,16 @@ The examples below show some allowable and non-allowable uses of GenAI in this c
 ### Allowable uses
 
 ::: {.callout-tip appearance="simple" icon="false"}
+#### Asking Rastie, the course tutor, any time except during an exam
+
+**Ask Rastie** is the AI tutor built into this site: when you're signed in, it's the **Ask Rastie** button in the bottom-right corner of the page. You may use it at any time, **except during an exam**. You don't have to try on your own for 15 minutes first.
+
+**Why it is allowed:** Rastie answers from this course's own pages (the textbook, syllabus, schedule, and policies), and it is set up to coach you, not to do your work. It asks what you've tried, explains ideas and error messages, and points you to the right chapter, a TA, or Dr. Parr when it isn't sure.
+
+**Keep in mind:** Rastie can still be wrong, so check what it tells you against the textbook. The rest of this policy still applies to your work: what you turn in is your own code and your own words. Your instructor can read tutor chats, so they aren't confidential. For private help, see [Student Services](student-services.qmd). The [Privacy policy](privacy.qmd) explains what is saved when you use the tutor.
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
 #### Prompting GenAI to generate ideas for a class project
 
 **Why it is allowed:** This might enhance your creative thinking by exposing you to ideas different from the ones you would come up with on your own. GenAI technologies like ChatGPT are trained on massive amounts of data, so they can introduce you to ideas and concepts from fields you might not be familiar with.
@@ -76,7 +86,7 @@ For example, explaining technical or academic jargon, or giving concrete example
 
 **Why it is sometimes allowed:** When you are truly stuck on an error, GenAI can help you understand what an error message means, point you toward the line that is causing the problem, or explain why a function isn't behaving the way you expected.
 
-**Keep in mind:** Spend **at least 15 minutes, and ideally 30,** trying to figure out the problem yourself first. Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
+**Keep in mind:** Spend **at least 15 minutes, and ideally 30,** trying to figure out the problem yourself first. (Ask Rastie, the course tutor, is the exception: you can ask it right away.) Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
 
 If you still need help after that, ask GenAI to *explain* the problem rather than to fix it for you, and make sure you understand the fix before you use it. Office hours and the course staff are always a good option too.
 :::

@@ -1,7 +1,7 @@
 {
   "_note": "Extra student tasks for the Semester Checklist page (checklist.qmd) and its Word/PDF downloads. Readings, exercises, exams, project milestones and presentation sessions come from data/schedule-spring-2027.json and reading-times.yml; this file only adds the tasks that are not in the schedule. Learning experiments are student-designed (Learning Experiments Guide, Dec 2026); dates match the Spring 2027 in-class activity deck. After editing, run: python3 scripts/make-checklist.py",
   "tasks": [
-    {"day": "Wed Jan 6", "cat": "course", "text": "Sign in to geog215.org", "detail": "Use the access code from the first class. Signing in lets the site save your quiz answers and progress.", "link": "index.html"},
+    {"day": "Wed Jan 6", "cat": "course", "text": "Sign in to geog215.org", "detail": "Enter your UNC email address to get a 6-digit code or a sign-in link. Signing in lets the site save your quiz answers and progress.", "link": "index.html"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Read the syllabus, the course policies, and the AI policy", "detail": "Pay special attention to how grade bundles, tokens, and the late policy work.", "link": "syllabus.html"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Add the course schedule to your calendar", "detail": "Subscribe once and every class, exam, and due date shows up in your own calendar.", "link": "schedule.html#sec-calendar"},
     {"day": "Wed Jan 6", "cat": "course", "text": "Plan to bring your laptop on Wednesdays only", "detail": "Wednesday is lab day. Mondays and Fridays are screen-free, except the setup clinic on Fri Jan 8. Exams are on paper. The Schedule page tags every class Laptop day or Screen-free.", "link": "schedule.html"},
