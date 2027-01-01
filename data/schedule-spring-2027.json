@@ -290,7 +290,7 @@
           "class": "18",
           "day": "Fri Feb 19",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 1, DAY 1 (half the quads present Project 1, over two days): Project 1 lightning talks (3 min each, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
+          "in_class": "PRESENTATION SESSION 1, DAY 1 (half the quads present Project 1, over two days): Project 1 lightning talks (3 minutes per group presentation, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).",
           "read": "",
           "due": [
             "Ex: Geographic Data (Ch 11)",
@@ -306,7 +306,7 @@
           "class": "19",
           "day": "Mon Feb 22",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 1, DAY 2 (the rest of the Project 1 quads): Project 1 lightning talks (3 min each, one graph + one finding). Then: Census variable scavenger hunt from a printed variable list.",
+          "in_class": "PRESENTATION SESSION 1, DAY 2 (the rest of the Project 1 quads): Project 1 lightning talks (3 minutes per group presentation, one graph + one finding). Then: Census variable scavenger hunt from a printed variable list.",
           "read": "Ch 13 Census Data and APIs",
           "due": [
             "P2 Milestone 1: topic + online data source"
@@ -489,7 +489,7 @@
           "class": "35",
           "day": "Fri Apr 9",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 3, DAY 1 (the other half of the quads present Project 3, over two days): Project 3 talks (3 min each, one map + one statistic). Then: Unit 5 review.",
+          "in_class": "PRESENTATION SESSION 3, DAY 1 (the other half of the quads present Project 3, over two days): Project 3 talks (3 minutes per group presentation, one map + one statistic). Then: Unit 5 review.",
           "read": "",
           "due": [
             "Ex: Distance and Neighborhoods (Ch 21)",
@@ -505,7 +505,7 @@
           "class": "36",
           "day": "Mon Apr 12",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 3, DAY 2 (the rest of the Project 3 quads): Project 3 talks (3 min each, one map + one statistic). Then: P4 proposal conferences in quads (instructor circulates).",
+          "in_class": "PRESENTATION SESSION 3, DAY 2 (the rest of the Project 3 quads): Project 3 talks (3 minutes per group presentation, one map + one statistic). Then: P4 proposal conferences in quads (instructor circulates).",
           "read": "",
           "due": [
             "P4 Milestone 1: proposal",
@@ -524,7 +524,7 @@
           "class": "38",
           "day": "Fri Apr 16",
           "laptop": "no",
-          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.",
+          "in_class": "EXAM 5 (30 min, Unit 5, Ch 18 to 22; not needed if you averaged 90% or higher on Exams 1 to 4). Then: sketch your P4 dashboard or figures on paper.",
           "read": "",
           "due": []
         }
@@ -577,17 +577,13 @@
       ]
     },
     {
-      "title": "Final exam period · Apr 28 to May 6",
-      "classes": []
-    },
-    {
       "title": "Final exam slot · Wed Apr 28, 8 to 11 am, and the P4 peer evaluation",
       "classes": [
         {
           "class": "",
           "day": "Wed Apr 28, 8-11 am",
           "laptop": "no",
-          "in_class": "PRESENTATION SESSION 4 (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.",
+          "in_class": "PRESENTATION SESSION 4 (every quad): Project 4 final presentations (5 minutes per group presentation plus about 1 min of questions). No written final exam.",
           "read": "",
           "due": [
             "PROJECT 4 FINAL report + presentation"

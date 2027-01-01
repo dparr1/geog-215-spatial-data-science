@@ -50,7 +50,7 @@ Share days take 8 minutes at the start of class on Fri Feb 19 and Fri Mar 19. On
 | :---- | :---- |
 | 0 to 4 | **Report back.** Each person gets 1 minute: what you tried, your prediction, your number before and after, keep, tweak or drop. Quadmates may ask one question. |
 | 4 to 7 | **Design check.** Swap design cards with a partner in your quad. Read their card, ask the four quad-check questions, write one suggestion, and initial it. |
-| 7 to 8 | **Share a tip.** The Facilitator posts your quad's best tip of the round on Poll Everywhere. |
+| 7 to 8 | **Share a tip.** The Facilitator writes your quad's best tip of the round on the quad's exit ticket (share days are screen-free). |
 
 Missed a share day? Post your report and your next design card in your quad's group chat by Monday, and ask a quadmate to do the quad check there.
 
@@ -145,8 +145,9 @@ You decide how much to share. "My quiz scores went up by about two points" or "i
 
 ## Design card {#design-card}
 
-| 1. The problem (what's getting in my way?) |  |
+| Part | What I'll write |
 | :---- | :---- |
+| **1. The problem** (what's getting in my way?) |  |
 | **2. My strategy** (idea # from the list, a quadmate's, or my own) |  |
 | **3. Exactly what I'll do, when, and how often** (at least 3 times) |  |
 | **4. My prediction:** If I \_\_\_\_, then \_\_\_\_ will \_\_\_\_. |  |
@@ -164,8 +165,9 @@ You decide how much to share. "My quiz scores went up by about two points" or "i
 
 ### Report back (share day)
 
-| Before vs after |  |
+| Question | My answer |
 | :---- | :---- |
+| **Before vs after** (my number) |  |
 | **Was my prediction right?** |  |
 | **What got in the way?** |  |
 | **Keep, tweak or drop?** |  |

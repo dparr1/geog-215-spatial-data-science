@@ -109,6 +109,8 @@ def add(day, cat, text, detail="", link="", time="", order=None):
 # ------------------------------------------------ tasks from the schedule
 exams = {parse_day(e["day"]): e for e in SCHED["exams"]}
 ex_ext = {e["name"]: e["extension"] for e in SCHED["exercises"]}
+# Schedule days list "Graphs", the exercise table "Graphs (ggplot2)": match both.
+ex_ext.update({re.sub(r"\s*\(.*\)$", "", k): v for k, v in list(ex_ext.items())})
 final = SCHED["final_slot"]
 final_day = parse_day(final["day"])
 unit_quiz = {i: f"units/unit-{i}-quiz.html" for i in range(1, 7)
@@ -206,6 +208,8 @@ for wi, (title, anchor, w) in enumerate(weeks):
                     "See the project sheet for what to turn in.", time="5 pm")
                 continue
             m = re.match(r"PROJECT (\d) FINAL", due)
+            if m and m.group(1) == "4":
+                continue  # due 8 am; added with the final exam slot below
             if m:
                 add(day, "project", f"Project {m.group(1)} final due",
                     "Turn in your .Rmd, knitted .html, and anything else the project sheet lists.",
@@ -297,7 +301,7 @@ Everything you need to do in GEOG 215 this semester, in order: what to read (and
 
 Most things are due at **5 pm Eastern**; the few that aren't say so. Exercises and projects are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
 
-[Download the checklist (PDF)](downloads/{BASENAME}.pdf){{.btn .btn-primary .btn-sm role="button" download="{BASENAME}.pdf"}} [Download as Word (.docx)](downloads/{BASENAME}.docx){{.btn .btn-outline-primary .btn-sm role="button" download="{BASENAME}.docx"}}
+[Download the checklist (PDF)](downloads/{BASENAME}.pdf){{.btn .btn-primary .btn-sm download="{BASENAME}.pdf"}} [Download as Word (.docx)](downloads/{BASENAME}.docx){{.btn .btn-outline-primary .btn-sm download="{BASENAME}.docx"}}
 
 ```{{=html}}
 <div id="ck-tools" class="ck-tools" data-store="{STORE_KEY}" hidden>
@@ -354,7 +358,7 @@ for wi, (title, anchor, wk) in enumerate(weeks):
 w("""## Any time {#sec-any-time}
 
 - **Resubmissions:** you can resubmit work up to 4 weeks after it was first due, or until 5 pm on Monday, April 26, if that comes first (2 tokens each; see [Revising work](grading.qmd#revising-work)).
-- **Late work:** exercises and Projects 1 to 3 have a 4-day grace period: the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time. The Project 4 final can't be late or resubmitted.
+- **Late work:** every exercise, Projects 1 to 3, and Project 4 Milestones 1 and 2 get at least a 4-day grace period (longer extensions are noted on the exercise): the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time. Nothing can be late after 5 pm on Monday, April 26. Project 4 Milestone 3, the Project 4 final, and peer evaluations can't be late.
 - **Stuck?** Try for at least 15 minutes (ideally 30), then ask: come to [office hours or tutoring sessions](office-hours.qmd) or ask your quad.
 
 ```{=html}

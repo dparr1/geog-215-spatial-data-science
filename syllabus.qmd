@@ -27,7 +27,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 - **Class meets** Mondays, Wednesdays, and Fridays, 2:30–3:20 pm, in Greenlaw 101. **Laptops on Wednesdays only**; Mondays and Fridays are screen-free.
 - **The work:** 20 short exercises, 4 individual projects done with support from your quad, and 5 short paper exams.
 - **No points:** you choose the grade you're working for, and your grade is the [grade bundle](#grade-bundles) you complete. [How Grading Works](grading.qmd) has the details.
-- **Deadlines:** most are 5 pm Eastern. Exercises and Projects 1 to 3 have 4 free late days, then late work costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**, and Project 4 (due at 8 am on April 28) can't be late or resubmitted.
+- **Deadlines:** most are 5 pm Eastern. Exercises, Projects 1 to 3, and Project 4 Milestones 1 and 2 have at least 4 free late days, then late work costs tokens. Nothing can be turned in late or resubmitted after **5 pm on Monday, April 26**, and Project 4 (due at 8 am on April 28) can't be late or resubmitted.
 - **Tokens** (you start with 1) pay for late work, resubmissions (2 each), and absences (3 each). A University Approved Absence gives you the 3 tokens to replace it.
 - **AI** may help you think, not do the work for you (Project 4 allows AI help with code). See [Artificial intelligence (AI) use](#artificial-intelligence-ai-use).
 
@@ -40,7 +40,7 @@ Dates are subject to change. Changes to course dates are announced in class, on 
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
 **Teams:** [chat with Dr. Parr](https://teams.microsoft.com/l/chat/0/0?users=daveparr@ad.unc.edu)\
 **Zoom:** [unc.zoom.us/my/daveparr](https://unc.zoom.us/my/daveparr)\
-**Office hours:** see the [Office Hours and Tutoring Sessions](office-hours.qmd) page
+**Office hours:** on Canvas, and on the [Office Hours and Tutoring Sessions](office-hours.qmd) page (sign in required)
 
 Note that I won't have office hours on Wellness Days or other days with no classes.
 
@@ -77,7 +77,7 @@ The course has six units. Each unit goes with a part of the [textbook](preface.q
 | **2. Into the Tidyverse** | Chapters 6 to 9: [glimpse, filter, and the Pipe](chapters/tidyverse-filter-pipe.qmd), [arrange, distinct, select, and mutate](chapters/tidyverse-arrange-select-mutate.qmd), [summarize, group_by, and drop_na](chapters/tidyverse-summarize-group-by.qmd), [Graphs with ggplot2](chapters/tidyverse-ggplot.qmd) | Exam 2: Friday, February 12<br>Project 1: Tell a Story with Data (Units 1 and 2) |
 | **3. Maps and Geographic Data** | Chapters 10 to 14: [Thematic Maps with tmap](chapters/thematic-maps-tmap.qmd), [What Is Geographic Data?](chapters/geographic-information.qmd), [Location and Coordinate Systems](chapters/location-coordinate-systems.qmd), [Census Data and APIs](chapters/census-data-apis.qmd), [ArcGIS Data with arcpullr](chapters/arcpullr.qmd) | Exam 3: Monday, March 1<br>Project 2: Map Contest with Online Data |
 | **4. Spatial Analysis** | Chapters 15 to 17: [Joins: Attribute and Spatial](chapters/joins.qmd), [Exploratory Spatial Data Analysis](chapters/esda.qmd), [Spatial Descriptive Statistics](chapters/spatial-statistics.qmd) | Exam 4: Monday, March 22<br>Project 3: Spatial Analysis of a Place |
-| **5. Statistics and Science** | Chapters 18 to 22: [Comparing Groups: p-values and ANOVA](chapters/anova.qmd), [Linear Regression](chapters/regression.qmd), [Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd), [Distance and Neighborhoods](chapters/distance-neighborhoods.qmd), [Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd) | Exam 5: Friday, April 16 |
+| **5. Statistics and Science** | Chapters 18 to 22: [Comparing Groups: p-values and ANOVA](chapters/anova.qmd), [Linear Regression](chapters/regression.qmd), [Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd), [Distance and Neighborhoods](chapters/distance-neighborhoods.qmd), [Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd) | Exam 5: Friday, April 16 (not needed if you average 90% or higher on Exams 1 to 4) |
 | **6. Next Steps** | Chapters 23 and 24: [Interactive Map Dashboards](chapters/dashboards.qmd), [What's Next in Spatial Data Science](chapters/whats-next.qmd) | Project 4: Spatial Data Science Project (Units 5 and 6) |
 
 The [Start Here](start-here.qmd) page has a video tour of the online textbook.
@@ -100,7 +100,7 @@ These are the key dates. The [Schedule](schedule.qmd) page has the plan for ever
 | **Monday, March 22** | **Exam 4 in class** |
 | Friday, March 26 | University holiday, no class |
 | **Friday, April 9 and Monday, April 12** | **Project 3 presentations in class (Session 3, the other half of the quads)** |
-| **Friday, April 16** | **Exam 5 in class** |
+| **Friday, April 16** | **Exam 5 in class** (not needed if you average 90% or higher on Exams 1 to 4) |
 | Monday, April 26 | Last day of class |
 | **Wednesday, April 28** | **Project 4 presentations, 8–11 am, during the final exam time (every quad presents)** |
 | Friday, April 30 | Project 4 peer evaluation due at 11 am |
@@ -155,7 +155,7 @@ You'll need a laptop or desktop computer (Mac, Linux, or PC), and optionally a m
 - [**Zoom**](https://unc.zoom.us/) ([Android](https://play.google.com/store/apps/details?id=us.zoom.videomeetings&hl=en_US), [Apple](https://apps.apple.com/us/app/zoom-workplace/id546505307)): virtual office hours.
 - [**R and RStudio**](https://posit.co/download/rstudio-desktop/): the free, open-source programming language and workspace we use all semester. R runs on Windows, Mac, and Unix/Linux.
 - [**Gradescope**](https://www.gradescope.com/) ([Android](https://play.google.com/store/apps/details?id=com.gradescope.student&hl=en_US&pli=1), [Apple](https://apps.apple.com/us/app/gradescope/id1563280912)): where your paper exams are graded, and where you see your exam scores and feedback.
-- [**Poll Everywhere**](https://pollev.com/drparr) ([Android](https://play.google.com/store/apps/details?id=com.polleverywhere.mobile&hl=en_US), [Apple](https://apps.apple.com/us/app/poll-everywhere/id893375312)): in-class discussions, attendance, and tokens on Wednesdays (laptop days).
+- **Live polls at [geog215.org/live](https://geog215.org/live):** in-class questions and attendance on Wednesdays (laptop days), on your phone or laptop. Nothing to install.
 - **Pen and pencil:** bring something to write with!
 
 **Required textbook:** *Introduction to Spatial Data Science: Built for GEOG 215* by David Parr, free online at [geog215.org](https://geog215.org) (start with the [textbook](preface.qmd) page). There is nothing to buy.
@@ -188,7 +188,7 @@ This class uses ***specifications grading***: instead of points, each piece of w
 | Exercises             |  20   | 2 complete, 1 needs revision, 0 missing |
 | Projects              |   4   | E Excellent, S Satisfactory, R Revision needed, N Not assessable |
 | Project presentations |   3   | Project 1 or 3 and Project 4 with your quad, and Project 2 on your own (gallery walk) |
-| Exams                 |   5   | Percent score, on paper, 30 minutes |
+| Exams                 |   5   | Percent score, on paper, 30 minutes. Average 90% or higher on Exams 1 to 4 and you don't need to take Exam 5. |
 
 ### Grade bundles {#grade-bundles}
 
@@ -199,7 +199,7 @@ This class uses ***specifications grading***: instead of points, each piece of w
 Every student starts with **1 token** and earns more with *Excellent* projects and by taking part in class. Tokens pay for late work, resubmissions (2 tokens each), and absences (3 tokens each).
 
 - **Deadlines:** most exercises and projects are due at **5 pm Eastern** on Canvas. The Project 4 final is due at 8 am on April 28, the final exam time.
-- **Late work:** exercises and Projects 1 to 3 have a 4-day grace period: days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time.
+- **Late work:** every exercise, Projects 1 to 3, and Project 4 Milestones 1 and 2 get at least a 4-day grace period (longer extensions are noted on the exercise): days 1 to 4 late are free; days 5 to 7 cost 2 tokens, days 8 to 10 cost 4, and days 11 to 13 cost 8. After 13 days you can't turn the work in for the first time. Project 4 Milestone 3, the Project 4 final, and peer evaluations can't be late. The end-of-semester deadline below can cut a grace period short.
 - **Revising:** you can resubmit work up to 4 weeks after it was first due.
 - **End of the semester:** nothing can be turned in late or resubmitted after **5 pm on Monday, April 26, 2027**. The one exception is Project 4, which is due at 8 am on April 28, the final exam time, and can't be late or resubmitted.
 - **Negative tokens:** you can go below zero, but at the end of the semester the work that used the most tokens stops counting until your balance is back to zero. If your balance is negative, plan to do extra work above what your grade bundle needs: for an A you need 18 exercises, so doing 19 or 20 gives you a cushion if one has to be removed.
@@ -208,11 +208,11 @@ The full rules are on [How Grading Works](grading.qmd#tokens).
 
 ## Attendance
 
-Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with Poll Everywhere on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page.
+Attendance is taken in class with an exit ticket on Mondays and Fridays (screen-free days; on exam days the exam counts) and with a live poll at [geog215.org/live](https://geog215.org/live) on Wednesdays. You and your classmates learn better when you're present, both physically and mentally. See the University class attendance policy on the [Policies](policies.qmd) page.
 
-- **An absence** is a class where you don't turn in the exit ticket or answer Poll Everywhere during class.
+- **An absence** is a class where you don't turn in the exit ticket or answer the live poll during class.
 - **Absence limits** are part of the [grade bundles](#grade-bundles): for example, an A allows no more than 3 absences. C and below have no limit.
-- **You can replace an absence for 3 tokens.**
+- **You can replace an absence for 3 tokens**, but only with tokens you have: your balance can't go below zero to replace an absence.
 - **University Approved Absences** (see the [Policies](policies.qmd) page): you get 3 tokens for each approved absence, which you can use to replace it.
 
 If you miss class for any reason, you are still responsible for what was covered, including lecture material, discussions, assessments, and assignment requirements. Reach out to your classmates for details on what you missed.
@@ -221,7 +221,7 @@ If you miss class for any reason, you are still responsible for what was covered
 
 Carolina students are expected to follow these AI guidelines:
 
-- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for at least 15 minutes, and ideally 30.** **Project 4 is the exception:** there you may use AI as a coding partner to build your skills faster, as long as you understand every line, follow the course's coding style and the project rubric, keep meeting with your quad at every milestone, and log your AI use. Your Project 4 text is still your own. AI should never be used on any exam or quiz.
+- **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and the assignment or project guidelines allow. AI may not write your code or your text. **You may use AI to help debug your code after you've tried to work it out yourself for at least 15 minutes, and ideally 30.** **Project 4 is the exception:** there you may use AI as a coding partner to build your skills faster, as long as you understand every line, follow the course's coding style and the project rubric, keep meeting with your quad at every milestone, and log your AI use. Your Project 4 text is still your own. AI should never be used on any exam.
 - **Engage responsibly with AI.** You must evaluate AI-generated outputs for potential biases, limitations, inaccuracies, false output, and ethical implications. Do not put personal or confidential data into these tools.
 - **The use of AI must be open and documented.** When permitted in an assignment, you should declare, explain, and cite any use of AI in the creation of your work using applicable standards (for example, APA, MLA, or course guidelines). You are ultimately 100% responsible for your final product.
 - **Follow the specific AI guidelines in this syllabus.** If you are unsure, check with me. The guidance in this syllabus would be referenced should an issue be referred to Student Conduct for alleged academic misconduct.

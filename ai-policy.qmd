@@ -22,6 +22,16 @@ The examples below show some allowable and non-allowable uses of GenAI in this c
 ### Allowable uses
 
 ::: {.callout-tip appearance="simple" icon="false"}
+#### Asking Rastie, the course tutor, any time except during an exam
+
+**Ask Rastie** is the AI tutor built into this site: when you're signed in, it's the **Ask Rastie** button in the bottom-right corner of the page. You may use it at any time, **except during an exam**. You don't have to try on your own for 15 minutes first.
+
+**Why it is allowed:** Rastie answers from this course's own pages (the textbook, syllabus, schedule, and policies), and it is set up to coach you, not to do your work. It asks what you've tried, explains ideas and error messages, and points you to the right chapter, a TA, or Dr. Parr when it isn't sure.
+
+**Keep in mind:** Rastie can still be wrong, so check what it tells you against the textbook. The rest of this policy still applies to your work: what you turn in is your own code and your own words. Your instructor can read tutor chats, so they aren't confidential. For private help, see [Student Services](student-services.qmd). The [Privacy policy](privacy.qmd) explains what is saved when you use the tutor.
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
 #### Prompting GenAI to generate ideas for a class project
 
 **Why it is allowed:** This might enhance your creative thinking by exposing you to ideas different from the ones you would come up with on your own. GenAI technologies like ChatGPT are trained on massive amounts of data, so they can introduce you to ideas and concepts from fields you might not be familiar with.
@@ -76,7 +86,7 @@ For example, explaining technical or academic jargon, or giving concrete example
 
 **Why it is sometimes allowed:** When you are truly stuck on an error, GenAI can help you understand what an error message means, point you toward the line that is causing the problem, or explain why a function isn't behaving the way you expected.
 
-**Keep in mind:** Spend **at least 15 minutes, and ideally 30,** trying to figure out the problem yourself first. Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
+**Keep in mind:** Spend **at least 15 minutes, and ideally 30,** trying to figure out the problem yourself first. (Ask Rastie, the course tutor, is the exception: you can ask it right away.) Read the error message carefully, check your spelling, parentheses, and object names, run your code one line at a time, look at the help pages, and search for the error. That struggle is how you learn to code: debugging is one of the most important programming skills, and you only build it by doing it.
 
 If you still need help after that, ask GenAI to *explain* the problem rather than to fix it for you, and make sure you understand the fix before you use it. Office hours and the course staff are always a good option too.
 :::
@@ -96,7 +106,7 @@ In Project 4, GenAI may write, explain, and fix R code with you, suggest package
 - **Your quad work doesn't change.** Every milestone, check-in, peer review, and practice run still happens with your quad, and you share what you used GenAI for at each check-in.
 - **Be open about it.** Keep a short AI log at the end of your .Rmd: the tool, what you asked, what you kept or changed, and one thing you learned.
 
-GenAI agents still may not build the project for you, GenAI is never allowed on exams or quizzes, and Projects 1 to 3 and the exercises follow the rest of this policy.
+GenAI agents still may not build the project for you, GenAI is never allowed on exams, and Projects 1 to 3 and the exercises follow the rest of this policy.
 :::
 
 ### Non-allowable uses
@@ -214,11 +224,12 @@ I may use GenAI tools to support course design and content development in these 
 - **Brainstorming and ideation.** I sometimes use GenAI to generate several ideas for learning activities, rubrics, and assignments, so I can create more effective learning experiences. I always critically evaluate the ideas, then use my expertise and my knowledge of the class to decide whether any are worth using. For example, I might ask Claude for ideas on redesigning an activity to better align with Universal Design for Learning principles, then use what it produces to spark my own thinking about the redesign.
 - **Improving accessibility.** I often use GenAI to write alt text for the images in my slides, so screen readers can read them. I sometimes ask GenAI for feedback on making my course materials or assignments more accessible when I'm struggling to figure out how.
 - **Getting feedback on assignments and course materials.** I sometimes use GenAI to explore ways to strengthen my assignments and their instructions, to improve the learning experience and reduce barriers to understanding.
-- **Writing and editing.** I sometimes use GenAI to refine the text in my syllabi and assignment directions for clarity and precision, and I sometimes use GenAI to convert content between one type (slide decks) and another (book chapters) but only when the original source is my work. I don't use GenAI to create new material from scratch. I alone am responsible for the quality and content of the work. I almost always use GenAI to help with proofreading and consistency.
+- **Writing and editing.** I sometimes use GenAI to refine the text in my syllabi and assignment directions for clarity and precision, and I sometimes use GenAI to convert content between one type (slide decks) and another (book chapters) but only when the original source is my work. I alone am responsible for the quality and content of the work. I almost always use GenAI to help with proofreading and consistency.
 - **Organizing Content and Structure**. I sometimes use GenAI to suggest arrangements in content and structure, and to organize class materials (due dates, schedules, etc) for consistency.
+- **Building the textbook and this website.** The textbook comes from lectures and materials I have developed over 15+ years of teaching. I use AI (mostly Claude) to organize that material, proofread, format, check for accessibility, and manage data, and to build and test the interactive parts of this website. In some cases I use AI to generate conceptual images (not photos); the textbook's cover illustrations were generated by Google Gemini. The [About](about.qmd) page has the details.
 - **Generating text and media for critique.** I may use GenAI to generate text or media for the sole purpose of being critically evaluated and critiqued in a class activity or assignment.
 
-When GenAI has played a substantial role in designing course materials or developing content, I will clearly disclose it (for example, "This rubric was made with the assistance of Claude Haiku 4.5").
+When GenAI has played a substantial role in designing course materials or developing content, I will clearly disclose it (for example, "This rubric was made with the assistance of Claude").
 
 ### My commitment to you
 

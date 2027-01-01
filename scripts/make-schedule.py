@@ -138,7 +138,7 @@ Subscribe once and every class, exam, presentation, and due date appears in your
 ::: {.callout-note appearance="simple" icon="false"}
 **Calendar link:** <%s>
 
-[Subscribe on this device](%s){.btn .btn-primary .btn-sm role="button"} [Download the .ics file](calendar/geog215-spring-2027.ics){.btn .btn-outline-primary .btn-sm role="button" download="geog215-spring-2027.ics"}
+[Subscribe on this device](%s){.btn .btn-primary .btn-sm} [Download the .ics file](calendar/geog215-spring-2027.ics){.btn .btn-outline-primary .btn-sm download="geog215-spring-2027.ics"}
 :::
 
 ::: {.panel-tabset}
