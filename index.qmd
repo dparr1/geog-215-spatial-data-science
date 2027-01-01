@@ -62,14 +62,22 @@ Welcome to GEOG 215.
 
 ## On this site
 
-| | |
+| Page | What it has |
 |:--|:--|
 | [**Start Here**](start-here.qmd) | Short videos to watch before the first week: welcome, a tour of the textbook, our core principles, quads, and AI. |
 | [**Syllabus**](syllabus.qmd) | The official course document: units and the textbook, key dates, learning objectives, grade bundles, attendance, and the AI policy. |
 | [**How Grading Works**](grading.qmd) | Specifications grading, how each kind of work is marked, revising, tokens, and late work. |
 | [**Textbook**](preface.qmd) | The course textbook, with runnable R code, self-check questions, and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Introduction-to-Spatial-Data-Science.pdf). |
 | [**Schedule**](schedule.qmd) | The Spring 2027 plan, day by day: what to read before each class, what happens in class, exams, presentations, and due dates. Add it to Google, Outlook, or Apple Calendar. |
+| [**Semester Checklist**](checklist.qmd) | Every reading, exercise, exam, and project task in order, with boxes to tick off and a printable PDF. |
+| [**My Progress**](progress.qmd) | Your own chapters read, quiz results, streak, and what's due next. Students sign in with the email on the class list. |
 | [**Office Hours and Tutoring Sessions**](office-hours.qmd) | When and where to find Dr. Parr and the teaching assistants (office hours) and the learning assistants (tutoring sessions). Students sign in with the email on the class list. |
+| [**Daily Map Puzzle**](puzzle.qmd) | A new three-round map puzzle every day, just for practice and fun. Students sign in with the email on the class list. |
+| [**Quad Handbook**](quad-handbook.qmd) | How quads work: support roles, helping without doing someone's work, feedback logs, and presentations. |
+| [**Learning Experiments Guide**](learning-experiments.qmd) | How to design, run, and report back on your three learning experiments, with ten ideas to start from. |
+| [**AI policy**](ai-policy.qmd) | How you can and can't use AI in this class, including Ask Rastie, the course tutor. |
+| [**Policies**](policies.qmd) | Course and University policies: behavior, communication, attendance, grade appeals, and more. |
+| [**Student Services**](student-services.qmd) | Accommodations, CAPS, Title IX, the Learning Center, the Writing Center, and other campus support. |
 | [**About**](about.qmd) | About the instructor and author. |
 
 <!-- Home-screen app instructions: geog215.org only (assets/pwa-head.html). -->

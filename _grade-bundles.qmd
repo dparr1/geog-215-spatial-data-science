@@ -21,5 +21,5 @@ You must meet **every** requirement in a row to earn that grade. If you miss one
 :::
 
 – means the grade has no requirement in that column.\
-✩ For B+ and below, a *Satisfactory* project can take the place of a complete exercise.\
+✩ For B+ and below, a *Satisfactory* or *Excellent* project can take the place of a complete exercise, but then it doesn't count toward the project columns.\
 **Exam average:** take your best exam scores (your best 4 of the 5 for an A), add them up, and divide by how many you used. For an A, that average must be **90% or higher**. For example, 100% + 100% + 80% + 80% = 360%, and 360% ÷ 4 = **90%**, so it meets the A requirement.

@@ -85,7 +85,7 @@
 .pz-tile.no { background: #eef0f2; color: #3d4751; border-color: var(--pz-border); }
 
 .pz-form { display: flex; gap: 8px; flex-wrap: wrap; }
-.pz-form input { flex: 1 1 220px; min-height: 44px; padding: 8px 12px; font: inherit; border: 2px solid var(--pz-border); border-radius: 8px; }
+.pz-form input { flex: 1 1 220px; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; font: inherit; border: 2px solid var(--pz-border); border-radius: 8px; }
 .pz-form input:focus { outline: 3px solid var(--pz-accent); outline-offset: 1px; }
 .pz-btn {
   min-height: 44px; padding: 8px 18px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer;

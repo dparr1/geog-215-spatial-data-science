@@ -95,3 +95,14 @@ html {
   margin: 0.2rem 0.35rem 0.2rem 0;
   vertical-align: -0.2rem;
 }
+
+/* Jan 2027 course-page review: contrast and reflow fixes. */
+/* Inactive tabs (Schedule's calendar tabs): #6c757d on the sandstone
+   background was 4.31:1; this is 7:1+. */
+.panel-tabset .nav-tabs .nav-link:not(.active) { color: #495057; }
+/* Links on tinted boxes (Schedule exam/presentation cards, Checklist
+   "What's next"): the default #007fae fell to 3.95-4.28:1 there. */
+.sds-class a:not(.btn), .ck-next a:not(.btn) { color: #005a7d; }
+/* Long URLs in reference lists (AI policy) made the page scroll sideways
+   at 320 px (WCAG 1.4.10). */
+#refs, .references, .csl-entry { overflow-wrap: anywhere; }

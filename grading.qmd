@@ -58,6 +58,8 @@ You don't need to do every part of the course to pass. You might decide that pas
 
 There are 20 chapter **exercises**, about two a week, each with a chapter of the online textbook. They are posted on Canvas and due on Canvas by **5 pm Eastern** on the due date (see the [Schedule](schedule.qmd)). Most students need about an hour for an exercise; plan on 2 to 3 hours a week for exercises, on top of the reading.
 
+Every exercise gets at least 4 free days past its due date (see [Late work](#late-work)); any longer extension is noted on the exercise.
+
 Exercises are scored **2** (complete: meets the specifications), **1** (needs revision), or **0** (missing or not assessable). An exercise counts as complete in the grade bundles when it scores 2. Exercises can't be scored *Excellent* and don't earn tokens. If an exercise doesn't meet the specifications yet, you get feedback and can resubmit it.
 
 ### Projects
@@ -67,7 +69,7 @@ There are four **projects**: Project 1, *Tell a Story with Data*; Project 2, *Ma
 Every project has four parts: **milestones**, **your project**, the **presentation**, and **quad support** (the feedback you gave, your feedback log, and your teammates' peer evaluations of you). When your quad doesn't present a project (Project 1 or Project 3, whichever isn't yours), it has three parts. Each project gets one mark:
 
 - **E (3): Excellent.** Either exemplary work that goes above and beyond the requirements, or every part that applies to you is complete and successful to a high degree. An *Excellent* project earns a token.
-- **S (2): Satisfactory.** You missed pieces of a part, or one full part.
+- **S (2): Satisfactory.** Only minor or trivial mistakes or missing work.
 - **R (1): Revision needed.** Major parts are missing, or there is a serious conceptual or technical error. You can resubmit the parts marked for revision.
 - **N (0): Not assessable.** A large part is missing, so there is not enough to assess.
 
@@ -87,7 +89,7 @@ In a quad presentation the instructor draws one member at random to present thei
 
 There are five **exams**, one at the end of each of Units 1 to 5. Each is on paper and takes the first 30 minutes of class: bring a pen or pencil; no laptops or phones. Exams are graded in Gradescope, where you'll see your score and feedback, and scores also go to Canvas. There is no written final exam.
 
-Come to every exam. If you have a University Approved Absence on an exam day, schedule the exam with Dr. Parr **before the exam starts**. Otherwise a missed exam scores 0. Because the bundles use your best exams, one missed exam doesn't rule out any grade. Students who average 90% or higher on Exams 1 to 4 don't need to take Exam 5.
+Come to every exam. If you have a University Approved Absence on an exam day, schedule the exam with Dr. Parr **before the exam starts**. Otherwise a missed exam scores 0. Because the bundles use your best exams, one missed exam doesn't rule out any grade. **Exam 5 exemption:** students who average 90% or higher on Exams 1 to 4 don't need to take Exam 5.
 
 ## Revising work {#revising-work}
 
@@ -122,7 +124,7 @@ And if your balance is negative at the end of the semester, the work that cost t
 
 - Being in the course: every student starts with 1 token.
 - Getting an *Excellent* mark on a project. (Exercises can't be scored *Excellent* and don't earn tokens, and turning work in early doesn't earn a token.)
-- Coming to class and taking part: exit tickets on Mondays and Fridays, and Poll Everywhere on Wednesdays.
+- Coming to class and taking part: exit tickets on Mondays and Fridays, and live polls at [geog215.org/live](https://geog215.org/live) on Wednesdays.
 - Having a University Approved Absence: you get 3 tokens for each one, to replace that absence.
 - At the instructor's discretion: for example, asking great questions, bringing in relevant learning activities, or showing cool class-related things.
 
@@ -130,12 +132,14 @@ And if your balance is negative at the end of the semester, the work that cost t
 
 - Turn in an exercise or project late, after the 4 free days (see [Late work](#late-work)).
 - Resubmit an exercise or project (2 tokens each).
-- Replace an absence from class (3 tokens).
+- Replace an absence from class (3 tokens). You can only replace an absence with tokens you have: your balance can't go below zero to pay for one.
 - The instructor may also take tokens away for poor behavior, in extreme circumstances.
 
 ## Late work {#late-work}
 
-Most exercises and projects are due at **5 pm Eastern** on Canvas, in the right assignment. Exercises and Projects 1 to 3 (milestones and finals) have the same 4-day grace period and late rules. The Project 4 final is the exception: it is due at 8 am on Wednesday, April 28, the final exam time, and can't be turned in late (see [The end of the semester](#end-of-semester)).
+Most exercises and projects are due at **5 pm Eastern** on Canvas, in the right assignment. Every exercise, Projects 1 to 3 (milestones and finals), and Project 4 Milestones 1 and 2 get at least 4 free days and the same late rules. Any longer extension is noted on the exercise or project sheet. Project 4 Milestone 3 and the Project 4 final (due at 8 am on Wednesday, April 28, the final exam time) can't be turned in late, and neither can peer evaluations (Form E).
+
+The end-of-semester deadline comes first: free days, extensions and the late ladder all stop at 5 pm on Monday, April 26 (see [The end of the semester](#end-of-semester)), so work due in April may get fewer than 4 free days.
 
 - **Days 1 to 4 late: free.** No penalty. An exercise due Friday at 5 pm can be turned in until Tuesday at 5 pm at no cost.
 - **Days 5 to 7 late: 2 tokens.**
@@ -172,10 +176,10 @@ The best way to save your tokens is to plan ahead, so they're there when you rea
 
 ## The end of the semester {#end-of-semester}
 
-Late work and resubmissions stop at the end of classes. **Nothing can be turned in late or resubmitted after 5 pm on Monday, April 26, 2027**, even if your 4 free days, late ladder, or 4-week revision window would run longer. The one exception is Project 4, which is due at 8 am on Wednesday, April 28 (the final exam time, when quads present), and can't be turned in late or resubmitted. Plan any late work or revisions in April with this in mind.
+Late work and resubmissions stop at the end of classes. **Nothing can be turned in late or resubmitted after 5 pm on Monday, April 26, 2027**, even if your 4 free days, late ladder, or 4-week revision window would run longer. The one exception is the Project 4 final, which is due at 8 am on Wednesday, April 28 (the final exam time, when quads present), and can't be turned in late or resubmitted. Plan any late work or revisions in April with this in mind.
 
 ## Negative tokens {#negative-tokens}
 
-You can go below zero tokens. If your balance is negative at the end of the semester, the work that used the most tokens for late work or resubmission stops counting toward your final grade. Work is removed starting with the one that used the most tokens, until your balance is zero or more. If you didn't use tokens for late work or resubmission, negative tokens won't affect your grade.
+You can go below zero tokens. If your balance is negative at the end of the semester, the work that used the most tokens for late work or resubmission stops counting toward your final grade. Work is removed starting with the one that used the most tokens, until your balance is zero or more. If you didn't use tokens for late work or resubmission, negative tokens won't affect your grade. Absences can't be replaced with negative tokens: you need enough tokens in your balance to replace one.
 
 **If your balance is negative, plan to do extra work.** Do more than your grade bundle needs, so that work removed for negative tokens doesn't change your final grade. For example, an A needs 18 complete exercises: if you complete 19 or 20, you have a cushion of one or two exercises that can be removed without changing your grade.

@@ -42,3 +42,19 @@
   window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(refresh, 200); });
 })();
 </script>
+
+<!-- Give each video player its own name, so screen-reader users can tell the
+     videos apart in the landmarks list (video.js labels them all
+     "Video Player"). -->
+<script>
+(function () {
+  function nameVideos() {
+    document.querySelectorAll(".video-js").forEach(function (el) {
+      var v = el.querySelector("video");
+      var title = el.getAttribute("title") || (v && v.getAttribute("title"));
+      if (title) el.setAttribute("aria-label", "Video: " + title);
+    });
+  }
+  window.addEventListener("load", function () { nameVideos(); setTimeout(nameVideos, 1500); });
+})();
+</script>

@@ -24,7 +24,7 @@ Subscribe once and every class, exam, presentation, and due date appears in your
 ::: {.callout-note appearance="simple" icon="false"}
 **Calendar link:** <https://geog215.org/calendar/geog215-spring-2027.ics>
 
-[Subscribe on this device](webcal://geog215.org/calendar/geog215-spring-2027.ics){.btn .btn-primary .btn-sm role="button"} [Download the .ics file](calendar/geog215-spring-2027.ics){.btn .btn-outline-primary .btn-sm role="button" download="geog215-spring-2027.ics"}
+[Subscribe on this device](webcal://geog215.org/calendar/geog215-spring-2027.ics){.btn .btn-primary .btn-sm} [Download the .ics file](calendar/geog215-spring-2027.ics){.btn .btn-outline-primary .btn-sm download="geog215-spring-2027.ics"}
 :::
 
 ::: {.panel-tabset}
@@ -261,7 +261,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-present}
 [Friday, February 19]{.sds-class-day} [Class 18]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 1, DAY 1** (half the quads present Project 1, over two days): Project 1 lightning talks (3 min each, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).
+[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 1, DAY 1** (half the quads present Project 1, over two days): Project 1 lightning talks (3 minutes per group presentation, one graph + one finding). Then: pick your P2 topic with your quad. Also: learning experiment share (first 8 min).
 
 **Due by 5 pm:** Exercise: [Geographic Data](chapters/geographic-information-exercise.qmd) (Ch 11); Exercise: [Coordinate Systems](chapters/location-coordinate-systems-exercise.qmd) (Ch 12)
 
@@ -272,9 +272,9 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-present}
 [Monday, February 22]{.sds-class-day} [Class 19]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 1, DAY 2** (the rest of the Project 1 quads): Project 1 lightning talks (3 min each, one graph + one finding). Then: Census variable scavenger hunt from a printed variable list.
+[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 1, DAY 2** (the rest of the Project 1 quads): Project 1 lightning talks (3 minutes per group presentation, one graph + one finding). Then: Census variable scavenger hunt from a printed variable list.
 
-**Read before class:** [Ch 13 Census Data and APIs](chapters/census-data-apis.qmd)
+**Read before class:** [Ch 13 Census Data and APIs](chapters/projection-playground.qmd)
 
 **Due by 5 pm:** P2 Milestone 1: topic + online data source
 
@@ -285,7 +285,7 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Pull a Census variable with tidycensus and a layer from NC OneMap with arcpullr. P2 work: get your data into R and projected.
 
-**Read before class:** [Ch 14 ArcGIS Data with arcpullr](chapters/arcpullr.qmd)
+**Read before class:** [Ch 14 ArcGIS Data with arcpullr](chapters/census-data-apis.qmd)
 
 **Due by 5 pm:** P1 peer evaluation (Form E)
 
@@ -296,7 +296,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Compare APIs (Census vs ArcGIS REST). Unit 3 review.
 
-**Due by 5 pm:** Exercise: [Census Data](chapters/census-data-apis-exercise.qmd) (Ch 13); Exercise: [arcpullr](chapters/arcpullr-exercise.qmd) (Ch 14)
+**Due by 5 pm:** Exercise: Census Data (Ch 13); Exercise: [arcpullr](chapters/census-data-apis-exercise.qmd) (Ch 14)
 
 :::
 
@@ -316,7 +316,7 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Join puzzles (match tables by key), then the spatial join challenge (points in polygons). Revise your P2 map.
 
-**Read before class:** [Ch 15 Joins: Attribute and Spatial](chapters/joins.qmd)
+**Read before class:** [Ch 15 Joins: Attribute and Spatial](chapters/arcpullr.qmd)
 
 :::
 
@@ -325,7 +325,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Discussion: what can go wrong in a join? Last P2 check on paper.
 
-**Due by 5 pm:** Exercise: [Joins](chapters/joins-exercise.qmd) (Ch 15); PROJECT 2 FINAL due
+**Due by 5 pm:** Exercise: [Joins](chapters/arcpullr-exercise.qmd) (Ch 15); PROJECT 2 FINAL due
 
 :::
 
@@ -345,7 +345,7 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Activity: ESDA detective, summarize, plot and map the same variable; what does each view show?
 
-**Read before class:** [Ch 16 Exploratory Spatial Data Analysis](chapters/esda.qmd)
+**Read before class:** [Ch 16 Exploratory Spatial Data Analysis](chapters/joins.qmd)
 
 **Due by 5 pm:** P2 peer evaluation (Form E)
 
@@ -356,9 +356,9 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Activity: find the mean center and standard distance by hand (checked in R on the projector). Project 3 kickoff. Also: learning experiment share (first 8 min).
 
-**Read before class:** [Ch 17 Spatial Descriptive Statistics](chapters/spatial-statistics.qmd)
+**Read before class:** [Ch 17 Spatial Descriptive Statistics](chapters/esda.qmd)
 
-**Due by 5 pm:** Exercise: [ESDA](chapters/esda-exercise.qmd) (Ch 16); Exercise: [Spatial Statistics](chapters/spatial-statistics-exercise.qmd) (Ch 17)
+**Due by 5 pm:** Exercise: [ESDA](chapters/joins-exercise.qmd) (Ch 16); Exercise: [Spatial Statistics](chapters/esda-exercise.qmd) (Ch 17)
 
 :::
 
@@ -376,9 +376,9 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Simulate Monday's coin flips in R. Activity: does income differ by region? Predict, then run ANOVA together.
 
-**Read before class:** [Ch 18 Comparing Groups: p-values and ANOVA](chapters/anova.qmd)
+**Read before class:** [Ch 18 Comparing Groups: p-values and ANOVA](chapters/spatial-statistics.qmd)
 
-**Due by 5 pm:** Exercise: [ANOVA](chapters/anova-exercise.qmd) (Ch 18); P3 Milestone 1: question + joined dataset
+**Due by 5 pm:** Exercise: [ANOVA](chapters/spatial-statistics-exercise.qmd) (Ch 18); P3 Milestone 1: question + joined dataset
 
 :::
 
@@ -389,7 +389,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Activity: regression line guessing game; reading printed lm() output in groups.
 
-**Read before class:** [Ch 19 Linear Regression](chapters/regression.qmd)
+**Read before class:** [Ch 19 Linear Regression](chapters/anova.qmd)
 
 :::
 
@@ -407,9 +407,9 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Writing workshop: turn results into claims; revise one paragraph of your printed P3 draft.
 
-**Read before class:** [Ch 20 Writing a Spatial Data Science Project](chapters/writing-spatial-data-science.qmd)
+**Read before class:** [Ch 20 Writing a Spatial Data Science Project](chapters/regression.qmd)
 
-**Due by 5 pm:** Exercise: [Regression](chapters/regression-exercise.qmd) (Ch 19)
+**Due by 5 pm:** Exercise: [Regression](chapters/anova-exercise.qmd) (Ch 19)
 
 :::
 
@@ -420,7 +420,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Activity: who are my neighbors? Build queen vs. rook neighbors on paper; spdep demo on the projector.
 
-**Read before class:** [Ch 21 Distance and Neighborhoods](chapters/distance-neighborhoods.qmd)
+**Read before class:** [Ch 21 Distance and Neighborhoods](chapters/writing-spatial-data-science.qmd)
 
 **Due by 5 pm:** PROJECT 3 FINAL due
 
@@ -431,16 +431,16 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Neighbors in spdep; is it clustered? Moran's I and hot spots. Project 4 kickoff and team forming.
 
-**Read before class:** [Ch 22 Spatial Clustering and Spatial Autocorrelation](chapters/spatial-autocorrelation.qmd)
+**Read before class:** [Ch 22 Spatial Clustering and Spatial Autocorrelation](chapters/distance-neighborhoods.qmd)
 
 :::
 
 ::: {.sds-class .sds-present}
 [Friday, April 9]{.sds-class-day} [Class 35]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 3, DAY 1** (the other half of the quads present Project 3, over two days): Project 3 talks (3 min each, one map + one statistic). Then: Unit 5 review.
+[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 3, DAY 1** (the other half of the quads present Project 3, over two days): Project 3 talks (3 minutes per group presentation, one map + one statistic). Then: Unit 5 review.
 
-**Due by 5 pm:** Exercise: [Distance and Neighborhoods](chapters/distance-neighborhoods-exercise.qmd) (Ch 21); Exercise: [Spatial Autocorrelation](chapters/spatial-autocorrelation-exercise.qmd) (Ch 22)
+**Due by 5 pm:** Exercise: Distance and Neighborhoods (Ch 21); Exercise: [Spatial Autocorrelation](chapters/distance-neighborhoods-exercise.qmd) (Ch 22)
 
 :::
 
@@ -449,7 +449,7 @@ Exam days and presentation sessions are highlighted.
 ::: {.sds-class .sds-present}
 [Monday, April 12]{.sds-class-day} [Class 36]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 3, DAY 2** (the rest of the Project 3 quads): Project 3 talks (3 min each, one map + one statistic). Then: P4 proposal conferences in quads (instructor circulates).
+[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 3, DAY 2** (the rest of the Project 3 quads): Project 3 talks (3 minutes per group presentation, one map + one statistic). Then: P4 proposal conferences in quads (instructor circulates).
 
 **Due by 5 pm:** P4 Milestone 1: proposal; P3 peer evaluation (Form E)
 
@@ -460,14 +460,14 @@ Exam days and presentation sessions are highlighted.
 
 [Laptop day]{.sds-laptop .sds-laptop-yes} **In class:** Dashboard tour, then start your required P4 dashboard from the Ch 23 example with your own data.
 
-**Read before class:** [Ch 23 Dashboards](chapters/dashboards.qmd)
+**Read before class:** [Ch 23 Dashboards](chapters/spatial-autocorrelation.qmd)
 
 :::
 
 ::: {.sds-class .sds-exam}
 [Friday, April 16]{.sds-class-day} [Class 38]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22). Then: sketch your P4 dashboard or figures on paper.
+[Screen-free]{.sds-laptop} **In class:** **EXAM 5** (30 min, Unit 5, Ch 18 to 22; not needed if you averaged 90% or higher on Exams 1 to 4). Then: sketch your P4 dashboard or figures on paper.
 
 :::
 
@@ -478,7 +478,7 @@ Exam days and presentation sessions are highlighted.
 
 [Screen-free]{.sds-laptop} **In class:** Discussion: careers, GIS courses and minors at UNC, where to go next. Post your biggest P4 blocker.
 
-**Read before class:** [Ch 24 What's Next](chapters/whats-next.qmd)
+**Read before class:** [Ch 24 What's Next](chapters/dashboards.qmd)
 
 :::
 
@@ -509,14 +509,12 @@ Exam days and presentation sessions are highlighted.
 
 :::
 
-### Final exam period · Apr 28 to May 6
-
 ### Final exam slot · Wed Apr 28, 8 to 11 am, and the P4 peer evaluation
 
 ::: {.sds-class .sds-present}
 [Wednesday, April 28, 8 am to 11 am]{.sds-class-day} [Final exam slot]{.sds-class-n}
 
-[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 4** (every quad): Project 4 final presentations (5 min each plus about 1 min of questions). No written final exam.
+[Screen-free]{.sds-laptop} **In class:** **PRESENTATION SESSION 4** (every quad): Project 4 final presentations (5 minutes per group presentation plus about 1 min of questions). No written final exam.
 
 **Due by 8 am:** PROJECT 4 FINAL report + presentation
 
@@ -548,12 +546,12 @@ Each exercise takes about an hour and is due at **5 pm** on the date below. Ever
 | 9 | [Thematic Maps](chapters/thematic-maps-tmap-exercise.qmd) | Ch 10 | Fri Feb 12 | Tue Feb 16 |
 | 10 | [Geographic Data](chapters/geographic-information-exercise.qmd) | Ch 11 | Fri Feb 19 | Tue Feb 23 |
 | 11 | [Coordinate Systems](chapters/location-coordinate-systems-exercise.qmd) | Ch 12 | Fri Feb 19 | Tue Feb 23 |
-| 12 | [Census Data](chapters/census-data-apis-exercise.qmd) | Ch 13 | Fri Feb 26 | Tue Mar 2 |
-| 13 | [arcpullr](chapters/arcpullr-exercise.qmd) | Ch 14 | Fri Feb 26 | Tue Mar 2 |
-| 14 | [Joins](chapters/joins-exercise.qmd) | Ch 15 | Fri Mar 5 | Tue Mar 16 (after spring break) |
-| 15 | [ESDA](chapters/esda-exercise.qmd) | Ch 16 | Fri Mar 19 | Tue Mar 23 |
-| 16 | [Spatial Statistics](chapters/spatial-statistics-exercise.qmd) | Ch 17 | Fri Mar 19 | Tue Mar 23 |
-| 17 | [ANOVA](chapters/anova-exercise.qmd) | Ch 18 | Wed Mar 24 | Mon Mar 29 (next class day) |
-| 18 | [Regression](chapters/regression-exercise.qmd) | Ch 19 | Fri Apr 2 | Tue Apr 6 |
-| 19 | [Distance and Neighborhoods](chapters/distance-neighborhoods-exercise.qmd) | Ch 21 | Fri Apr 9 | Tue Apr 13 |
-| 20 | [Spatial Autocorrelation](chapters/spatial-autocorrelation-exercise.qmd) | Ch 22 | Fri Apr 9 | Tue Apr 13 |
+| 12 | Census Data | Ch 13 | Fri Feb 26 | Tue Mar 2 |
+| 13 | [arcpullr](chapters/census-data-apis-exercise.qmd) | Ch 14 | Fri Feb 26 | Tue Mar 2 |
+| 14 | [Joins](chapters/arcpullr-exercise.qmd) | Ch 15 | Fri Mar 5 | Tue Mar 16 (after spring break) |
+| 15 | [ESDA](chapters/joins-exercise.qmd) | Ch 16 | Fri Mar 19 | Tue Mar 23 |
+| 16 | [Spatial Statistics](chapters/esda-exercise.qmd) | Ch 17 | Fri Mar 19 | Tue Mar 23 |
+| 17 | [ANOVA](chapters/spatial-statistics-exercise.qmd) | Ch 18 | Wed Mar 24 | Mon Mar 29 (next class day) |
+| 18 | [Regression](chapters/anova-exercise.qmd) | Ch 19 | Fri Apr 2 | Tue Apr 6 |
+| 19 | Distance and Neighborhoods | Ch 21 | Fri Apr 9 | Tue Apr 13 |
+| 20 | [Spatial Autocorrelation](chapters/distance-neighborhoods-exercise.qmd) | Ch 22 | Fri Apr 9 | Tue Apr 13 |
