@@ -30,7 +30,7 @@ This exercise goes with **Chapter 2, R, RStudio, and R Markdown**. It should tak
 
 **Knowledge you'll gain.** You'll find out exactly which version of R your computer runs, whether it is new enough for this course, and how to keep it up to date for the rest of the semester.
 
-**Why this matters.** Every exercise and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: the pipe `|>` doesn't exist before R 4.1, and new versions of packages often refuse to install on old versions of R. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
+**Why this matters.** Every exercise and assignment this semester starts the same way: download an `.Rmd` file, open it in RStudio, run the chunks, and knit. If any of those steps goes wrong, you can't start the real work. An old version of R causes trouble that is hard to spot: new versions of packages often refuse to install on it, and very old versions don't even know newer parts of the language, such as the pipe `|>`. This course needs **R 4.6.2 or newer**. Checking your setup now, in a low-stakes exercise, means you won't find out the night an assignment is due. Knowing your version also makes it much easier for the instructor or a TA to help you when something breaks.
 
 ## Task
 
@@ -75,7 +75,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 | Folder (2 pts) | File saved directly in `geog215` | In a subfolder of `geog215` | In Downloads, on the Desktop, or somewhere else |
 | Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
 | Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
-| Up to date (4 pts) | R is 4.6.2 or newer | R is older than 4.6.2 but 4.1.0 or newer | R is older than 4.1.0 |
+| Up to date (4 pts) | R is 4.6.2 or newer | R is older than 4.6.2 | No R version shown in the HTML |
 | Reflection (1 pt) | All three answered | | Missing |
 
 **What a good answer looks like.** Here is a question, a weak answer, and a strong one.
@@ -147,7 +147,7 @@ You can see your version in three places:
 ___
 ```
 
-- **`getRversion()`.** This function returns just the number, in a form R can compare with other version numbers. The pipe `|>` needs R **4.1.0** or newer. Fill in the blanks to store your version in `my_r_version` and check whether it is at least `"4.1.0"`.
+- **`getRversion()`.** This function returns just the number, in a form R can compare with other version numbers. This course needs R **4.6.2** or newer. Fill in the blanks to store your version in `my_r_version` and check whether it is at least `"4.6.2"`.
 
 ```{r r-version-check}
 my_r_version <- ___()
@@ -171,7 +171,7 @@ my_r_version ___ as.character() |> ___()
 
 *Your answer here.*
 
-**Q5.** Did `my_r_version >= "4.1.0"` return `TRUE` or `FALSE`? What would happen if you ran code with `|>` in it on R 4.0? (Hint: R 4.0 has never heard of `|>`.)
+**Q5.** Did `my_r_version >= "4.6.2"` return `TRUE` or `FALSE`? If it returned `FALSE`, what could go wrong when you use that R for this course? (Hint: reread *Why this matters* at the top of the file.)
 
 *Your answer here.*
 
