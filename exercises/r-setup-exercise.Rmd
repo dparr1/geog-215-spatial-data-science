@@ -41,7 +41,7 @@ Work through Parts 1 to 8 in order, top to bottom. In each part:
 - Answer each question (**Q1**, **Q2**, ...) in a sentence or two of Markdown, where it says *Your answer here.* Delete *Your answer here.* when you write your answer.
 - Run each chunk with the green arrow or Ctrl+Enter (Cmd+Return on a Mac), and look at the output before you move on.
 
-In Part 6 you only follow the instructions for **your** operating system (Mac, Windows, or Linux). If your R is already up to date, you skip the install, so you may finish early.
+In Part 6 you only follow the instructions for **your** operating system (Mac, Windows, or Linux). This course needs **R 4.6.2 or newer**. If your R is already 4.6.2 or newer, you skip the install, so you may finish early.
 
 | Part | What you'll do | About |
 |:-----|:---------------|:------|
@@ -66,7 +66,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 - [ ] The pipe `|>` is used where the instructions ask for it.
 - [ ] Every question (Q1 to Q10) has an answer in complete sentences.
 - [ ] Each answer explains *why*, not just *what*. (See the examples below.)
-- [ ] Your R is up to date (or newer than 4.1.0, with a reason you couldn't update), and the version printed at the bottom of your HTML matches your answer to Q10.
+- [ ] Your R is version 4.6.2 or newer, and the version printed at the bottom of your HTML matches your answer to Q10.
 - [ ] The three reflection questions are answered.
 
 | Criterion | Full credit | Partial credit | No credit |
@@ -75,7 +75,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 | Folder (2 pts) | File saved directly in `geog215` | In a subfolder of `geog215` | In Downloads, on the Desktop, or somewhere else |
 | Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
 | Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
-| Up to date (4 pts) | R matches the newest version on CRAN, or the student explains why it couldn't be updated and R is 4.1.0 or newer | R is older than CRAN's but 4.1.0 or newer, with no reason given | R is older than 4.1.0 |
+| Up to date (4 pts) | R is 4.6.2 or newer | R is older than 4.6.2 but 4.1.0 or newer | R is older than 4.1.0 |
 | Reflection (1 pt) | All three answered | | Missing |
 
 **What a good answer looks like.** Here is a question, a weak answer, and a strong one.
@@ -136,7 +136,7 @@ exists("my_secret")
 
 # Part 3. Check Your Version of R (10 min)
 
-R's version number has three parts. In R **4.6.1**, `4` is the **major** version, `6` is the **minor** version, and `1` is the **patch**. A new minor version (4.5 to 4.6) comes out each spring and adds new features; patches fix bugs.
+R's version number has three parts. In R **4.6.2**, `4` is the **major** version, `6` is the **minor** version, and `2` is the **patch**. A new minor version (4.5 to 4.6) comes out each spring and adds new features; patches fix bugs.
 
 You can see your version in three places:
 
@@ -192,7 +192,7 @@ Remember from Chapter 2: **R is the language, RStudio is the workspace.** They a
 
 **CRAN** (the Comprehensive R Archive Network) is where R and its packages come from.
 
-- Go to <https://cran.r-project.org>. Under **Download and Install R**, click the link for your operating system. The page lists the newest version of R (for example, `R-4.6.1`).
+- Go to <https://cran.r-project.org>. Under **Download and Install R**, click the link for your operating system. The page lists the newest version of R (for example, `R-4.6.2`).
 - Fill in the blank with the newest version, in quotation marks, and run the chunk. It returns `TRUE` if your R is at least as new as CRAN's.
 
 ```{r compare-cran}
@@ -200,13 +200,13 @@ newest_r_on_cran <- "___"
 my_r_version >= newest_r_on_cran
 ```
 
-**Q7.** What is the newest version of R on CRAN? Is your R up to date? If not, is it behind by a **minor** version (for example, 4.5 when CRAN has 4.6) or only by a **patch** (4.6.0 when CRAN has 4.6.1)?
+**Q7.** What is the newest version of R on CRAN? Is your R up to date? If not, is it behind by a **minor** version (for example, 4.5 when CRAN has 4.6) or only by a **patch** (4.6.1 when CRAN has 4.6.2)?
 
 *Your answer here.*
 
 # Part 6. Update R, Only If You Need To (15 min)
 
-**If Q7 says your R is up to date, skip to Q8** and read the instructions for your operating system so you know what to do next spring.
+This course needs **R 4.6.2 or newer**. **If your R is already 4.6.2 or newer, skip to Q8** and read the instructions for your operating system so you know what to do next spring.
 
 Otherwise, follow the instructions for **your** operating system only. Before you start:
 
@@ -252,7 +252,7 @@ sudo apt-get install --only-upgrade r-base
 
 ## On a Chromebook or a lab computer
 
-If you use RStudio in a web browser (such as Posit Cloud) or on a university lab computer, you can't update R yourself. Write which one you use in Q8, and check that Q5 returned `TRUE`.
+If you use RStudio in a web browser (such as Posit Cloud) or on a university lab computer, you can't install R yourself, but you still need R 4.6.2 or newer. On Posit Cloud, choose a newer R version in your project's settings. On a lab computer with an older R, do this exercise on your own computer or on Posit Cloud instead, or ask the instructor for help. Write which one you use in Q8.
 
 **Q8.** Which operating system's instructions did you follow? What did you do: install a new R, or skip the update? If you skipped it, why?
 

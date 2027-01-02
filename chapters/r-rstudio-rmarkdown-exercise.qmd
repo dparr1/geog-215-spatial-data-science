@@ -48,7 +48,7 @@ Work through Parts 1 to 8 in order, top to bottom. In each part:
 - Answer each question (**Q1**, **Q2**, ...) in a sentence or two of Markdown, where it says *Your answer here.* Delete *Your answer here.* when you write your answer.
 - Run each chunk with the green arrow or Ctrl+Enter (Cmd+Return on a Mac), and look at the output before you move on.
 
-In Part 6 you only follow the instructions for **your** operating system (Mac, Windows, or Linux). If your R is already up to date, you skip the install, so you may finish early.
+In Part 6 you only follow the instructions for **your** operating system (Mac, Windows, or Linux). This course needs **R 4.6.2 or newer**. If your R is already 4.6.2 or newer, you skip the install, so you may finish early.
 
 | Part | What you'll do | About |
 |:-----|:---------------|:------|
@@ -73,7 +73,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 - [ ] The pipe `|>` is used where the instructions ask for it.
 - [ ] Every question (Q1 to Q10) has an answer in complete sentences.
 - [ ] Each answer explains *why*, not just *what*. (See the examples below.)
-- [ ] Your R is up to date (or newer than 4.1.0, with a reason you couldn't update), and the version printed at the bottom of your HTML matches your answer to Q10.
+- [ ] Your R is version 4.6.2 or newer, and the version printed at the bottom of your HTML matches your answer to Q10.
 - [ ] The three reflection questions are answered.
 
 | Criterion | Full credit | Partial credit | No credit |
@@ -82,7 +82,7 @@ Use this checklist before you turn your work in. Each item matches a row of the 
 | Folder (2 pts) | File saved directly in `geog215` | In a subfolder of `geog215` | In Downloads, on the Desktop, or somewhere else |
 | Code (3 pts) | Every blank filled in correctly, pipe used where asked; every chunk runs | Most blanks correct | Many blanks missing or wrong |
 | Questions (8 pts) | Q1 to Q10 answered correctly, with reasons | Some answers missing, wrong, or with no reason | Most answers missing |
-| Up to date (4 pts) | R matches the newest version on CRAN, or the student explains why it couldn't be updated and R is 4.1.0 or newer | R is older than CRAN's but 4.1.0 or newer, with no reason given | R is older than 4.1.0 |
+| Up to date (4 pts) | R is 4.6.2 or newer | R is older than 4.6.2 but 4.1.0 or newer | R is older than 4.1.0 |
 | Reflection (1 pt) | All three answered | | Missing |
 
 **What a good answer looks like.** Here is a question, a weak answer, and a strong one.
