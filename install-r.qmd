@@ -6,9 +6,9 @@ August 2026). Update the version numbers below each semester. -->
 Before you start work in this class, make sure the latest versions of **R** and **RStudio** are installed on your computer. Install R first, then RStudio: RStudio can't run any code until R is installed. On Windows, also install **Rtools**, which some packages need. Everything here is free.
 
 ::: {.callout-note appearance="simple"}
-**Current versions (as of August 13, 2026)**
+**Current versions** (R as of January 2, 2027; RStudio as of August 13, 2026)
 
-- **R:** 4.6.1
+- **R:** 4.6.2 (this course needs 4.6.2 or newer)
 - **RStudio:** 2026.08.0-187
 :::
 
